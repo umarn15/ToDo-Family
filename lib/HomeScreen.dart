@@ -11,7 +11,6 @@ class MyHomePage extends StatefulWidget {
 class MyHomePageState extends State<MyHomePage> {
   String url = 'https://www.eventfinda.co.nz/whatson/events/new-zealand';
   String extractedData = '';
-  String htmlString = '';
 
   @override
   void initState() {

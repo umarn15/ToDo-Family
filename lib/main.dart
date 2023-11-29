@@ -20,7 +20,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home:HomeScreen(),
+      home:MyHomePage(),
       theme: ThemeData(textTheme: TextTheme(bodyText2: GoogleFonts.inter())),
     );
   }

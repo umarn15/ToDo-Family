@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as htmlParser;
 import 'package:html/dom.dart' as htmlDom;
+import 'package:untitled/SecondWebsite.dart';
 
 class MyHomePage extends StatefulWidget {
   @override
@@ -16,7 +17,11 @@ class MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         title: Padding(
           padding: EdgeInsets.only(left: 18.0),
-          child: Text('Extracted data'),
+          child: GestureDetector(
+              onTap: (){
+                Navigator.of(context).push(MaterialPageRoute(builder: (context)=>SecondWeb()));
+              },
+              child: Text('Extracted data')),
         ),
       ),
       body: SingleChildScrollView(
@@ -67,6 +72,15 @@ class MyHomePageState extends State<MyHomePage> {
                 venue: "The Cook Cafe & Bar, Hamilton, Waikato",
                 date: "Today 9:00pm",
                 category: 'Comedy',
+              ),
+              EventCard(
+                eventUrl: "/2024/greytown-heritage-house-and-garden-tour/wairarapa",
+                imageUrl:
+                "https://cdn.eventfinda.co.nz/uploads/events/transformed/1912299-821570-34.jpg?v=2",
+                eventName: "Midweek Maestros - OddJive; Mintaka; Grains",
+                venue: "Valhalla, Wellington",
+                date: "Today 7:30pm",
+                category: 'Funk',
               ),
               EventCard(
                 eventUrl: "/2023/friday-laughs-at-fringe-bar/wellington",

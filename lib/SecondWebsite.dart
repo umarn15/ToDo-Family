@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart' as dom;
+import 'package:url_launcher/url_launcher.dart';
 
 class SecondWeb extends StatefulWidget {
   const SecondWeb({super.key});
@@ -60,37 +61,40 @@ class _SecondWebState extends State<SecondWeb> {
 
     return Scaffold(
         appBar: AppBar(
-          title: Text('Event List'),
+          title: Text('Eventbrite Events List'),
         ),
-        body: ListView.builder(
-          itemCount: events.length,
-          itemBuilder: (context, index) {
-            Event event = events[index];
-            return Padding(
-              padding: EdgeInsets.all(6.0),
-              child: Card(
-                child: Column(
-                  children: [
-                    Image.network(event.imageUrl),
-                    SizedBox(height: 16),
-                    Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        event.title,
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                        textAlign: TextAlign.center,
+        body: Padding(
+          padding: EdgeInsets.only(top: 8.0),
+          child: ListView.builder(
+            itemCount: events.length,
+            itemBuilder: (context, index) {
+              Event event = events[index];
+              return Padding(
+                padding: EdgeInsets.all(6.0),
+                child: Card(
+                  child: Column(
+                    children: [
+                      Image.network(event.imageUrl),
+                      SizedBox(height: 16),
+                      Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Text(
+                          event.title,
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(event.dateTime),
-                    ),
-                  //  Text(event.price),
-                  ],
+                      Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Text(event.dateTime),
+                      ),
+                    //  Text(event.price),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
     );
   }

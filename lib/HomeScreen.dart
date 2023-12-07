@@ -33,9 +33,9 @@ class MyHomePageState extends State<MyHomePage> {
               Padding(
                 padding: EdgeInsets.all(12.0),
                 child: Text('Events List:',
-                style: TextStyle(
-                  fontSize: 22,
-                ),),
+                  style: TextStyle(
+                    fontSize: 22,
+                  ),),
               ),
               EventCard(
                 eventUrl: "/2024/tutus-on-tour/hastings",

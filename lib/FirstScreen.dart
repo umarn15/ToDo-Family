@@ -28,15 +28,15 @@ class _FirstScreenState extends State<FirstScreen> {
               ),),
           ),
           Expanded(
-            child: ListView(
-              children: [
-                GestureDetector(
-                  onTap: (){
-                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                    ScoreDataWidget()));
-                  },
-                    child: Padding(
-                      padding: EdgeInsets.all(8.0),
+            child: Padding(
+              padding: EdgeInsets.all(8.0),
+              child: ListView(
+                children: [
+                  GestureDetector(
+                    onTap: (){
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                      ScoreDataWidget()));
+                    },
                       child: Card(
                         color: Colors.cyan[100],
                         child: Padding(
@@ -47,9 +47,22 @@ class _FirstScreenState extends State<FirstScreen> {
                             fontWeight: FontWeight.bold
                           ),),
                         ),
-                      ),
-                    )),
-              ],
+                      )),
+                  GestureDetector(
+                      onTap: (){},
+                      child: Card(
+                        color: Colors.cyan[100],
+                        child: Padding(
+                          padding: EdgeInsets.all(12.0),
+                          child: Text('Virat Kohli',
+                            style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold
+                            ),),
+                        ),
+                      )),
+                ],
+              ),
             ),
           )
         ],

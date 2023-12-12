@@ -3556,6 +3556,7 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
             'Inns': columns[0].text.trim(),
             'Runs': columns[1].text.trim(),
             'Opposition': columns[8].text.trim(),
+            'Overs': columns[2].text.trim(),
             'Ground': columns[9].text.trim(),
             'Date': columns[10].text.trim(),
           };
@@ -3604,22 +3605,27 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                       final data = scoreData[index];
                       return Card(
                         color: Colors.grey[300],
-                        child: ListTile(
-                          title: Text('Opposition: ${data['Opposition']}'),
-                          subtitle: Wrap(
-                            children: [
-                              Text('Inns: ${data['Inns']}'),
-                              SizedBox(width: 18,),
-                              Text('Runs: ${data['Runs']}'),
-                             SizedBox(width: 18,),
-                              Text('Ground: ${data['Ground']}'),
-                          SizedBox(width: 18,),
-                              Text('Date: ${data['Date']}'),
-                          //    Text('Avg: ${data['Avg']}'),
-                          //    Text('100: ${data['100']}'),
-                          //    Text('4s: ${data['4s']}'),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: 4.0),
+                          child: ListTile(
+                            title: Text('Opposition: ${data['Opposition']}'),
+                            subtitle: Wrap(
+                              children: [
+                                Text('Inns: ${data['Inns']}'),
+                                SizedBox(width: 18,),
+                                Text('Runs: ${data['Runs']}'),
+                               SizedBox(width: 18,),
+                               Text('Overs: ${data['Overs']}'),
+                               SizedBox(width: 18,),
+                                Text('Ground: ${data['Ground']}'),
+                            SizedBox(width: 18,),
+                                Text('Date: ${data['Date']}'),
+                            //    Text('Avg: ${data['Avg']}'),
+                            //    Text('100: ${data['100']}'),
+                            //    Text('4s: ${data['4s']}'),
 
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );

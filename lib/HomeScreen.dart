@@ -115,13 +115,13 @@ class EventCard extends StatelessWidget {
     return Column(
       children: [
         GestureDetector(
-        onTap: () async {
-      final url = Uri.parse(eventUrl);
-      if(await canLaunchUrl(url)){
-        await launchUrl(url);
-        print('clicked');
-      }
-      },
+          onTap: () async {
+            final url = Uri.parse(eventUrl);
+            if (await canLaunchUrl(url)) {
+              await launchUrl(url);
+              print('clicked');
+            }
+          },
           child: Card(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -158,13 +158,5 @@ class EventCard extends StatelessWidget {
         ),
       ],
     );
-}
-  void launchEventUrl() async {
-    print('Attempting to launch URL: $eventUrl');
-    if (await canLaunchUrl(Uri.parse(eventUrl))) {
-      await launchUrl(Uri.parse(eventUrl));
-    } else {
-      print('Could not launch URL: $eventUrl');
-    }
   }
 }

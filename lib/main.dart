@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:untitled/BabarAzam.dart';
+import 'package:untitled/FirstScreen.dart';
 import 'package:untitled/HomeScreen.dart';
 import 'package:untitled/pageView.dart';
 
@@ -14,7 +16,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home:pageView(),
+      home:FirstScreen(),
       theme: ThemeData(textTheme: TextTheme(bodyText2: GoogleFonts.inter())),
     );
   }

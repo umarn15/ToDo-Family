@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:untitled/BabarAzam.dart';
+import 'package:untitled/Player2.dart';
 
 class FirstScreen extends StatefulWidget {
   const FirstScreen({super.key});
@@ -49,7 +50,10 @@ class _FirstScreenState extends State<FirstScreen> {
                         ),
                       )),
                   GestureDetector(
-                      onTap: (){},
+                      onTap: (){
+                        Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                        player2()));
+                      },
                       child: Card(
                         color: Colors.cyan[100],
                         child: Padding(

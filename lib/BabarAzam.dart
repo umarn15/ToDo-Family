@@ -3564,8 +3564,7 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
         }
       }
       setState(() {});
-    }
-  }
+    } }
 
   @override
   Widget build(BuildContext context) {
@@ -3583,11 +3582,41 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                   children: [
                     Padding(
                       padding: EdgeInsets.all(8.0),
-                      child: Text('Babar Azam:',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold
-                        ),),
+                      child: Row(
+                        children: [
+                          Text('Babar Azam:',
+                            style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold
+                            ),),
+                          SizedBox(width: 80,),
+                          GestureDetector(
+                            onTap: (){
+                              setState(() {
+                                 scoreData.sort((a, b) {
+                                  var runA = int.tryParse(a['Runs']!) ?? 0;
+                                  var runB = int.tryParse(b['Runs']!) ?? 0;
+                                  return runB.compareTo(runA);
+                                });
+                              });
+                            },
+                            child: Container(
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[400],
+                                  borderRadius: BorderRadius.circular(10)
+                                ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 12.0),
+                                child: Center(child: Text('Sort by highest score',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold
+                                ),)),
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
                     )
                   ],
                 ),

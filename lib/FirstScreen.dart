@@ -16,13 +16,13 @@ class _FirstScreenState extends State<FirstScreen> {
   void searchPlayer() {
     String searchValue = searchController.text.trim().toLowerCase();
     if (searchValue == 'babar azam') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => ScoreDataWidget()),
-      );
+     setState(() {
+       searchResult = searchController.text;
+     });
     } else if (searchValue == 'virat kohli') {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (context) => player2()),
-      );
+      setState(() {
+        searchResult = searchController.text;
+      });
     } else {
       setState(() {
         searchResult = 'Player not found';
@@ -54,11 +54,40 @@ class _FirstScreenState extends State<FirstScreen> {
             ),
           ),
           SizedBox(height: 8),
-          Text(
-            searchResult,
-            style: TextStyle(
-              color: Colors.red,
-              fontSize: 16,
+          Padding(
+            padding: EdgeInsets.all(8.0),
+            child: GestureDetector(
+              onTap: (){
+                String searchValue = searchController.text.trim().toLowerCase();
+                if (searchValue == 'babar azam') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => ScoreDataWidget()),
+                  );
+                } else if (searchValue == 'virat kohli') {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (context) => player2()),
+                  );
+                }
+              },
+              child: searchController.text.isNotEmpty? Container(
+                margin: EdgeInsets.all(12),
+                width: double.infinity,
+               decoration: BoxDecoration(
+                 color: Colors.blueGrey,
+                 borderRadius: BorderRadius.circular(12)
+               ),
+                child: Padding(
+                  padding: EdgeInsets.all(12.0),
+                  child: Text(
+                    searchResult,
+                    style: TextStyle(
+                        fontSize: 18,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold
+                    ),
+                  ),
+                ),
+              ) : SizedBox(),
             ),
           ),
         ],

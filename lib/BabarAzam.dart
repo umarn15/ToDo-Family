@@ -10,6 +10,7 @@ class ScoreDataWidget extends StatefulWidget {
 class _ScoreDataWidgetState extends State<ScoreDataWidget> {
   List<Map<String, String>> scoreData = [];
   bool loading = true;
+  bool notTapped = true;
 
   @override
   void initState() {
@@ -3575,98 +3576,106 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
       body: loading? Center(
         child: CircularProgressIndicator(),
       ) : Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Column(
+        padding: EdgeInsets.all(8.0),
+        child: Column(
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          Text('Babar Azam:',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold
-                            ),),
-                          SizedBox(width: 80,),
-                          GestureDetector(
-                            onTap: (){
-                              setState(() {
-                                 scoreData.sort((a, b) {
-                                  var runA = int.tryParse(a['Runs']!) ?? 0;
-                                  var runB = int.tryParse(b['Runs']!) ?? 0;
-                                  return runB.compareTo(runA);
-                                });
-                              });
-                            },
-                            child: Container(
-                                height: 36,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[400],
-                                  borderRadius: BorderRadius.circular(10)
-                                ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 12.0),
-                                child: Center(child: Text('Sort by highest score',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold
-                                ),)),
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
-                    )
-                  ],
-                ),
                 Padding(
-                  padding: EdgeInsets.fromLTRB(8,0,8,14),
-                  child: Text('Innings by innings list Odis:',
-                  style: TextStyle(
+                  padding: EdgeInsets.all(8.0),
+                  child: Row(
+                    children: [
+                      Text('Babar Azam:',
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold
+                        ),),
+                      SizedBox(width: 80,),
+              notTapped? GestureDetector(
+                        onTap: (){
+                          setState(() {
+                         scoreData.sort((a, b) {
+                              var runA = int.tryParse(a['Runs']!) ?? 0;
+                              var runB = int.tryParse(b['Runs']!) ?? 0;
+                              return runB.compareTo(runA);
+                            });
+                         notTapped = false;
+                          });
+                        },
+                        child: Container(
+                          height: 36,
+                          decoration: BoxDecoration(
+                              color: Colors.grey[400],
+                              borderRadius: BorderRadius.circular(10)
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 12.0),
+                            child: Center(child: Text('Sort by highest score',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold
+                              ),)),
+                          ),
+                        ),
+                      ) : SizedBox(),
+                    ],
+                  ),
+                )
+              ],
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(8,0,8,14),
+              child: Text('Innings by innings list Odis:',
+                style: TextStyle(
                     fontSize: 17
-                  ),),
-                ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: scoreData.length,
-                    itemBuilder: (context, index) {
-                      final data = scoreData[index];
-                      return Card(
-                        color: Colors.grey[300],
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 4.0),
-                          child: ListTile(
-                            title: Text('Opposition: ${data['Opposition']}'),
-                            subtitle: Wrap(
-                              children: [
-                                Text('Inns: ${data['Inns']}'),
-                                SizedBox(width: 18,),
-                                Text('Runs: ${data['Runs']}'),
-                               SizedBox(width: 18,),
-                               Text('Overs: ${data['Overs']}'),
-                               SizedBox(width: 18,),
-                                Text('Ground: ${data['Ground']}'),
+                ),),
+            ),
+            Expanded(
+              child: ListView.builder(
+                itemCount: scoreData.length,
+                itemBuilder: (context, index) {
+                  final data = scoreData[index];
+                  return Card(
+                    color: Colors.grey[300],
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 4.0),
+                      child: ListTile(
+                        title: Text('Opposition: ${data['Opposition']}'),
+                        subtitle: Wrap(
+                          children: [
+                            Text('Inns: ${data['Inns']}'),
                             SizedBox(width: 18,),
-                                Text('Date: ${data['Date']}'),
+                            Text('Runs: ${data['Runs']}'),
+                            SizedBox(width: 18,),
+                            Text('Overs: ${data['Overs']}'),
+                            SizedBox(width: 18,),
+                            Text('Ground: ${data['Ground']}'),
+                            SizedBox(width: 18,),
+                            Text('Date: ${data['Date']}'),
                             //    Text('Avg: ${data['Avg']}'),
                             //    Text('100: ${data['100']}'),
                             //    Text('4s: ${data['4s']}'),
 
-                              ],
-                            ),
-                          ),
+                          ],
                         ),
-                      );
-                    },
-                  ),
-                ),
-              ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
+          ],
+        ),
+      ),
     );
   }
 }
+
+
+
+
+
+
+
 
 
 

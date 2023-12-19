@@ -8486,7 +8486,7 @@ West Indies v England at North Sound, 2nd ODI, Dec 6, 2023
                   padding: EdgeInsets.all(8.0),
                   child: Row(
                     children: [
-                      Text('Babar Azam:',
+                      Text('Virat Kohli:',
                         style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold

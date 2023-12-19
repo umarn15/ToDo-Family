@@ -3,13 +3,33 @@ import 'package:untitled/BabarAzam.dart';
 import 'package:untitled/Player2.dart';
 
 class FirstScreen extends StatefulWidget {
-  const FirstScreen({super.key});
+  const FirstScreen({Key? key}) : super(key: key);
 
   @override
   State<FirstScreen> createState() => _FirstScreenState();
 }
 
 class _FirstScreenState extends State<FirstScreen> {
+  TextEditingController searchController = TextEditingController();
+  String searchResult = '';
+
+  void searchPlayer() {
+    String searchValue = searchController.text.trim().toLowerCase();
+    if (searchValue == 'babar azam') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => ScoreDataWidget()),
+      );
+    } else if (searchValue == 'virat kohli') {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (context) => player2()),
+      );
+    } else {
+      setState(() {
+        searchResult = 'Player not found';
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -21,56 +41,29 @@ class _FirstScreenState extends State<FirstScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(18.0, 18, 18, 10),
-            child: Text('Players List:',
-              style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold
-              ),),
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.all(8.0),
-              child: ListView(
-                children: [
-                  GestureDetector(
-                    onTap: (){
-                      Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                      ScoreDataWidget()));
-                    },
-                      child: Card(
-                        color: Colors.cyan[100],
-                        child: Padding(
-                          padding: EdgeInsets.all(12.0),
-                          child: Text('Babar Azam',
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold
-                          ),),
-                        ),
-                      )),
-                  GestureDetector(
-                      onTap: (){
-                        Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                        player2()));
-                      },
-                      child: Card(
-                        color: Colors.cyan[100],
-                        child: Padding(
-                          padding: EdgeInsets.all(12.0),
-                          child: Text('Virat Kohli',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold
-                            ),),
-                        ),
-                      )),
-                ],
+            padding: EdgeInsets.all(14.0),
+            child: TextField(
+              controller: searchController,
+              decoration: InputDecoration(
+                labelText: 'Search Player',
+                suffixIcon: IconButton(
+                  icon: Icon(Icons.search),
+                  onPressed: searchPlayer,
+                ),
               ),
             ),
-          )
+          ),
+          SizedBox(height: 8),
+          Text(
+            searchResult,
+            style: TextStyle(
+              color: Colors.red,
+              fontSize: 16,
+            ),
+          ),
         ],
       ),
     );
   }
 }
+

@@ -15,14 +15,10 @@ class _FirstScreenState extends State<FirstScreen> {
 
   void searchPlayer() {
     String searchValue = searchController.text.trim().toLowerCase();
-    if (searchValue == 'babar azam') {
+    if (searchValue == 'babar azam' || searchValue == 'virat kohli') {
      setState(() {
        searchResult = searchController.text;
      });
-    } else if (searchValue == 'virat kohli') {
-      setState(() {
-        searchResult = searchController.text;
-      });
     } else {
       setState(() {
         searchResult = 'Player not found';

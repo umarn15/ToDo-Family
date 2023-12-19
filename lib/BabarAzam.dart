@@ -3570,7 +3570,9 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       appBar: AppBar(
+        backgroundColor: Colors.blueGrey[800],
         title: Text('Player Stats'),
       ),
       body: loading? Center(
@@ -3588,7 +3590,8 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                       Text('Babar Azam:',
                         style: TextStyle(
                             fontSize: 18,
-                            fontWeight: FontWeight.bold
+                            fontWeight: FontWeight.bold,
+                          color: Colors.white
                         ),),
                       SizedBox(width: 80,),
               notTapped? GestureDetector(
@@ -3605,14 +3608,15 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                         child: Container(
                           height: 36,
                           decoration: BoxDecoration(
-                              color: Colors.grey[400],
+                              color: Colors.blueGrey,
                               borderRadius: BorderRadius.circular(10)
                           ),
                           child: Padding(
                             padding: EdgeInsets.symmetric(horizontal: 12.0),
                             child: Center(child: Text('Sort by highest score',
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.white
                               ),)),
                           ),
                         ),
@@ -3626,7 +3630,8 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
               padding: EdgeInsets.fromLTRB(8,0,8,14),
               child: Text('Innings by innings list Odis:',
                 style: TextStyle(
-                    fontSize: 17
+                    fontSize: 17,
+                  color: Colors.white
                 ),),
             ),
             Expanded(
@@ -3635,22 +3640,41 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                 itemBuilder: (context, index) {
                   final data = scoreData[index];
                   return Card(
-                    color: Colors.grey[300],
+                    color: Colors.blueGrey[400],
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.0),
                       child: ListTile(
-                        title: Text('Opposition: ${data['Opposition']}'),
+                        title: Text('Opposition: ${data['Opposition']}',
+                            style: TextStyle(
+                              color: Colors.white
+                            ),),
                         subtitle: Wrap(
                           children: [
-                            Text('Inns: ${data['Inns']}'),
+                            Text('Inns: ${data['Inns']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Runs: ${data['Runs']}'),
+                            Text('Runs: ${data['Runs']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Overs: ${data['Overs']}'),
+                            Text('Overs: ${data['Overs']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Ground: ${data['Ground']}'),
+                            Text('🏟️: ${data['Ground']}',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                fontSize: 15
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Date: ${data['Date']}'),
+                            Text('Date: ${data['Date']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             //    Text('Avg: ${data['Avg']}'),
                             //    Text('100: ${data['100']}'),
                             //    Text('4s: ${data['4s']}'),

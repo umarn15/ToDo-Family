@@ -3592,8 +3592,12 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                     child: Text('Sort by highest score'),
                   ),
                   DropdownMenuItem(
+                    value: 'lowestScore',
+                    child: Text('Sort by lowest score'),
+                  ),
+                  DropdownMenuItem(
                     value: 'date',
-                    child: Text('Sort by date'),
+                    child: Text('Sort by recent matches'),
                   ),
                   DropdownMenuItem(
                     value: 'default',
@@ -3609,7 +3613,14 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                         return runB.compareTo(runA);
                       });
                     //  runsSorted = true;
-                    } else if (value == 'date') {
+                    }
+                    else if (value == 'lowestScore') {
+                       scoreData.sort((a, b) {
+                       var runA = int.tryParse(a['Runs']!) ?? 0;
+                       var runB = int.tryParse(b['Runs']!) ?? 0;
+                       return runA.compareTo(runB);  });
+                    }
+                    else if (value == 'date') {
                       scoreData.sort((a, b) {
                         var dateFormat = DateFormat("dd MMM yyyy");
                         var dateA = dateFormat.parse(a['Date']!, true); // Use parse method

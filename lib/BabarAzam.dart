@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:html/parser.dart' as htmlParser;
 import 'package:html/dom.dart' as htmlDom;
+import 'package:intl/intl.dart';
 
 class ScoreDataWidget extends StatefulWidget {
   @override
@@ -11,6 +12,8 @@ class _ScoreDataWidgetState extends State<ScoreDataWidget> {
   List<Map<String, String>> scoreData = [];
   bool loading = true;
   bool notTapped = true;
+  bool runsSorted = false;
+  bool dateSorted = false;
 
   @override
   void initState() {
@@ -3569,125 +3572,164 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.blueGrey[800],
-        title: Text('Player Stats'),
-      ),
-      body: loading? Center(
-        child: CircularProgressIndicator(),
-      ) : Padding(
-        padding: EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Text('Babar Azam:',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          color: Colors.white
-                        ),),
-                      SizedBox(width: 80,),
-              notTapped? GestureDetector(
-                        onTap: (){
-                          setState(() {
-                         scoreData.sort((a, b) {
-                              var runA = int.tryParse(a['Runs']!) ?? 0;
-                              var runB = int.tryParse(b['Runs']!) ?? 0;
-                              return runB.compareTo(runA);
-                            });
-                         notTapped = false;
-                          });
-                        },
-                        child: Container(
-                          height: 36,
-                          decoration: BoxDecoration(
-                              color: Colors.blueGrey,
-                              borderRadius: BorderRadius.circular(10)
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Center(child: Text('Sort by highest score',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white
-                              ),)),
-                          ),
-                        ),
-                      ) : SizedBox(),
-                    ],
-                  ),
-                )
-              ],
-            ),
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(
+          backgroundColor: Colors.blueGrey[800],
+          title: Text('Player Stats'),
+          actions: [
             Padding(
-              padding: EdgeInsets.fromLTRB(8,0,8,14),
-              child: Text('Innings by innings list Odis:',
-                style: TextStyle(
-                    fontSize: 17,
-                  color: Colors.white
-                ),),
-            ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: scoreData.length,
-                itemBuilder: (context, index) {
-                  final data = scoreData[index];
-                  return Card(
-                    color: Colors.blueGrey[400],
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 4.0),
-                      child: ListTile(
-                        title: Text('Opposition: ${data['Opposition']}',
-                            style: TextStyle(
-                              color: Colors.white
-                            ),),
-                        subtitle: Wrap(
-                          children: [
-                            Text('Inns: ${data['Inns']}',
-                              style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            SizedBox(width: 18,),
-                            Text('Runs: ${data['Runs']}',
-                              style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            SizedBox(width: 18,),
-                            Text('Overs: ${data['Overs']}',
-                              style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            SizedBox(width: 18,),
-                            Text('🏟️: ${data['Ground']}',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                fontSize: 15
-                              ),),
-                            SizedBox(width: 18,),
-                            Text('Date: ${data['Date']}',
-                              style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            //    Text('Avg: ${data['Avg']}'),
-                            //    Text('100: ${data['100']}'),
-                            //    Text('4s: ${data['4s']}'),
+              padding: EdgeInsets.only(right: 16, top: 4),
+              child: DropdownButton<String>(
+                underline: Container(),
+                icon: Icon(Icons.sort,
+                color: Colors.white,
+                size: 24,),
+                items: [
+                  DropdownMenuItem(
+                    value: 'highestScore',
+                    child: Text('Sort by highest score'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'date',
+                    child: Text('Sort by date'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'default',
+                    child: Text('Default'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    if (value == 'highestScore') {
+                      scoreData.sort((a, b) {
+                        var runA = int.tryParse(a['Runs']!) ?? 0;
+                        var runB = int.tryParse(b['Runs']!) ?? 0;
+                        return runB.compareTo(runA);
+                      });
+                    //  runsSorted = true;
+                    } else if (value == 'date') {
+                      scoreData.sort((a, b) {
+                        var dateFormat = DateFormat("dd MMM yyyy");
+                        var dateA = dateFormat.parse(a['Date']!, true); // Use parse method
+                        var dateB = dateFormat.parse(b['Date']!, true);
 
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
+                        if (dateA != null && dateB != null) {
+                          return dateB.compareTo(dateA);
+                        }
+                        else {
+                          return 0;
+                        }
+                      });
+                     // dateSorted = true;
+                    }
+                    else if (value == 'default') {
+                      scoreData.sort((a, b) {
+                        var dateFormat = DateFormat("dd MMM yyyy");
+                        var dateA = dateFormat.parse(a['Date']!, true); // Use parse method
+                        var dateB = dateFormat.parse(b['Date']!, true);
+
+                        if (dateA != null && dateB != null) {
+                          return dateA.compareTo(dateB);
+                        }
+                        else {
+                          return 0;
+                        }
+                      });
+                    }
+                  });
                 },
               ),
             ),
           ],
+        ),
+        body: loading? Center(
+          child: CircularProgressIndicator(color: Colors.white,),
+        ) : Padding(
+          padding: EdgeInsets.all(8.0),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: Text('Babar Azam:',
+                          style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            color: Colors.white
+                          ),),
+                  )
+                ],
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(8,0,8,14),
+                child: Text('Innings by innings list Odis:',
+                  style: TextStyle(
+                      fontSize: 17,
+                    color: Colors.white
+                  ),),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: scoreData.length,
+                  itemBuilder: (context, index) {
+                    final data = scoreData[index];
+                    return Container(
+                      margin: EdgeInsets.all(4),
+                     decoration: BoxDecoration(
+                       color: Colors.blueGrey[700],
+                       borderRadius: BorderRadius.circular(8)
+                     ),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 4.0),
+                        child: ListTile(
+                          title: Text('Opposition: ${data['Opposition']}',
+                              style: TextStyle(
+                                color: Colors.white
+                              ),),
+                          subtitle: Wrap(
+                            children: [
+                              Text('Inns: ${data['Inns']}',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ),),
+                              SizedBox(width: 18,),
+                              Text('Runs: ${data['Runs']}',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ),),
+                              SizedBox(width: 18,),
+                              Text('Overs: ${data['Overs']}',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ),),
+                              SizedBox(width: 18,),
+                              Text('🏟️: ${data['Ground']}',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                  fontSize: 15
+                                ),),
+                              SizedBox(width: 18,),
+                              Text('Date: ${data['Date']}',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ),),
+                              //    Text('Avg: ${data['Avg']}'),
+                              //    Text('100: ${data['100']}'),
+                              //    Text('4s: ${data['4s']}'),
+
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

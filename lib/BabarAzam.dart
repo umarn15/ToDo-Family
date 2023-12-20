@@ -3550,17 +3550,17 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
     final document = htmlParser.parse(htmlContent);
     final tables = document.querySelectorAll('.engineTable');
 
-    if (tables.length >= 2) {
+    if (tables.length >= 1) {
       final dataRows = tables[3].querySelectorAll('tr');
 
       for (var i = 1; i < dataRows.length; i++) {
         final columns = dataRows[i].querySelectorAll('td');
-        if (columns.length >= 2) {
+        if (columns.length >= 1) {
           final rowData = {
             'Inns': columns[0].text.trim(),
             'Runs': columns[1].text.trim(),
-            'Opposition': columns[8].text.trim(),
             'Overs': columns[2].text.trim(),
+            'Opposition': columns[8].text.trim(),
             'Ground': columns[9].text.trim(),
             'Date': columns[10].text.trim(),
           };
@@ -3577,83 +3577,84 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
         backgroundColor: Colors.black,
         appBar: AppBar(
           backgroundColor: Colors.blueGrey[800],
-          title: Text('Player Stats'),
-          actions: [
-            Padding(
-              padding: EdgeInsets.only(right: 16, top: 4),
-              child: DropdownButton<String>(
-                underline: Container(),
-                icon: Icon(Icons.sort,
-                color: Colors.white,
-                size: 24,),
-                items: [
-                  DropdownMenuItem(
-                    value: 'highestScore',
-                    child: Text('Sort by highest score'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'lowestScore',
-                    child: Text('Sort by lowest score'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'date',
-                    child: Text('Sort by recent matches'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'default',
-                    child: Text('Default'),
-                  ),
-                ],
-                onChanged: (value) {
-                  setState(() {
-                    if (value == 'highestScore') {
-                      scoreData.sort((a, b) {
-                        var runA = int.tryParse(a['Runs']!) ?? 0;
-                        var runB = int.tryParse(b['Runs']!) ?? 0;
-                        return runB.compareTo(runA);
-                      });
-                    //  runsSorted = true;
-                    }
-                    else if (value == 'lowestScore') {
-                       scoreData.sort((a, b) {
-                       var runA = int.tryParse(a['Runs']!) ?? 0;
-                       var runB = int.tryParse(b['Runs']!) ?? 0;
-                       return runA.compareTo(runB);  });
-                    }
-                    else if (value == 'date') {
-                      scoreData.sort((a, b) {
-                        var dateFormat = DateFormat("dd MMM yyyy");
-                        var dateA = dateFormat.parse(a['Date']!, true); // Use parse method
-                        var dateB = dateFormat.parse(b['Date']!, true);
+          title: Row(
+            children: [
+              Text('Player stats'),
+              Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: DropdownButton(
+                  underline: SizedBox(),
+                  icon: Icon(Icons.sort,
+                    color: Colors.white,),
+                  items: [
+                    DropdownMenuItem(
+                      value: 'highestScore',
+                      child: Text('Sort by highest score'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'lowestScore',
+                      child: Text('Sort by lowest score'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'date',
+                      child: Text('Sort by recent matches'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'default',
+                      child: Text('Default'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    setState(() {
+                      if (value == 'highestScore') {
+                        scoreData.sort((a, b) {
+                          var runA = int.tryParse(a['Runs']!) ?? 0;
+                          var runB = int.tryParse(b['Runs']!) ?? 0;
+                          return runB.compareTo(runA);
+                        });
+                        //  runsSorted = true;
+                      }
+                      else if (value == 'lowestScore') {
+                        scoreData.sort((a, b) {
+                          var runA = int.tryParse(a['Runs']!) ?? 0;
+                          var runB = int.tryParse(b['Runs']!) ?? 0;
+                          return runA.compareTo(runB);  });
+                      }
+                      else if (value == 'date') {
+                        scoreData.sort((a, b) {
+                          var dateFormat = DateFormat("dd MMM yyyy");
+                          var dateA = dateFormat.parse(a['Date']!, true);
+                          var dateB = dateFormat.parse(b['Date']!, true);
 
-                        if (dateA != null && dateB != null) {
-                          return dateB.compareTo(dateA);
-                        }
-                        else {
-                          return 0;
-                        }
-                      });
-                     // dateSorted = true;
-                    }
-                    else if (value == 'default') {
-                      scoreData.sort((a, b) {
-                        var dateFormat = DateFormat("dd MMM yyyy");
-                        var dateA = dateFormat.parse(a['Date']!, true); // Use parse method
-                        var dateB = dateFormat.parse(b['Date']!, true);
+                          if (dateA != null && dateB != null) {
+                            return dateB.compareTo(dateA);
+                          }
+                          else {
+                            return 0;
+                          }
+                        });
+                        // dateSorted = true;
+                      }
+                      else if (value == 'default') {
+                        scoreData.sort((a, b) {
+                          var dateFormat = DateFormat("dd MMM yyyy");
+                          var dateA = dateFormat.parse(a['Date']!, true);
+                          var dateB = dateFormat.parse(b['Date']!, true);
 
-                        if (dateA != null && dateB != null) {
-                          return dateA.compareTo(dateB);
-                        }
-                        else {
-                          return 0;
-                        }
-                      });
-                    }
-                  });
-                },
+                          if (dateA != null && dateB != null) {
+                            return dateA.compareTo(dateB);
+                          }
+                          else {
+                            return 0;
+                          }
+                        });
+                      }
+                    });
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         body: loading? Center(
           child: CircularProgressIndicator(color: Colors.white,),

@@ -3354,10 +3354,6 @@ Botswana v Malawi at Benoni, Africa Cricket Association Cup 3rd place play-off, 
                                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
                                    => Test()), (route) => false);
                                  }
-                                 else if (value == 't20') {
-                                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-                                   => T20()), (route) => false);
-                                 }
                                  else if (value == 'odi') {
                                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
                                    => ScoreDataWidget()), (route) => false);

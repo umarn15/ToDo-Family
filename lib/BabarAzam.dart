@@ -3721,9 +3721,6 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                            Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
                            => T20()), (route) => false);
                          }
-                         else if (value == 'odi') {
-
-                         }
                         });
                       },
                     ),

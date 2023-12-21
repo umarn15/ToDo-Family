@@ -3028,11 +3028,7 @@ Bangladesh v New Zealand at Sylhet, ICC World Test Championship 1st Test, Nov 28
                               ],
                               onChanged: (value) {
                                 setState(() {
-                                  if (value == 'test') {
-                                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-                                    => Test()), (route) => false);
-                                  }
-                                  else if (value == 't20') {
+                                  if (value == 't20') {
                                     Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
                                     => T20()), (route) => false);
                                   }

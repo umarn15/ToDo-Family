@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:html/parser.dart' as htmlParser;
 import 'package:html/dom.dart' as htmlDom;
 import 'package:intl/intl.dart';
+import 'package:untitled/FirstScreen.dart';
+import 'package:untitled/Format/test.dart';
+import 'package:untitled/Format/t20.dart';
 
 class ScoreDataWidget extends StatefulWidget {
   @override
@@ -26,7 +29,7 @@ class _ScoreDataWidgetState extends State<ScoreDataWidget> {
   }
 
   Future<void> fetchHTMLData() async {
-    String htmlContent = '''
+    String htmlContent =  '''
       <div class="pnl650M" style="width:630px; padding:5px 9px 5px 9px;">
 <form action="" style="margin:0px; padding:0px;">
  <div class="srstabHldr" style="width:630px;font-size:11px;margin-bottom:5px;">
@@ -3574,9 +3577,17 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
       child: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: Colors.blueGrey[800],
           title: Row(
             children: [
+              GestureDetector(
+                  onTap: (){
+                    Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                    =>FirstScreen()), (route) => false);
+                  },
+                  child: Icon(Icons.arrow_back,)),
+              SizedBox(width: 30,),
               Text('Player stats'),
               Padding(
                 padding: EdgeInsets.only(top: 4),
@@ -3610,7 +3621,6 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                           var runB = int.tryParse(b['Runs']!) ?? 0;
                           return runB.compareTo(runA);
                         });
-                        //  runsSorted = true;
                       }
                       else if (value == 'lowestScore') {
                         scoreData.sort((a, b) {
@@ -3631,7 +3641,6 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                             return 0;
                           }
                         });
-                        // dateSorted = true;
                       }
                       else if (value == 'default') {
                         scoreData.sort((a, b) {
@@ -3664,18 +3673,66 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                 children: [
                   Padding(
                     padding: EdgeInsets.all(8.0),
-                    child: Text('Babar Azam:',
+                    child: Row(
+                      children: [
+                        Text('Babar Azam:',
+                              style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                color: Colors.white
+                              ),),
+                    SizedBox(width: 110),
+                    DropdownButton(
+                      underline: SizedBox(),
+                      icon: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: Colors.blueGrey[700]
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text('Format  🔃',
                           style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
                             color: Colors.white
                           ),),
-                  )
+                        ),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'test',
+                          child: Text('Test'),
+                        ),
+                        DropdownMenuItem(
+                          value: 't20',
+                          child: Text('T20I'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'odi',
+                          child: Text('ODI'),
+                        ),
+                      ],
+                      onChanged: (value) {
+                        setState(() {
+                         if (value == 'test') {
+                         Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                         => Test()), (route) => false);
+                         }
+                         else if (value == 't20') {
+                           Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                           => T20()), (route) => false);
+                         }
+                         else if (value == 'odi') {
+
+                         }
+                        });
+                      },
+                    ),
+                 ] ) )
                 ],
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(8,0,8,14),
-                child: Text('Innings by innings list Odis:',
+                child: Text('Innings by innings list ODIs:',
                   style: TextStyle(
                       fontSize: 17,
                     color: Colors.white

@@ -12,8 +12,6 @@ class _ScoreDataWidgetState extends State<ScoreDataWidget> {
   List<Map<String, String>> scoreData = [];
   bool loading = true;
   bool notTapped = true;
-  bool runsSorted = false;
-  bool dateSorted = false;
 
   @override
   void initState() {
@@ -3718,11 +3716,19 @@ West Indies v England at North Sound, 1st ODI, Dec 3, 2023
                                     color: Colors.white
                                 ),),
                               SizedBox(width: 18,),
-                              Text('🏟️: ${data['Ground']}',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                  fontSize: 15
-                                ),),
+                              Text.rich(TextSpan(
+                                  children: [
+                                    TextSpan(text: '🏟️',
+                                        style: TextStyle(
+                                            fontSize: 17,
+                                          color: Colors.white
+                                        )),
+                                    TextSpan(text: ': ${data['Ground']}',
+                                      style: TextStyle(
+                                          color: Colors.white
+                                      ),)
+                                  ]
+                              )),
                               SizedBox(width: 18,),
                               Text('Date: ${data['Date']}',
                                 style: TextStyle(

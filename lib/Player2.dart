@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:html/parser.dart' as htmlParser;
 import 'package:html/dom.dart' as htmlDom;
+import 'package:intl/intl.dart';
 
 class player2 extends StatefulWidget {
   const player2({super.key});
@@ -8471,11 +8472,90 @@ West Indies v England at North Sound, 2nd ODI, Dec 6, 2023
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        backgroundColor: Colors.black,
       appBar: AppBar(
-        title: Text('Player Stats'),
+    backgroundColor: Colors.blueGrey[800],
+        title: Row(
+          children: [
+            Text('Player stats'),
+            Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: DropdownButton(
+                underline: SizedBox(),
+                icon: Icon(Icons.sort,
+                  color: Colors.white,),
+                items: [
+                  DropdownMenuItem(
+                    value: 'highestScore',
+                    child: Text('Sort by highest score'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'lowestScore',
+                    child: Text('Sort by lowest score'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'date',
+                    child: Text('Sort by recent matches'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'default',
+                    child: Text('Default'),
+                  ),
+                ],
+                onChanged: (value) {
+                  setState(() {
+                    if (value == 'highestScore') {
+                      scoreData.sort((a, b) {
+                        var runA = int.tryParse(a['Runs']!) ?? 0;
+                        var runB = int.tryParse(b['Runs']!) ?? 0;
+                        return runB.compareTo(runA);
+                      });
+                      //  runsSorted = true;
+                    }
+                    else if (value == 'lowestScore') {
+                      scoreData.sort((a, b) {
+                        var runA = int.tryParse(a['Runs']!) ?? 0;
+                        var runB = int.tryParse(b['Runs']!) ?? 0;
+                        return runA.compareTo(runB);  });
+                    }
+                    else if (value == 'date') {
+                      scoreData.sort((a, b) {
+                        var dateFormat = DateFormat("dd MMM yyyy");
+                        var dateA = dateFormat.parse(a['Date']!, true);
+                        var dateB = dateFormat.parse(b['Date']!, true);
+
+                        if (dateA != null && dateB != null) {
+                          return dateB.compareTo(dateA);
+                        }
+                        else {
+                          return 0;
+                        }
+                      });
+                      // dateSorted = true;
+                    }
+                    else if (value == 'default') {
+                      scoreData.sort((a, b) {
+                        var dateFormat = DateFormat("dd MMM yyyy");
+                        var dateA = dateFormat.parse(a['Date']!, true);
+                        var dateB = dateFormat.parse(b['Date']!, true);
+
+                        if (dateA != null && dateB != null) {
+                          return dateA.compareTo(dateB);
+                        }
+                        else {
+                          return 0;
+                        }
+                      });
+                    }
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
       ),
       body: loading? Center(
-        child: CircularProgressIndicator(),
+        child: CircularProgressIndicator(color: Colors.white,),
       ) : Padding(
         padding: EdgeInsets.all(8.0),
         child: Column(
@@ -8484,41 +8564,12 @@ West Indies v England at North Sound, 2nd ODI, Dec 6, 2023
               children: [
                 Padding(
                   padding: EdgeInsets.all(8.0),
-                  child: Row(
-                    children: [
-                      Text('Virat Kohli:',
-                        style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold
-                        ),),
-                      SizedBox(width: 80,),
-                      GestureDetector(
-                        onTap: (){
-                          setState(() {
-                            scoreData.sort((a, b) {
-                              var runA = int.tryParse(a['Runs']!) ?? 0;
-                              var runB = int.tryParse(b['Runs']!) ?? 0;
-                              return runB.compareTo(runA);
-                            });
-                          });
-                        },
-                        child: Container(
-                          height: 36,
-                          decoration: BoxDecoration(
-                              color: Colors.grey[400],
-                              borderRadius: BorderRadius.circular(10)
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Center(child: Text('Sort by highest score',
-                              style: TextStyle(
-                                  fontWeight: FontWeight.bold
-                              ),)),
-                          ),
-                        ),
-                      )
-                    ],
-                  ),
+                  child: Text('Virat Kohli:',
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      color: Colors.white
+                    ),),
                 )
               ],
             ),
@@ -8526,7 +8577,8 @@ West Indies v England at North Sound, 2nd ODI, Dec 6, 2023
               padding: EdgeInsets.fromLTRB(8,0,8,14),
               child: Text('Innings by innings list Odis:',
                 style: TextStyle(
-                    fontSize: 17
+                    fontSize: 17,
+                  color: Colors.white
                 ),),
             ),
             Expanded(
@@ -8534,23 +8586,54 @@ West Indies v England at North Sound, 2nd ODI, Dec 6, 2023
                 itemCount: scoreData.length,
                 itemBuilder: (context, index) {
                   final data = scoreData[index];
-                  return Card(
-                    color: Colors.grey[300],
+                  return Container(
+                    margin: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                        color: Colors.blueGrey[700],
+                        borderRadius: BorderRadius.circular(8)
+                    ),
                     child: Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.0),
                       child: ListTile(
-                        title: Text('Opposition: ${data['Opposition']}'),
+                        title: Text('Opposition: ${data['Opposition']}',
+                            style: TextStyle(
+                              color: Colors.white
+                            ),),
                         subtitle: Wrap(
                           children: [
-                            Text('Inns: ${data['Inns']}'),
+                            Text('Inns: ${data['Inns']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Runs: ${data['Runs']}'),
+                            Text('Runs: ${data['Runs']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Overs: ${data['Overs']}'),
+                            Text('Overs: ${data['Overs']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             SizedBox(width: 18,),
-                            Text('Ground: ${data['Ground']}'),
+                            Text.rich(TextSpan(
+                              children: [
+                                TextSpan(text: '🏟️',
+                                style: TextStyle(
+                                    fontSize: 17,
+                                  color: Colors.white
+                                )),
+                                TextSpan(text: ': ${data['Ground']}',
+                                  style: TextStyle(
+                                      color: Colors.white
+                                  ),)
+                              ]
+                            )),
                             SizedBox(width: 18,),
-                            Text('Date: ${data['Date']}'),
+                            Text('Date: ${data['Date']}',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
                             //    Text('Avg: ${data['Avg']}'),
                             //    Text('100: ${data['100']}'),
                             //    Text('4s: ${data['4s']}'),

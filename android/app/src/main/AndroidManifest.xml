@@ -19,7 +19,7 @@
         </intent>
     </queries>
    <application
-        android:label="Test App"
+        android:label="Todo Family App"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

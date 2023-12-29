@@ -47,10 +47,32 @@ dependencies:
   webview_flutter: ^3.0.4
   url_launcher: ^6.2.1
   intl: ^0.19.0
+  firebase_core: ^2.24.2
+  firebase_database: ^10.3.8
+  firebase_auth: ^4.15.3
+  firebase_storage: ^11.5.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  flutter_launcher_icons: ^0.13.1
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "lib/Assets/to-do-list.png"
+  min_sdk_android: 21 # android min sdk min:16, default 21
+  web:
+    generate: true
+    image_path: "lib/Assets/to-do-list.png"
+    background_color: "#hexcode"
+    theme_color: "#hexcode"
+  windows:
+    generate: true
+    image_path: "lib/Assets/to-do-list.png"
+    icon_size: 48 # min:48, max:256, default: 48
+  macos:
+    generate: true
+    image_path: "lib/Assets/to-do-list.png"
 
 
 
@@ -75,6 +97,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/
+    - lib/Assets/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

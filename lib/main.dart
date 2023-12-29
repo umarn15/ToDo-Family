@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:untitled/BabarAzam.dart';
-import 'package:untitled/FirstScreen.dart';
-import 'package:untitled/HomeScreen.dart';
-import 'package:untitled/pageView.dart';
+import 'package:untitled/Auth/Login.dart';
+import 'package:untitled/ToDo/homescreen.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main () {
+void main () async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(MyApp());
 }
 
@@ -16,7 +17,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home:FirstScreen(),
+      home:homescreen(),
       theme: ThemeData(textTheme: TextTheme(bodyText2: GoogleFonts.inter())),
     );
   }

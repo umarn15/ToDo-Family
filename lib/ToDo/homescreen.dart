@@ -1,127 +1,116 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:untitled/ToDo/DialogBox.dart';
+import 'package:untitled/ToDo/File.dart';
+import 'package:untitled/ToDo/class.dart';
 
-class homescreen extends StatefulWidget {
-  const homescreen({Key? key}) : super(key: key);
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<homescreen> createState() => _homescreenState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _homescreenState extends State<homescreen> {
-  final DatabaseReference _database = FirebaseDatabase.instance.ref().child('tasks');
-  TextEditingController _taskController = TextEditingController();
-  List<String> tasks = [];
+class _HomePageState extends State<HomePage> {
+  // reference the hive box
+  ToDoDataBase db = ToDoDataBase();
+
 
   @override
   void initState() {
     super.initState();
-    _database.onValue.listen((event) {
-      final tasksMap = event.snapshot.value as Map<dynamic, dynamic>?;
+    loadToDoList();
+  }
 
-      if (tasksMap != null) {
-        setState(() {
-          tasks = tasksMap.values.map<String>((value) => value['taskName'] as String).toList();
-        });
-      }
+  Future<void> loadToDoList() async {
+    List<Map<String, dynamic>> toDoList = await db.loadData();
+    if (toDoList.isEmpty) {
+      db.createInitialData();
+    }
+    setState(() {
+      db.toDoList = toDoList;
     });
   }
 
-  @override
-  void dispose() {
-    _taskController.dispose();
-    super.dispose();
+
+
+  void updateTaskCompleted(bool value, int index) {
+    setState(() {
+      db.toDoList[index]['completed'] = value;
+    });
+    db.updateDataBase(db.toDoList); // Pass the updated list to updateDataBase
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.blueGrey[400],
-      appBar: AppBar(
-        backgroundColor: Colors.blueGrey[900],
-        title: Text('To Do Family'),
-        elevation: 0,
-      ),
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(12,18,12,12),
-        child: ListView.builder(
-          itemCount: tasks.length,
-          itemBuilder: (context, index) {
-            return Container(
-              margin: EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: Colors.blueGrey[700]
-              ),
-              child: ListTile(
-                title: Text(tasks[index],
-                style: TextStyle(
-                  color: Colors.white
-                ),),
-                // Other ListTile properties or onTap action can be added here
-              ),
-            );
-          },
-        ),
-      ),
-      floatingActionButton: Padding(
-        padding: EdgeInsets.only(bottom: 18.0),
-        child: FloatingActionButton(
-          backgroundColor: Colors.white,
-          onPressed: () {
-            _showAddTaskDialog();
-          },
-          child: Icon(
-            Icons.add,
-            color: Colors.black,
-          ),
-        ),
-      ),
-    );
+  // text controller
+  final _controller = TextEditingController();
+
+  // checkbox was tapped
+  void checkBoxChanged(bool? value, int index) {
+    setState(() {
+      db.toDoList[index]['completed'] = !(db.toDoList[index]['completed'] ?? false);
+    });
+    db.updateDataBase(db.toDoList);
   }
 
-  void _showAddTaskDialog() {
+  // save new task
+  void saveNewTask() {
+    setState(() {
+      db.toDoList.add({
+        'name': _controller.text,
+        'completed': false,
+      });
+      _controller.clear();
+    });
+    Navigator.of(context).pop();
+    db.updateDataBase(db.toDoList);
+  }
+
+  // create a new task
+  void createNewTask() {
     showDialog(
       context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text("Add Task"),
-          content: TextField(
-            controller: _taskController,
-            decoration: InputDecoration(
-              hintText: "Enter task",
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text("Cancel"),
-              onPressed: () {
-                _taskController.clear();
-                Navigator.of(context).pop();
-              },
-            ),
-            TextButton(
-              child: Text("Add"),
-              onPressed: () {
-                _createTask(_taskController.text);
-                _taskController.clear();
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
+      builder: (context) {
+        return DialogBox(
+          controller: _controller,
+          onSave: saveNewTask,
+          onCancel: () => Navigator.of(context).pop(),
         );
       },
     );
   }
 
-  void _createTask(String task) {
-    // Upload the task to Firebase Realtime Database
-    _database.push().set({'taskName': task});
-
-    // Optionally, you can update the local list of tasks immediately
+  // delete task
+  void deleteTask(int index) {
     setState(() {
-      tasks.add(task);
+      db.toDoList.removeAt(index);
     });
-  } }
+    db.updateDataBase(db.toDoList);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.blueGrey[200],
+      appBar: AppBar(
+        title: Text('TO DO'),
+        elevation: 0,
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: createNewTask,
+        child: Icon(Icons.add),
+      ),
+      body: ListView.builder(
+        itemCount: db.toDoList.length,
+        itemBuilder: (context, index) {
+          return ToDoTile(
+            taskName: db.toDoList[index]['name'],
+            taskCompleted: db.toDoList[index]['completed'],
+            onChanged: (value) => updateTaskCompleted(value!, index),
+            deleteFunction: (context) => deleteTask(index),
+          );
+        },
+      ),
+    );
+  }
+}
 
 

@@ -11,14 +11,27 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // reference the hive box
+
   ToDoDataBase db = ToDoDataBase();
 
 
   @override
   void initState() {
     super.initState();
+    initializeUserData();
     loadToDoList();
+  }
+
+  Future<void> initializeUserData() async {
+    await db.initializeUser(); // Initialize user
+    List<Map<String, dynamic>> userTasks = await db.loadUserTasks();
+    if (userTasks.isEmpty) {
+      db.createInitialData(); // Create initial tasks if empty
+      userTasks = await db.loadUserTasks(); // Reload tasks after creation
+    }
+    setState(() {
+      db.toDoList = userTasks;
+    });
   }
 
   Future<void> loadToDoList() async {
@@ -30,6 +43,7 @@ class _HomePageState extends State<HomePage> {
       db.toDoList = toDoList;
     });
   }
+
 
 
 
@@ -89,7 +103,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blueGrey[200],
+      backgroundColor: Colors.grey[300],
       appBar: AppBar(
         title: Text('TO DO'),
         elevation: 0,

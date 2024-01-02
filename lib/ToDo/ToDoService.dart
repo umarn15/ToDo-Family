@@ -1,0 +1,39 @@
+import 'package:firebase_database/firebase_database.dart';
+
+class TodoService {
+  final DatabaseReference _database = FirebaseDatabase.instance.ref();
+
+  // Get todos snapshot for a specific user
+  Future<DatabaseEvent> getTodosSnapshot(String userId) async {
+    return await _database.child('todos/$userId').once();
+  }
+
+  // Add a todo for a specific user
+  Future<void> addTodo(String userId, String task) async {
+    await _database.child('todos/$userId').push().set({
+      'task': task,
+      'completed': false,
+      'created_at': DateTime.now().toString(),
+    });
+  }
+
+  // Update a todo's completion status for a specific user
+  Future<void> updateTodo(
+      String userId, String todoId, bool completed) async {
+    await _database.child('todos/$userId/$todoId').update({
+      'completed': completed,
+    });
+  }
+
+  // Delete a todo for a specific user
+  Future<void> deleteTodo(String userId, String todoId) async {
+    await _database.child('todos/$userId/$todoId').remove();
+  }
+}
+
+
+
+
+
+
+

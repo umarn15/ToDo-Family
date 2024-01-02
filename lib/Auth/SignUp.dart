@@ -319,7 +319,7 @@ class _SignUpState extends State<SignUp> {
         Navigator.of(context).pop();
 
         Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-        =>HomePage()), (route) => false);
+        =>HomeScreen()), (route) => false);
       } on FirebaseAuthException catch(error){
         Navigator.pop(context);
         showDialog(context: context, builder:(context){

@@ -1,130 +1,179 @@
+import 'dart:collection';
+
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:untitled/ToDo/DialogBox.dart';
-import 'package:untitled/ToDo/File.dart';
-import 'package:untitled/ToDo/class.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:untitled/Auth/AuthService.dart';
+import 'package:untitled/ToDo/ToDoService.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
-
+class HomeScreen extends StatefulWidget {
   @override
-  State<HomePage> createState() => _HomePageState();
+  _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomePageState extends State<HomePage> {
-
-  ToDoDataBase db = ToDoDataBase();
-
+class _HomeScreenState extends State<HomeScreen> {
+  final AuthService _auth = AuthService();
+  final TodoService _todoService = TodoService();
+  late List<Todo> _todos = [];
+  final DatabaseReference _database = FirebaseDatabase.instance.ref();
+  bool loading = false;
 
   @override
   void initState() {
     super.initState();
-    initializeUserData();
-    loadToDoList();
+    fetchTodos();
   }
 
-  Future<void> initializeUserData() async {
-    await db.initializeUser(); // Initialize user
-    List<Map<String, dynamic>> userTasks = await db.loadUserTasks();
-    if (userTasks.isEmpty) {
-      db.createInitialData(); // Create initial tasks if empty
-      userTasks = await db.loadUserTasks(); // Reload tasks after creation
+  Future<void> fetchTodos() async {
+    if (!mounted) return; // Check if the widget is mounted
+
+    setState(() {
+      loading = true;
+    });
+
+    try {
+      final event = await _database.child(FirebaseAuth.instance.currentUser!.uid).once();
+      if (event.snapshot.value != null) {
+        List<Todo> temp = [];
+        Map<dynamic, dynamic> todosMap = event.snapshot.value as Map<dynamic, dynamic>;
+        todosMap.forEach((key, value) {
+          Todo todo = Todo(
+            taskId: key,
+            task: value['task'],
+            completed: value['completed'],
+            createdAt: value['created_at'],
+          );
+          temp.add(todo);
+        });
+
+        if (mounted) {
+          setState(() {
+            loading = false;
+            _todos = temp;
+          });
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            loading = false;
+            _todos = [];
+          });
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
+      print(error);
     }
-    setState(() {
-      db.toDoList = userTasks;
-    });
-  }
-
-  Future<void> loadToDoList() async {
-    List<Map<String, dynamic>> toDoList = await db.loadData();
-    if (toDoList.isEmpty) {
-      db.createInitialData();
-    }
-    setState(() {
-      db.toDoList = toDoList;
-    });
   }
 
 
 
-
-  void updateTaskCompleted(bool value, int index) {
-    setState(() {
-      db.toDoList[index]['completed'] = value;
-    });
-    db.updateDataBase(db.toDoList); // Pass the updated list to updateDataBase
-  }
-
-  // text controller
-  final _controller = TextEditingController();
-
-  // checkbox was tapped
-  void checkBoxChanged(bool? value, int index) {
-    setState(() {
-      db.toDoList[index]['completed'] = !(db.toDoList[index]['completed'] ?? false);
-    });
-    db.updateDataBase(db.toDoList);
-  }
-
-  // save new task
-  void saveNewTask() {
-    setState(() {
-      db.toDoList.add({
-        'name': _controller.text,
-        'completed': false,
-      });
-      _controller.clear();
-    });
-    Navigator.of(context).pop();
-    db.updateDataBase(db.toDoList);
-  }
-
-  // create a new task
-  void createNewTask() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return DialogBox(
-          controller: _controller,
-          onSave: saveNewTask,
-          onCancel: () => Navigator.of(context).pop(),
-        );
-      },
-    );
-  }
-
-  // delete task
-  void deleteTask(int index) {
-    setState(() {
-      db.toDoList.removeAt(index);
-    });
-    db.updateDataBase(db.toDoList);
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
       appBar: AppBar(
-        title: Text('TO DO'),
-        elevation: 0,
+        title: Text('Todo List'),
+        actions: [
+          IconButton(
+            icon: Icon(Icons.exit_to_app),
+            onPressed: () {
+              _auth.signOut();
+            },
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: createNewTask,
-        child: Icon(Icons.add),
-      ),
-      body: ListView.builder(
-        itemCount: db.toDoList.length,
-        itemBuilder: (context, index) {
-          return ToDoTile(
-            taskName: db.toDoList[index]['name'],
-            taskCompleted: db.toDoList[index]['completed'],
-            onChanged: (value) => updateTaskCompleted(value!, index),
-            deleteFunction: (context) => deleteTask(index),
+      body: loading ? Center(child: Text('No Tasks Found'))
+          : ListView.builder(
+        itemCount: _todos.length,
+        itemBuilder: (BuildContext context, int index) {
+          var todo = _todos[index];
+          return ListTile(
+            title: Text(todo.task), // Access task directly
+            trailing: Checkbox(
+              value: todo.completed,
+              onChanged: (bool? value) {
+                _todoService.updateTodo(
+                  _auth.getCurrentUser().uid,
+                  todo.taskId, // Use taskId instead of 'id'
+                  value!,
+                );
+                fetchTodos();
+              },
+            ),
+            onLongPress: () {
+              _todoService.deleteTodo(
+                _auth.getCurrentUser().uid,
+                todo.taskId, // Use taskId instead of 'id'
+              );
+              fetchTodos();
+            },
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          _addTodoDialog(context);
+        },
+        child: Icon(Icons.add),
+      ),
+    );
+  }
+
+  _addTodoDialog(BuildContext context) {
+    TextEditingController _textFieldController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Add Todo'),
+          content: TextField(
+            controller: _textFieldController,
+            decoration: InputDecoration(hintText: "Enter task"),
+          ),
+          actions: <Widget>[
+            TextButton(
+              child: Text('CANCEL'),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+            TextButton(
+              child: Text('ADD'),
+              onPressed: () {
+                _todoService.addTodo(_auth.getCurrentUser().uid,
+                    _textFieldController.text.trim());
+                fetchTodos();
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        );
+      },
     );
   }
 }
+
+class Todo {
+  final String taskId;
+  final String task;
+  final bool completed;
+  final String createdAt;
+
+  Todo({
+    required this.taskId,
+    required this.task,
+    required this.completed,
+    required this.createdAt,
+  });
+}
+
+
+
+
 
 

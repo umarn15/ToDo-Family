@@ -264,7 +264,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Navigator.of(context).pop();
 
         Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
-            HomePage()), (route) => false);
+            HomeScreen()), (route) => false);
       } on FirebaseAuthException catch(e) { print(e);
       Navigator.pop(context);
       //if(e.code == '	There is no existing user record corresponding to the provided identifier.'){

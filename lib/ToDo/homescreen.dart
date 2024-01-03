@@ -86,13 +86,43 @@ class _HomeScreenState extends State<HomeScreen> {
           IconButton(
             icon: Icon(Icons.exit_to_app),
             onPressed: () {
-              _auth.signOut();
-              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-              => LoginScreen()), (route) => false);
-            },
-          ),
-        ],
-      ),
+              showDialog(context: context, builder: (context){
+                return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)
+                    ),
+                    backgroundColor: Colors.blueGrey[900],
+                    title: Text('Log Out',
+                      style: TextStyle(
+                          color: Colors.white
+                      ),
+                    ),
+                    content: Text('Are you sure you want to log out?',
+                      style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.white
+                      ),),
+                    actions: [
+                    TextButton(onPressed: (){
+                  Navigator.pop(context);
+                }, child: Text('No',
+                style: TextStyle(
+                color: Colors.grey[300],
+                fontSize: 16
+                ),)),
+                      TextButton(onPressed: (){
+                        _auth.signOut();
+                        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                        => LoginScreen()), (route) => false);
+                      }, child: Text('Yes',
+                        style: TextStyle(
+                            color: Colors.grey[300],
+                            fontSize: 16
+                        ),))
+                    ],
+                );
+              });
+            })]),
       body: loading? Center(child: CircularProgressIndicator(
       )) : _todos.isEmpty? Center(
         child: Text('No Tasks'),
@@ -163,20 +193,45 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Add Todo'),
+          backgroundColor: Colors.blueGrey[800],
+          title: Text('Add Task',
+          style: TextStyle(
+            color: Colors.white
+          ),),
           content: TextField(
+            cursorColor: Colors.white,
+            style: TextStyle(
+              color: Colors.white
+            ),
             controller: _textFieldController,
-            decoration: InputDecoration(hintText: "Enter task"),
+            decoration: InputDecoration(hintText: "Enter task",
+            hintStyle: TextStyle(
+              color: Colors.grey[200],
+            ),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.blueGrey)
+              ),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.blueGrey)
+              ),),
           ),
           actions:[
             TextButton(
-              child: Text('CANCEL'),
+              child: Text('CANCEL',
+              style: TextStyle(
+                color: Colors.white
+              ),),
               onPressed: () {
                 Navigator.pop(context);
               },
             ),
             TextButton(
-              child: Text('ADD'),
+              child: Text('ADD',
+              style: TextStyle(
+                color: Colors.white
+              ),),
               onPressed: () {
                 _todoService.addTodo(_auth.getCurrentUser().uid,
                     _textFieldController.text.trim());

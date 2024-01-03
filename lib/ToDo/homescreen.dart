@@ -3,7 +3,9 @@ import 'dart:collection';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:untitled/Auth/AuthService.dart';
+import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -14,8 +16,8 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final AuthService _auth = AuthService();
   final TodoService _todoService = TodoService();
-  late List<Todo> _todos = [];
-  final DatabaseReference _database = FirebaseDatabase.instance.ref();
+  List<Todo> _todos = [];
+  final DatabaseReference _database = FirebaseDatabase.instance.ref('todos');
   bool loading = false;
 
   @override
@@ -25,97 +27,128 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> fetchTodos() async {
-    if (!mounted) return; // Check if the widget is mounted
-
+    if (!mounted) return;
     setState(() {
-      loading = true;
+    loading = true;
     });
 
     try {
-      final event = await _database.child(FirebaseAuth.instance.currentUser!.uid).once();
-      if (event.snapshot.value != null) {
-        List<Todo> temp = [];
-        Map<dynamic, dynamic> todosMap = event.snapshot.value as Map<dynamic, dynamic>;
-        todosMap.forEach((key, value) {
-          Todo todo = Todo(
-            taskId: key,
-            task: value['task'],
-            completed: value['completed'],
-            createdAt: value['created_at'],
-          );
-          temp.add(todo);
-        });
+      DatabaseReference reference = _database.child(FirebaseAuth.instance.currentUser!.uid);
+      reference.onValue.listen((event) {
+        if (event.snapshot.value != null) {
+          Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
+          List<Todo> temp = [];
 
-        if (mounted) {
+          todosMap.forEach((key, value) {
+            Todo todo = Todo(
+              taskId: key,
+              task: value['task'],
+              completed: value['completed'],
+              createdAt: value['created_at'],
+            );
+            temp.add(todo);
+          });
+
+          if (!mounted) return;
+
           setState(() {
             loading = false;
             _todos = temp;
           });
+        } else {
+          if (!mounted) return;
+         setState(() {
+           loading = false;
+           _todos = [];
+         });
         }
-      } else {
-        if (mounted) {
-          setState(() {
-            loading = false;
-            _todos = [];
-          });
-        }
-      }
+      });
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          loading = false;
-        });
-      }
+
+      if (!mounted) return;
+
+      setState(() {
+        loading = false;
+      });
       print(error);
     }
   }
 
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.blueGrey[200],
       appBar: AppBar(
+        backgroundColor: Colors.blueGrey[900],
         title: Text('Todo List'),
         actions: [
           IconButton(
             icon: Icon(Icons.exit_to_app),
             onPressed: () {
               _auth.signOut();
+              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+              => LoginScreen()), (route) => false);
             },
           ),
         ],
       ),
-      body: loading ? Center(child: Text('No Tasks Found'))
-          : ListView.builder(
-        itemCount: _todos.length,
-        itemBuilder: (BuildContext context, int index) {
-          var todo = _todos[index];
-          return ListTile(
-            title: Text(todo.task), // Access task directly
-            trailing: Checkbox(
-              value: todo.completed,
-              onChanged: (bool? value) {
-                _todoService.updateTodo(
-                  _auth.getCurrentUser().uid,
-                  todo.taskId, // Use taskId instead of 'id'
-                  value!,
-                );
-                fetchTodos();
-              },
-            ),
-            onLongPress: () {
-              _todoService.deleteTodo(
-                _auth.getCurrentUser().uid,
-                todo.taskId, // Use taskId instead of 'id'
-              );
-              fetchTodos();
-            },
-          );
-        },
+      body: loading? Center(child: CircularProgressIndicator(
+      )) : _todos.isEmpty? Center(
+        child: Text('No Tasks'),
+      ) : Padding(
+        padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
+        child: ListView.builder(
+          itemCount: _todos.length,
+          itemBuilder: (BuildContext context, int index) {
+            var todo = _todos[index];
+            return Slidable(
+              endActionPane: ActionPane(motion: StretchMotion(),
+                  children: [
+                    SlidableAction(
+                      onPressed: (BuildContext context) {
+                        _todoService.deleteTodo(
+                          _auth.getCurrentUser().uid,
+                          todo.taskId,
+                        );
+                        fetchTodos();
+                      },
+                      icon: Icons.delete,
+                      backgroundColor: Colors.red.shade300,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ]),
+              child: Container(
+                margin:   EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: Colors.blueGrey,
+                  borderRadius: BorderRadius.circular(10)
+                ),
+                child: ListTile(
+                  title: Text(todo.task,
+                  style: TextStyle(
+                    color: Colors.white,
+                    decoration: todo.completed ? TextDecoration.lineThrough : TextDecoration.none,
+                  ),), // Access task directly
+                  trailing: Checkbox(
+                    value: todo.completed,
+                    onChanged: (bool? value) {
+                      _todoService.updateTodo(
+                        _auth.getCurrentUser().uid,
+                        todo.taskId, // Use taskId instead of 'id'
+                        value!,
+                      );
+                      fetchTodos();
+                    },
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.blueGrey[800],
         onPressed: () {
           _addTodoDialog(context);
         },
@@ -135,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> {
             controller: _textFieldController,
             decoration: InputDecoration(hintText: "Enter task"),
           ),
-          actions: <Widget>[
+          actions:[
             TextButton(
               child: Text('CANCEL'),
               onPressed: () {

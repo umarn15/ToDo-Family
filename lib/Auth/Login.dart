@@ -253,10 +253,10 @@ class _LoginScreenState extends State<LoginScreen> {
       try {
         showDialog(
             barrierDismissible: false,
-            context: context, builder:(context){
-          return Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          ));
+           context: context, builder:(context){
+        return Center(child: CircularProgressIndicator(
+           color: Colors.white,
+         ));
         });
         await FirebaseAuth.instance.signInWithEmailAndPassword(email: emailController.text,
             password: passwordController.text);

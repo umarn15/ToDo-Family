@@ -14,7 +14,7 @@ class TodoService {
     await _database.child('todos/$userId').push().set({
       'task': task,
       'completed': false,
-      'created_at': DateTime.now().toString(),
+      'created_at': DateFormat.MMMEd().format(DateTime.now()),
     });
   }
 

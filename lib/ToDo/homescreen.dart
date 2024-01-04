@@ -74,55 +74,72 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blueGrey[200],
+      backgroundColor: Colors.blueGrey[100],
       appBar: AppBar(
         backgroundColor: Colors.blueGrey[900],
-        title: Text('Todo List'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.exit_to_app),
-            onPressed: () {
-              showDialog(context: context, builder: (context){
-                return AlertDialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(18)
-                    ),
-                    backgroundColor: Colors.blueGrey[900],
-                    title: Text('Log Out',
-                      style: TextStyle(
-                          color: Colors.white
+        title: Text('Todo List'),),
+      drawer: Drawer(
+        backgroundColor: Colors.blueGrey[50],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+          DrawerHeader(child: Center(child: Text('Todo Tasks',
+            style: TextStyle(
+                color: Colors.white
+            ),))),
+              ListTile(
+                onTap: () {
+                  showDialog(context: context, builder: (context){
+                    return AlertDialog(
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18)
                       ),
-                    ),
-                    content: Text('Are you sure you want to log out?',
-                      style: TextStyle(
-                          fontSize: 20,
-                          color: Colors.white
-                      ),),
-                    actions: [
-                    TextButton(onPressed: (){
-                  Navigator.pop(context);
-                }, child: Text('No',
-                style: TextStyle(
-                color: Colors.grey[300],
-                fontSize: 16
-                ),)),
-                      TextButton(onPressed: (){
-                        _auth.signOut();
-                        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-                        => LoginScreen()), (route) => false);
-                      }, child: Text('Yes',
+                      backgroundColor: Colors.blueGrey[900],
+                      title: Text('Log Out',
                         style: TextStyle(
-                            color: Colors.grey[300],
-                            fontSize: 16
-                        ),))
-                    ],
-                );
-              });
-            })]),
+                            color: Colors.white
+                        ),
+                      ),
+                      content: Text('Are you sure you want to log out?',
+                        style: TextStyle(
+                            fontSize: 20,
+                            color: Colors.white
+                        ),),
+                      actions: [
+                        TextButton(onPressed: (){
+                          Navigator.pop(context);
+                        }, child: Text('No',
+                          style: TextStyle(
+                              color: Colors.grey[300],
+                              fontSize: 16
+                          ),)),
+                        TextButton(onPressed: (){
+                          _auth.signOut();
+                          Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                          => LoginScreen()), (route) => false);
+                        }, child: Text('Yes',
+                          style: TextStyle(
+                              color: Colors.grey[300],
+                              fontSize: 16
+                          ),))
+                      ],
+                    );
+                  });
+                },
+                leading: Icon(Icons.exit_to_app,
+                color: Colors.white,),
+                title: Text('Log Out',
+                style: TextStyle(
+                  color: Colors.white
+                ),),
+              )
+            ],
+          ),
+        ),
+      ),
       body: loading? Center(child: CircularProgressIndicator(
       )) : _todos.isEmpty? Center(
         child: Text('No Tasks'),
@@ -148,28 +165,64 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ]),
-              child: Container(
-                margin:   EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blueGrey,
-                  borderRadius: BorderRadius.circular(10)
-                ),
-                child: ListTile(
-                  title: Text(todo.task,
-                  style: TextStyle(
-                    color: Colors.white,
-                    decoration: todo.completed ? TextDecoration.lineThrough : TextDecoration.none,
-                  ),), // Access task directly
-                  trailing: Checkbox(
-                    value: todo.completed,
-                    onChanged: (bool? value) {
-                      _todoService.updateTodo(
-                        _auth.getCurrentUser().uid,
-                        todo.taskId, // Use taskId instead of 'id'
-                        value!,
-                      );
-                      fetchTodos();
-                    },
+              child: GestureDetector(
+                onLongPress: (){
+                  showDialog(context: context, builder: (context){
+                    return AlertDialog(
+                        backgroundColor: Colors.transparent,
+                        content: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(onPressed: () {
+                              _todoService.deleteTodo(
+                                _auth.getCurrentUser().uid,
+                                todo.taskId,
+                              );
+                              fetchTodos();
+                            }, icon:Icon(Icons.delete,
+                              color: Colors.white,
+                              size: 34,)),
+                          ],
+                        )
+                    );
+                  });
+                },
+                child: Container(
+                  padding: EdgeInsets.all(4),
+                  margin:   EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey,
+                    borderRadius: BorderRadius.circular(10)
+                  ),
+                  child: ListTile(
+                    title: Padding(
+                      padding: EdgeInsets.all(4),
+                      child: Text(todo.task,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.bold,
+                        decoration: todo.completed ? TextDecoration.lineThrough : TextDecoration.none,
+                      ),),
+                    ),
+                    subtitle: Padding(
+                      padding: EdgeInsets.only(left: 4.0),
+                      child: Text(todo.createdAt,
+                      style: TextStyle(
+                        color: Colors.white
+                      ),),
+                    ),// Access task directly
+                    trailing: Checkbox(
+                      value: todo.completed,
+                      onChanged: (bool? value) {
+                        _todoService.updateTodo(
+                          _auth.getCurrentUser().uid,
+                          todo.taskId, // Use taskId instead of 'id'
+                          value!,
+                        );
+                        fetchTodos();
+                      },
+                    ),
                   ),
                 ),
               ),

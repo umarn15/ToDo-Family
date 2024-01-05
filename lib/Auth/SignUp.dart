@@ -1,3 +1,4 @@
+import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:untitled/Auth/Login.dart';
@@ -17,6 +18,8 @@ class _SignUpState extends State<SignUp> {
   final newEmailController = TextEditingController();
   final newPasswordController = TextEditingController();
   final confirmPassController = TextEditingController();
+
+  final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
 
   bool hidePass = true;
   bool confirmPass = true;
@@ -312,9 +315,13 @@ class _SignUpState extends State<SignUp> {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(email: newEmailController.text,
             password: newPasswordController.text);
 
-        // await FirebaseFirestore.instance.collection("userRef").doc(auth.currentUser!.uid).set({
-        //  "userName": nameController.text
-        //  });
+          String userId = auth.currentUser!.uid;
+          String username = nameController.text;
+
+
+          await usersRef.child(userId).set({
+            'username': username,
+          });
 
         Navigator.of(context).pop();
 

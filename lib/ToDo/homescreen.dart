@@ -18,6 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final TodoService _todoService = TodoService();
   List<Todo> _todos = [];
   final DatabaseReference _database = FirebaseDatabase.instance.ref('todos');
+  final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
   bool loading = false;
 
   @override
@@ -82,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blueGrey[900],
         title: Text('Todo List'),),
       drawer: Drawer(
-        backgroundColor: Colors.blueGrey[50],
+        backgroundColor: Colors.blueGrey[700],
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -305,7 +306,7 @@ class Todo {
   final bool completed;
   final String createdAt;
 
-  Todo({
+  Todo( {
     required this.taskId,
     required this.task,
     required this.completed,

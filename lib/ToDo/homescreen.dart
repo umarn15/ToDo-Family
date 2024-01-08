@@ -6,7 +6,9 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
+import 'package:untitled/Groups/GroupService.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
+import 'package:untitled/ToDo/groups.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -19,6 +21,12 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Todo> _todos = [];
   final DatabaseReference _database = FirebaseDatabase.instance.ref('todos');
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
+ // final DatabaseReference groupsRef= FirebaseDatabase.instance.ref('groups');
+  final groupController = TextEditingController();
+  final joinController  = TextEditingController();
+
+  GroupService _groupService = GroupService();
+
   bool loading = false;
 
   @override
@@ -48,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
               createdAt: value['created_at'],
             );
             temp.add(todo);
+            temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
           });
 
           if (!mounted) return;
@@ -75,13 +84,182 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void createGroup(String groupName, String adminId) {
+    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
+    String? groupId = groupsRef.push().key; // Generate a unique group ID
+
+    groupsRef.child(groupId!).set({
+      'groupName': groupName,
+      'adminId': adminId,
+      'members': {
+        adminId: true, // Add admin as a member
+      },
+      // Other group details
+    });
+  }
+
+  void joinGroup(String groupId, String memberId) {
+    DatabaseReference groupRef = FirebaseDatabase.instance.ref().child('groups').child(groupId);
+
+    groupRef.child('members').update({
+      memberId: true, // Add the user as a member
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.blueGrey[100],
       appBar: AppBar(
         backgroundColor: Colors.blueGrey[900],
-        title: Text('Todo List'),),
+        title: Text('Todo List'),
+      actions: [
+        IconButton(onPressed: (){
+         showDialog(context: context, builder: (context){
+           return Scaffold(
+             backgroundColor: Colors.blueGrey[100],
+             appBar: AppBar(
+               backgroundColor: Colors.blueGrey[900],
+               title: Text('Groups'),
+             ),
+             body: Center(
+               child: SingleChildScrollView(
+                 child: Padding(
+                   padding: EdgeInsets.symmetric(horizontal: 96.0),
+                   child: Column(
+                     children: [
+                       MaterialButton(
+                         color: Colors.blueGrey[700],
+                         onPressed: (){
+                         showDialog(
+                           context: context,
+                           builder: (BuildContext context) {
+                             return AlertDialog(
+                               backgroundColor: Colors.blueGrey[800],
+                               title: Text('Create Group',
+                                 style: TextStyle(
+                                     color: Colors.white
+                                 ),),
+                               content: TextField(
+                                 cursorColor: Colors.white,
+                                 style: TextStyle(
+                                     color: Colors.white
+                                 ),
+                                 controller: groupController,
+                                 decoration: InputDecoration(hintText: "Enter group name",
+                                   hintStyle: TextStyle(
+                                     color: Colors.grey[200],
+                                   ),
+                                   enabledBorder: OutlineInputBorder(
+                                       borderRadius: BorderRadius.circular(12),
+                                       borderSide: BorderSide(color: Colors.blueGrey)
+                                   ),
+                                   focusedBorder: OutlineInputBorder(
+                                       borderRadius: BorderRadius.circular(12),
+                                       borderSide: BorderSide(color: Colors.blueGrey)
+                                   ),),
+                               ),
+                               actions:[
+                                 TextButton(
+                                   child: Text('CANCEL',
+                                     style: TextStyle(
+                                         color: Colors.white
+                                     ),),
+                                   onPressed: () {
+                                     Navigator.pop(context);
+                                   },
+                                 ),
+                                 TextButton(
+                                   child: Text('CREATE',
+                                     style: TextStyle(
+                                         color: Colors.white
+                                     ),),
+                                   onPressed: () async {
+                                     String newGroupId = await _groupService.createGroup('New Group', 'leaderUserId');
+                                     print('New Group ID: $newGroupId');
+
+                                   },
+                                 ),
+                               ],
+                             );
+                           },
+                         );
+                       },
+                       child: Center(
+                         child: Text('Create Group',
+                         style: TextStyle(color: Colors.white),),
+                       ),),
+                       SizedBox(height: 12,),
+                       MaterialButton(
+                         color: Colors.blueGrey[700],
+                         onPressed: (){
+                         showDialog(
+                           context: context,
+                           builder: (BuildContext context) {
+                             return AlertDialog(
+                               backgroundColor: Colors.blueGrey[800],
+                               title: Text('Join Group',
+                                 style: TextStyle(
+                                     color: Colors.white
+                                 ),),
+                               content: TextField(
+                                 cursorColor: Colors.white,
+                                 style: TextStyle(
+                                     color: Colors.white
+                                 ),
+                                 controller: joinController,
+                                 decoration: InputDecoration(hintText: "Enter Group Id",
+                                   hintStyle: TextStyle(
+                                     color: Colors.grey[200],
+                                   ),
+                                   enabledBorder: OutlineInputBorder(
+                                       borderRadius: BorderRadius.circular(12),
+                                       borderSide: BorderSide(color: Colors.blueGrey)
+                                   ),
+                                   focusedBorder: OutlineInputBorder(
+                                       borderRadius: BorderRadius.circular(12),
+                                       borderSide: BorderSide(color: Colors.blueGrey)
+                                   ),),
+                               ),
+                               actions:[
+                                 TextButton(
+                                   child: Text('CANCEL',
+                                     style: TextStyle(
+                                         color: Colors.white
+                                     ),),
+                                   onPressed: () {
+                                     Navigator.pop(context);
+                                   },
+                                 ),
+                                 TextButton(
+                                   child: Text('JOIN',
+                                     style: TextStyle(
+                                         color: Colors.white
+                                     ),),
+                                   onPressed: () async {
+                                     String joinResult = await _groupService.joinGroup('groupId', 'memberUserId');
+                                     // Handle the joinResult accordingly
+                                     print('Join Result: $joinResult');
+                                   },
+                                 ),
+                               ],
+                             );
+                           },
+                         );
+                       },
+                         child: Center(
+                           child: Text('Join Group',
+                           style: TextStyle(color: Colors.white),),
+                         ),),
+                     ],
+                   ),
+                 ),
+               ),
+             ),
+           );
+         });
+    }, icon: Icon(Icons.group))
+      ],),
       drawer: Drawer(
         backgroundColor: Colors.blueGrey[700],
         child: SingleChildScrollView(
@@ -216,12 +394,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     trailing: Checkbox(
                       value: todo.completed,
                       onChanged: (bool? value) {
+                        setState(() {
+                          todo.completed = value ?? false; // Update local completion status
+                        });
                         _todoService.updateTodo(
                           _auth.getCurrentUser().uid,
                           todo.taskId, // Use taskId instead of 'id'
                           value!,
                         );
-                        fetchTodos();
                       },
                     ),
                   ),
@@ -303,7 +483,7 @@ class _HomeScreenState extends State<HomeScreen> {
 class Todo {
   final String taskId;
   final String task;
-  final bool completed;
+  bool completed;
   final String createdAt;
 
   Todo( {

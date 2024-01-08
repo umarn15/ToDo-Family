@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,11 +22,9 @@ class _HomeScreenState extends State<HomeScreen> {
   List<Todo> _todos = [];
   final DatabaseReference _database = FirebaseDatabase.instance.ref('todos');
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
- // final DatabaseReference groupsRef= FirebaseDatabase.instance.ref('groups');
+  final DatabaseReference groupsRef= FirebaseDatabase.instance.ref('groups');
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
-
-  GroupService _groupService = GroupService();
 
   bool loading = false;
 
@@ -86,11 +85,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void createGroup(String groupName, String adminId) {
     DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
-    String? groupId = groupsRef.push().key; // Generate a unique group ID
+    String? groupId = groupsRef.push().key;
+    String token = '14567';
 
     groupsRef.child(groupId!).set({
       'groupName': groupName,
       'adminId': adminId,
+      'token': token,
       'members': {
         adminId: true, // Add admin as a member
       },
@@ -98,13 +99,30 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void joinGroup(String groupId, String memberId) {
+  void joinGroup(String groupId, String memberId, String token) {
     DatabaseReference groupRef = FirebaseDatabase.instance.ref().child('groups').child(groupId);
 
-    groupRef.child('members').update({
-      memberId: true, // Add the user as a member
+    // Use 'onValue' instead of 'once' to handle DatabaseEvent directly
+    groupRef.onValue.listen((DatabaseEvent event) async {
+      if (event.snapshot.value != null) {
+        Map<dynamic, dynamic>? groupData = event.snapshot.value as Map<dynamic, dynamic>?;
+
+        if (groupData != null && groupData['token'] == token) {
+          await groupRef.child('members').update({
+            memberId: true, // Add the user as a member
+          });
+        } else {
+        }
+      }
+    }).onError((error) {
+      print("Error: $error");
     });
   }
+
+
+
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +185,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                      ),),
                                    onPressed: () {
                                      Navigator.pop(context);
+                                     groupController.clear();
                                    },
                                  ),
                                  TextButton(
@@ -174,10 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                      style: TextStyle(
                                          color: Colors.white
                                      ),),
-                                   onPressed: () async {
-                                     String newGroupId = await _groupService.createGroup('New Group',
-                                         FirebaseAuth.instance.currentUser!.uid);
-                                     print('New Group ID: $newGroupId');
+                                   onPressed: () {
+                                     createGroup(groupController.text, FirebaseAuth.instance.currentUser!.uid);
+                                     groupController.clear();
                                      Navigator.pop(context);
                                    },
                                  ),
@@ -209,7 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                      color: Colors.white
                                  ),
                                  controller: joinController,
-                                 decoration: InputDecoration(hintText: "Enter Group Id",
+                                 decoration: InputDecoration(hintText: "Enter token",
                                    hintStyle: TextStyle(
                                      color: Colors.grey[200],
                                    ),
@@ -230,6 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                      ),),
                                    onPressed: () {
                                      Navigator.pop(context);
+                                     joinController.clear();
                                    },
                                  ),
                                  TextButton(
@@ -237,12 +256,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                      style: TextStyle(
                                          color: Colors.white
                                      ),),
-                                   onPressed: () async {
-                                     String joinResult = await _groupService.joinGroup(joinController.text,
-                                         FirebaseAuth.instance.currentUser!.uid);
-                                     // Handle the joinResult accordingly
-                                     print('Join Result: $joinResult');
+                                   onPressed: () {
+                                     String token = joinController.text;
+                                     String? groupId = groupsRef.push().key;
+                                     String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                     joinGroup(groupId!, memberId, token);
+                                     joinController.clear();
                                      Navigator.pop(context);
+
                                    },
                                  ),
                                ],
@@ -398,11 +419,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       value: todo.completed,
                       onChanged: (bool? value) {
                         setState(() {
-                          todo.completed = value ?? false; // Update local completion status
+                          todo.completed = value ?? false;
                         });
                         _todoService.updateTodo(
                           _auth.getCurrentUser().uid,
-                          todo.taskId, // Use taskId instead of 'id'
+                          todo.taskId,
                           value!,
                         );
                       },

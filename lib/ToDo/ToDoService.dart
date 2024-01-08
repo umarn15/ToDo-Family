@@ -6,11 +6,6 @@ class TodoService {
   final DatabaseReference _database = FirebaseDatabase.instance.ref();
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
 
-  final CollectionReference _todosCollection =
-  FirebaseFirestore.instance.collection('todos');
-  final CollectionReference _usersCollection =
-  FirebaseFirestore.instance.collection('users');
-
   // Get todos snapshot for a specific user
   Future<DatabaseEvent> getTodosSnapshot(String userId) async {
     return await _database.child('todos/$userId').once();

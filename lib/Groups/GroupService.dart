@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class GroupService {
   final CollectionReference _groupsCollection =
@@ -8,9 +9,9 @@ class GroupService {
     String retVal = "error";
     try {
       DocumentReference docRef = await _groupsCollection.add({
-        'groupName': groupName,
-        'leaderId': leaderId,
-        'members': [leaderId],
+        'groupName': 'Family Group',
+        'leaderId': FirebaseAuth.instance.currentUser!.uid,
+        'members': {leaderId: true},
       });
       retVal = docRef.id;
     } catch (e) {
@@ -22,6 +23,7 @@ class GroupService {
   Future<String> joinGroup(String groupId, String memberId) async {
     String retVal = "error";
     try {
+      memberId = FirebaseAuth.instance.currentUser!.uid;
       await _groupsCollection.doc(groupId).update({
         'members': FieldValue.arrayUnion([memberId]),
       });

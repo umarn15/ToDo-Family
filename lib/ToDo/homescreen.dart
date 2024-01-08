@@ -175,9 +175,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                          color: Colors.white
                                      ),),
                                    onPressed: () async {
-                                     String newGroupId = await _groupService.createGroup('New Group', 'leaderUserId');
+                                     String newGroupId = await _groupService.createGroup('New Group',
+                                         FirebaseAuth.instance.currentUser!.uid);
                                      print('New Group ID: $newGroupId');
-
+                                     Navigator.pop(context);
                                    },
                                  ),
                                ],
@@ -237,9 +238,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                          color: Colors.white
                                      ),),
                                    onPressed: () async {
-                                     String joinResult = await _groupService.joinGroup('groupId', 'memberUserId');
+                                     String joinResult = await _groupService.joinGroup(joinController.text,
+                                         FirebaseAuth.instance.currentUser!.uid);
                                      // Handle the joinResult accordingly
                                      print('Join Result: $joinResult');
+                                     Navigator.pop(context);
                                    },
                                  ),
                                ],

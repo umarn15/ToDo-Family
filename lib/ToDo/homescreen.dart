@@ -26,6 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
 
+  String existingGroupId = 'NncxjBI-6kXhsjpq-Dw';
+
   bool loading = false;
 
   @override
@@ -99,17 +101,16 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void joinGroup(String groupId, String memberId, String token) {
+  Future<void> joinGroup(String groupId, String memberId, String token) async{
     DatabaseReference groupRef = FirebaseDatabase.instance.ref().child('groups').child(groupId);
 
-    // Use 'onValue' instead of 'once' to handle DatabaseEvent directly
     groupRef.onValue.listen((DatabaseEvent event) async {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic>? groupData = event.snapshot.value as Map<dynamic, dynamic>?;
 
         if (groupData != null && groupData['token'] == token) {
           await groupRef.child('members').update({
-            memberId: true, // Add the user as a member
+            memberId: true,
           });
         } else {
         }
@@ -256,15 +257,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                      style: TextStyle(
                                          color: Colors.white
                                      ),),
-                                   onPressed: () {
+                                   onPressed: () async {
                                      String token = joinController.text;
-                                     String? groupId = groupsRef.push().key;
+                                     String? groupId = existingGroupId;
                                      String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                     joinGroup(groupId!, memberId, token);
+                                   await joinGroup(groupId!, memberId, token);
                                      joinController.clear();
                                      Navigator.pop(context);
-
-                                   },
+                                     },
                                  ),
                                ],
                              );

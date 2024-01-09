@@ -26,7 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
 
-  String existingGroupId = '-NncxjBI-6kXhsjpq-Dw';
+  String existingGroupId = '-NnhF9zoAd5PUdtHiZJ3';
   String token = 'groupToken';
 
 
@@ -118,17 +118,30 @@ class _HomeScreenState extends State<HomeScreen> {
         return Center(child: CircularProgressIndicator());
       },
     );
+
+    DatabaseReference userRef = FirebaseDatabase.instance.ref('users').child(memberId);
+    DataSnapshot userSnapshot = await userRef.get();
+
+    String memberName = '';
+
+    if (userSnapshot.value != null && userSnapshot.value is Map) {
+      Map<dynamic, dynamic> userData = userSnapshot.value as Map<dynamic, dynamic>;
+      memberName = userData['username']?.toString() ?? '';
+    } else {
+    }
+
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
 
     if (joinController.text == token) {
       await groupRef.child('members').update({
-        memberId: true,
+        memberName: true,
       });
       Navigator.pop(context);
     } else {
       Navigator.pop(context);
       showDialog(
-        context: context, builder: (context) {
+        context: context,
+        builder: (context) {
           return AlertDialog(
             content: Text('Invalid Token'),
             actions: [
@@ -144,6 +157,9 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
+
+
+
 
 
 

@@ -46,23 +46,3 @@ class Todo {
     );
   }
 }
-
-class DBStream {
-  FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
-  Stream<User> getCurrentUser(String uid) {
-    return _firestore
-        .collection('users')
-        .doc(uid)
-        .snapshots()
-        .map((docSnapshot) => User.fromDocumentSnapshot(doc: docSnapshot));
-  }
-
-  Stream<Todo> getCurrentTodoGroup(String groupId) {
-    return _firestore
-        .collection('todo_groups')
-        .doc(groupId)
-        .snapshots()
-        .map((docSnapshot) => Todo.fromDocumentSnapshot(doc: docSnapshot));
-  }
-}

@@ -25,9 +25,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final DatabaseReference groupsRef= FirebaseDatabase.instance.ref('groups');
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
+  final textFieldController = TextEditingController();
 
-  String existingGroupId = '-NnhF9zoAd5PUdtHiZJ3';
-  String token = 'groupToken';
+  String existingGroupId = '-NnhkJZZy5uS2rImlabi';
+  String token = 'GroupToken';
 
 
   bool loading = false;
@@ -59,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
               createdAt: value['created_at'],
             );
             temp.add(todo);
-            temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+            temp.sort((a, b) => b.createdAt.compareTo(a.createdAt));
           });
 
           if (!mounted) return;
@@ -118,23 +119,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return Center(child: CircularProgressIndicator());
       },
     );
-
-    DatabaseReference userRef = FirebaseDatabase.instance.ref('users').child(memberId);
-    DataSnapshot userSnapshot = await userRef.get();
-
-    String memberName = '';
-
-    if (userSnapshot.value != null && userSnapshot.value is Map) {
-      Map<dynamic, dynamic> userData = userSnapshot.value as Map<dynamic, dynamic>;
-      memberName = userData['username']?.toString() ?? '';
-    } else {
-    }
-
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
 
     if (joinController.text == token) {
       await groupRef.child('members').update({
-        memberName: true,
+        memberId: true,
       });
       Navigator.pop(context);
     } else {
@@ -157,9 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
-
-
-
 
 
 
@@ -300,8 +286,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                      String groupId = existingGroupId;
                                      String memberId = FirebaseAuth.instance.currentUser!.uid;
                                      await joinGroup(groupId, memberId);
-                                     joinController.clear();
                                      Navigator.pop(context);
+                                     joinController.clear();
                                    },
 
                                  ),
@@ -485,7 +471,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   _addTodoDialog(BuildContext context) {
-    TextEditingController _textFieldController = TextEditingController();
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -500,7 +485,7 @@ class _HomeScreenState extends State<HomeScreen> {
             style: TextStyle(
               color: Colors.white
             ),
-            controller: _textFieldController,
+            controller: textFieldController,
             decoration: InputDecoration(hintText: "Enter task",
             hintStyle: TextStyle(
               color: Colors.grey[200],
@@ -530,11 +515,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Colors.white
               ),),
               onPressed: () {
+                if(textFieldController.text.isNotEmpty){
                 _todoService.addTodo(_auth.getCurrentUser().uid,
-                    _textFieldController.text.trim());
+                    textFieldController.text.trim());
                 fetchTodos();
                 Navigator.pop(context);
-              },
+                textFieldController.clear();
+              } },
             ),
           ],
         );

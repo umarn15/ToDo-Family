@@ -8,6 +8,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/Groups/GroupService.dart';
+import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/groups.dart';
 
@@ -157,13 +158,105 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blueGrey[900],
         title: Text('Todo List'),
       actions: [
-        IconButton(onPressed: (){
+        IconButton(
+          onPressed: () async {
+            List<String> groupIds = [];
+            Map<String, String> groupNames = {};
+
+            try {
+              DataSnapshot snapshot = await groupsRef.get();
+              Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+
+              if (groupsData != null) {
+                groupsData.forEach((key, value) {
+                  groupIds.add(key.toString());
+                });
+
+                for (String groupId in groupIds) {
+                  DataSnapshot groupSnapshot = await groupsRef.child(groupId).child('groupName').get();
+                  String groupName = groupSnapshot.value.toString();
+                  groupNames[groupId] = groupName;
+                }
+              }
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    title: Text('Groups'),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        children: groupNames.entries.map((entry) {
+                          return MaterialButton(
+                            color: Colors.blueGrey[700],
+                            onPressed: () {
+                              showDialog(
+                                context: context,
+                                builder: (BuildContext context) {
+                                  return AlertDialog(
+                                    backgroundColor: Colors.blueGrey[800],
+                                    title: Text(
+                                      'Selected Group: ${entry.value}', // Use entry.value for the group name
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                    content: SingleChildScrollView(
+                                      child: Column(
+                                        children: groupIds.map((groupId) {
+                                          return ListTile(
+                                            title: Text(groupId),
+                                            onTap: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) => GroupMembersScreen(groupId),
+                                                ),
+                                              );
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          // Perform actions here when this button is pressed
+                                          Navigator.of(context).pop(); // Close the dialog
+                                        },
+                                        child: Text(
+                                          'Close',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
+                            child: Center(
+                              child: Text(
+                                entry.value, // Display the group name as the button text
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
+              );
+            } catch (error) {
+              print('Error fetching groups: $error');
+            }
+          },
+          icon: Icon(Icons.group),
+        ),
+        IconButton(onPressed: () async {
          showDialog(context: context, builder: (context){
            return Scaffold(
              backgroundColor: Colors.blueGrey[100],
              appBar: AppBar(
                backgroundColor: Colors.blueGrey[900],
-               title: Text('Groups'),
+               title: Text('Join Groups'),
              ),
              body: Center(
                child: SingleChildScrollView(
@@ -307,7 +400,7 @@ class _HomeScreenState extends State<HomeScreen> {
              ),
            );
          });
-    }, icon: Icon(Icons.group))
+    }, icon: Icon(Icons.group_add))
       ],),
       drawer: Drawer(
         backgroundColor: Colors.blueGrey[700],

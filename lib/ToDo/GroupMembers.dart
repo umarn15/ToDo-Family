@@ -15,24 +15,19 @@ class GroupMembersScreen extends StatelessWidget {
         title: Text('Group Members'),
       ),
       body: FutureBuilder(
-        future: FirebaseDatabase.instance
-            .ref('groups')
-            .child(groupId)
-            .child('members')
-            .get(),
+        future: FirebaseDatabase.instance.ref('groups').child(groupId).get(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
-          } else
-
-          if (snapshot.hasData) {
+          } else if (snapshot.hasData) {
             final dataSnapshot = snapshot.data! as DataSnapshot;
-            Map<dynamic, dynamic> membersData = dataSnapshot.value as Map<dynamic, dynamic>;
-            List<dynamic> memberIds = membersData.keys.toList();
-            List<String> stringMemberIds = memberIds.cast<String>();
+            Map<dynamic, dynamic> groupData = dataSnapshot.value as Map<dynamic, dynamic>;
+            Map<dynamic, dynamic> membersData = groupData['members'] ?? {};
+
+            List<String> stringMemberIds = membersData.keys.cast<String>().toList();
 
             return Padding(
-              padding: EdgeInsets.fromLTRB(12, 14 ,12, 12),
+              padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
               child: ListView.builder(
                 itemCount: stringMemberIds.length,
                 itemBuilder: (context, index) {
@@ -40,7 +35,7 @@ class GroupMembersScreen extends StatelessWidget {
                     margin: EdgeInsets.all(4),
                     decoration: BoxDecoration(
                       color: Colors.blueGrey[700],
-                      borderRadius: BorderRadius.circular(6)
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: ListTile(
                       title: FutureBuilder(
@@ -51,21 +46,33 @@ class GroupMembersScreen extends StatelessWidget {
                             .get(),
                         builder: (context, snapshot) {
                           if (snapshot.connectionState == ConnectionState.waiting) {
-                            return Text('Loading...',
-                                style: TextStyle(
-                                    color: Colors.white
-                                ));
+                            return Text(
+                              'Loading...',
+                              style: TextStyle(color: Colors.white),
+                            );
                           } else if (snapshot.hasData) {
                             final dataSnapshot = snapshot.data! as DataSnapshot;
-                            return Text(dataSnapshot.value.toString(),
-                            style: TextStyle(
-                              color: Colors.white
-                            ),);
+                            String username = dataSnapshot.value.toString();
+
+                            bool isAdmin = groupData['admins'] != null &&
+                                groupData['admins'][stringMemberIds[index]] != null;
+
+                            if (isAdmin) {
+                              return Text(
+                                '$username (Admin)',
+                                style: TextStyle(color: Colors.white),
+                              );
+                            } else {
+                              return Text(
+                                username,
+                                style: TextStyle(color: Colors.white),
+                              );
+                            }
                           } else {
-                            return Text('No member',
-                            style: TextStyle(
-                              color: Colors.white
-                            ),);
+                            return Text(
+                              'No member',
+                              style: TextStyle(color: Colors.white),
+                            );
                           }
                         },
                       ),

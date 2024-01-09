@@ -28,8 +28,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final joinController  = TextEditingController();
   final textFieldController = TextEditingController();
 
-  String existingGroupId = '-NnhkJZZy5uS2rImlabi';
-  String token = 'GroupToken';
+  String existingGroupId = '-Nnj18_s2Sshbe2z_5KY';
+  String token = 'token123';
 
 
   bool loading = false;
@@ -92,21 +92,30 @@ class _HomeScreenState extends State<HomeScreen> {
   void createGroup(String groupName, String adminId) {
     if (!mounted) return;
     setState(() {
-      showDialog(context: context, builder: (context){
-        return Center(child: CircularProgressIndicator());
-      });
+      showDialog(
+        context: context,
+        builder: (context) {
+          return Center(child: CircularProgressIndicator());
+        },
+      );
     });
+
     DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
     String? groupId = groupsRef.push().key;
 
+    Map<String, dynamic> members = {
+      adminId: true,
+    };
+
     groupsRef.child(groupId!).set({
       'groupName': groupName,
-      'adminId': adminId,
       'token': token,
-      'members': {
+      'admins': {
         adminId: true,
       },
+      'members': members,
     });
+
     print(groupId);
     if (!mounted) return;
     Navigator.pop(context);
@@ -121,7 +130,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
-
     if (joinController.text == token) {
       await groupRef.child('members').update({
         memberId: true,
@@ -147,6 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
   }
+
 
 
   @override
@@ -191,6 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               );
                             },
                             child: Container(
+                              margin: EdgeInsets.all(4),
                               padding: EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: Colors.blueGrey[900],
@@ -430,7 +440,10 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: loading? Center(child: CircularProgressIndicator(
       )) : _todos.isEmpty? Center(
-        child: Text('No Tasks'),
+        child: Text('No Tasks',
+        style: TextStyle(
+          color: Colors.white
+        ),),
       ) : Padding(
         padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
         child: ListView.builder(

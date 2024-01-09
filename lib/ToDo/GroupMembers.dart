@@ -9,7 +9,9 @@ class GroupMembersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.black,
       appBar: AppBar(
+        backgroundColor: Colors.blueGrey[900],
         title: Text('Group Members'),
       ),
       body: FutureBuilder(
@@ -21,35 +23,56 @@ class GroupMembersScreen extends StatelessWidget {
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasData) {
-            final databaseEvent = snapshot.data! as DatabaseEvent;
-            Map<dynamic, dynamic> membersData = databaseEvent.snapshot.value as Map<dynamic, dynamic>;
-            List<dynamic> memberIds = membersData.keys.toList();
-            List<String> stringMemberIds = memberIds.cast<String>(); // Cast to List<String>
+          } else
 
-            return ListView.builder(
-              itemCount: stringMemberIds.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  title: FutureBuilder(
-                    future: FirebaseDatabase.instance
-                        .ref('users')
-                        .child(stringMemberIds[index])
-                        .child('username')
-                        .once(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Text('Loading...');
-                      } else if (snapshot.hasData) {
-                        final dataSnapshot = snapshot.data! as DataSnapshot;
-                        return Text(dataSnapshot.value.toString());
-                      } else {
-                        return Text('No username');
-                      }
-                    },
-                  ),
-                );
-              },
+          if (snapshot.hasData) {
+            final dataSnapshot = snapshot.data! as DataSnapshot;
+            Map<dynamic, dynamic> membersData = dataSnapshot.value as Map<dynamic, dynamic>;
+            List<dynamic> memberIds = membersData.keys.toList();
+            List<String> stringMemberIds = memberIds.cast<String>();
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(12, 14 ,12, 12),
+              child: ListView.builder(
+                itemCount: stringMemberIds.length,
+                itemBuilder: (context, index) {
+                  return Container(
+                    margin: EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.blueGrey[700],
+                      borderRadius: BorderRadius.circular(6)
+                    ),
+                    child: ListTile(
+                      title: FutureBuilder(
+                        future: FirebaseDatabase.instance
+                            .ref('users')
+                            .child(stringMemberIds[index])
+                            .child('username')
+                            .get(),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return Text('Loading...',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ));
+                          } else if (snapshot.hasData) {
+                            final dataSnapshot = snapshot.data! as DataSnapshot;
+                            return Text(dataSnapshot.value.toString(),
+                            style: TextStyle(
+                              color: Colors.white
+                            ),);
+                          } else {
+                            return Text('No member',
+                            style: TextStyle(
+                              color: Colors.white
+                            ),);
+                          }
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
             );
           } else {
             return Center(child: Text('No members'));

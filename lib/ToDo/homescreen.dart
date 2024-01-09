@@ -149,11 +149,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.blueGrey[100],
+      backgroundColor: Colors.black,
       appBar: AppBar(
         backgroundColor: Colors.blueGrey[900],
         title: Text('Todo List'),
@@ -161,7 +160,6 @@ class _HomeScreenState extends State<HomeScreen> {
         IconButton(
           onPressed: () async {
             Map<String, String> groupNames = {};
-
             try {
               DataSnapshot snapshot = await groupsRef.get();
               Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
@@ -171,18 +169,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   groupNames[key.toString()] = value['groupName'].toString();
                 });
               }
-
               showDialog(
                 context: context,
                 builder: (context) {
                   return AlertDialog(
-                    title: Text('Groups'),
+                    backgroundColor: Colors.blueGrey[800],
+                    title: Text('Groups:',
+                        style: TextStyle(
+                            color: Colors.white
+                        )),
                     content: SingleChildScrollView(
                       child: Column(
                         children: groupNames.entries.map((entry) {
-                          return MaterialButton(
-                            color: Colors.blueGrey[700],
-                            onPressed: () {
+                          return GestureDetector(
+                            onTap: (){
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
@@ -190,10 +190,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               );
                             },
-                            child: Center(
-                              child: Text(
-                                entry.value,
-                                style: TextStyle(color: Colors.white),
+                            child: Container(
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.blueGrey[900],
+                                borderRadius: BorderRadius.circular(8)
+                              ),
+                              child: Center(
+                                child: Text(
+                                  entry.value,
+                                  style: TextStyle(color: Colors.white),
+                                ),
                               ),
                             ),
                           );
@@ -213,7 +220,7 @@ class _HomeScreenState extends State<HomeScreen> {
         IconButton(onPressed: () async {
          showDialog(context: context, builder: (context){
            return Scaffold(
-             backgroundColor: Colors.blueGrey[100],
+             backgroundColor: Colors.black,
              appBar: AppBar(
                backgroundColor: Colors.blueGrey[900],
                title: Text('Join Groups'),
@@ -472,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: EdgeInsets.all(4),
                   margin:   EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.blueGrey,
+                    color: Colors.blueGrey[700],
                     borderRadius: BorderRadius.circular(10)
                   ),
                   child: ListTile(

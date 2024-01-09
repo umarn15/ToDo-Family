@@ -26,7 +26,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
 
-  String existingGroupId = 'NncxjBI-6kXhsjpq-Dw';
+  String existingGroupId = '-NncxjBI-6kXhsjpq-Dw';
+  String token = 'groupToken';
+
 
   bool loading = false;
 
@@ -86,42 +88,62 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void createGroup(String groupName, String adminId) {
+    if (!mounted) return;
+    setState(() {
+      showDialog(context: context, builder: (context){
+        return Center(child: CircularProgressIndicator());
+      });
+    });
     DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
     String? groupId = groupsRef.push().key;
-    String token = '14567';
 
     groupsRef.child(groupId!).set({
       'groupName': groupName,
       'adminId': adminId,
       'token': token,
       'members': {
-        adminId: true, // Add admin as a member
+        adminId: true,
       },
-      // Other group details
     });
+    print(groupId);
+    if (!mounted) return;
+    Navigator.pop(context);
   }
 
-  Future<void> joinGroup(String groupId, String memberId, String token) async{
-    DatabaseReference groupRef = FirebaseDatabase.instance.ref().child('groups').child(groupId);
+  Future<void> joinGroup(String groupId, String memberId) async {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Center(child: CircularProgressIndicator());
+      },
+    );
+    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
 
-    groupRef.onValue.listen((DatabaseEvent event) async {
-      if (event.snapshot.value != null) {
-        Map<dynamic, dynamic>? groupData = event.snapshot.value as Map<dynamic, dynamic>?;
-
-        if (groupData != null && groupData['token'] == token) {
-          await groupRef.child('members').update({
-            memberId: true,
-          });
-        } else {
-        }
-      }
-    }).onError((error) {
-      print("Error: $error");
-    });
+    if (joinController.text == token) {
+      await groupRef.child('members').update({
+        memberId: true,
+      });
+      Navigator.pop(context);
+    } else {
+      Navigator.pop(context);
+      showDialog(
+        context: context, builder: (context) {
+          return AlertDialog(
+            content: Text('Invalid Token'),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: Text('Ok'),
+              )
+            ],
+          );
+        },
+      );
+    }
   }
-
-
-
 
 
 
@@ -258,13 +280,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                          color: Colors.white
                                      ),),
                                    onPressed: () async {
-                                     String token = joinController.text;
-                                     String? groupId = existingGroupId;
+                                    // String token = token;
+                                     String groupId = existingGroupId;
                                      String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                   await joinGroup(groupId!, memberId, token);
+                                     await joinGroup(groupId, memberId);
                                      joinController.clear();
                                      Navigator.pop(context);
-                                     },
+                                   },
+
                                  ),
                                ],
                              );

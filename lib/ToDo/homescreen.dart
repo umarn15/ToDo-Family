@@ -160,7 +160,6 @@ class _HomeScreenState extends State<HomeScreen> {
       actions: [
         IconButton(
           onPressed: () async {
-            List<String> groupIds = [];
             Map<String, String> groupNames = {};
 
             try {
@@ -169,15 +168,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
               if (groupsData != null) {
                 groupsData.forEach((key, value) {
-                  groupIds.add(key.toString());
+                  groupNames[key.toString()] = value['groupName'].toString();
                 });
-
-                for (String groupId in groupIds) {
-                  DataSnapshot groupSnapshot = await groupsRef.child(groupId).child('groupName').get();
-                  String groupName = groupSnapshot.value.toString();
-                  groupNames[groupId] = groupName;
-                }
               }
+
               showDialog(
                 context: context,
                 builder: (context) {
@@ -189,51 +183,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           return MaterialButton(
                             color: Colors.blueGrey[700],
                             onPressed: () {
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    backgroundColor: Colors.blueGrey[800],
-                                    title: Text(
-                                      'Selected Group: ${entry.value}', // Use entry.value for the group name
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                    content: SingleChildScrollView(
-                                      child: Column(
-                                        children: groupIds.map((groupId) {
-                                          return ListTile(
-                                            title: Text(groupId),
-                                            onTap: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (context) => GroupMembersScreen(groupId),
-                                                ),
-                                              );
-                                            },
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          // Perform actions here when this button is pressed
-                                          Navigator.of(context).pop(); // Close the dialog
-                                        },
-                                        child: Text(
-                                          'Close',
-                                          style: TextStyle(color: Colors.white),
-                                        ),
-                                      ),
-                                    ],
-                                  );
-                                },
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => GroupMembersScreen(entry.key),
+                                ),
                               );
                             },
                             child: Center(
                               child: Text(
-                                entry.value, // Display the group name as the button text
+                                entry.value,
                                 style: TextStyle(color: Colors.white),
                               ),
                             ),
@@ -250,6 +209,7 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           icon: Icon(Icons.group),
         ),
+
         IconButton(onPressed: () async {
          showDialog(context: context, builder: (context){
            return Scaffold(

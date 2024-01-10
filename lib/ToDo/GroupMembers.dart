@@ -36,29 +36,41 @@ class GroupMembersScreen extends StatelessWidget {
         title: Text('Group Members'),
       ),
       body: FutureBuilder(
-        future: FirebaseDatabase.instance
-            .ref('groups')
-            .child(groupId)
-            .child('members')
-            .get(),
+        future: Future.wait([
+          FirebaseDatabase.instance
+              .ref('groups')
+              .child(groupId)
+              .child('members')
+              .get(),
+          FirebaseDatabase.instance
+              .ref('groups')
+              .child(groupId)
+              .child('admins')
+              .get(),
+        ]),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Text('Loading...',
-                style: TextStyle(
-                    color: Colors.white
-                ));
+                style: TextStyle(color: Colors.white));
           } else if (snapshot.hasData) {
-            final dataSnapshot = snapshot.data! as DataSnapshot;
-            Map<dynamic, dynamic> membersData = dataSnapshot.value as Map<dynamic, dynamic>;
+            final membersSnapshot = snapshot.data![0] as DataSnapshot;
+            final adminsSnapshot = snapshot.data![1] as DataSnapshot;
+
+            Map<dynamic, dynamic> membersData =
+            membersSnapshot.value as Map<dynamic, dynamic>;
+            Map<dynamic, dynamic> adminsData =
+            adminsSnapshot.value as Map<dynamic, dynamic>;
             List<dynamic> memberIds = membersData.keys.toList();
             List<String> stringMemberIds = memberIds.cast<String>();
+
 
             return Padding(
               padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
               child: ListView.builder(
                 itemCount: stringMemberIds.length,
                 itemBuilder: (context, index) {
-                  return GestureDetector(
+                  bool isAdmin = adminsData.containsKey(stringMemberIds[index]);
+            return GestureDetector(
                     onLongPress: () {
                       showDialog(
                         context: context,
@@ -82,7 +94,7 @@ class GroupMembersScreen extends StatelessWidget {
                     child: Container(
                       margin: EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: Colors.blueGrey[700],
+                        color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: ListTile(
@@ -101,8 +113,8 @@ class GroupMembersScreen extends StatelessWidget {
                             } else if (snapshot.hasData) {
                               final dataSnapshot = snapshot.data! as DataSnapshot;
                               String username = dataSnapshot.value.toString();
-                              bool isAdmin = membersData['admins'] != null && membersData['admins'][stringMemberIds[index]] == true;
-                              bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
+                     bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
+
 
                               if (isAdmin && isCurrentUser) {
                                 return Text(

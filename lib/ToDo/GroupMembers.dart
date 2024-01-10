@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 
@@ -5,6 +6,29 @@ class GroupMembersScreen extends StatelessWidget {
   final String groupId;
 
   GroupMembersScreen(this.groupId);
+
+  String GroupId = '-Nnj18_s2Sshbe2z_5KY';
+  String CurrentUserId = FirebaseAuth.instance.currentUser!.uid;
+
+  Future<void> removeMember(String groupId, String memberId, currentUserId) async {
+    try {
+      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+
+      DataSnapshot snapshot = await groupRef.child('adminId').get();
+      String adminId = snapshot.value.toString();
+
+      if (adminId == currentUserId) {
+        await groupRef.child('members').child(memberId).remove();
+        print('Member removed successfully');
+      } else {
+        print('Current user is not authorized to remove members');
+      }
+    } catch (error) {
+      print('Error removing member: $error');
+    }
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -31,50 +55,67 @@ class GroupMembersScreen extends StatelessWidget {
               child: ListView.builder(
                 itemCount: stringMemberIds.length,
                 itemBuilder: (context, index) {
-                  return Container(
-                    margin: EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.blueGrey[700],
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: ListTile(
-                      title: FutureBuilder(
-                        future: FirebaseDatabase.instance
-                            .ref('users')
-                            .child(stringMemberIds[index])
-                            .child('username')
-                            .get(),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return Text(
-                              'Loading...',
-                              style: TextStyle(color: Colors.white),
-                            );
-                          } else if (snapshot.hasData) {
-                            final dataSnapshot = snapshot.data! as DataSnapshot;
-                            String username = dataSnapshot.value.toString();
-
-                            bool isAdmin = groupData['admins'] != null &&
-                                groupData['admins'][stringMemberIds[index]] != null;
-
-                            if (isAdmin) {
+                  bool isAdmin = groupData['admins'] != null &&
+                      groupData['admins'][stringMemberIds[index]] != null;
+                  return GestureDetector(
+                   onLongPress: () {
+                    showDialog(context: context, builder: (context){
+                      return AlertDialog(
+                        backgroundColor: Colors.transparent,
+                        content: GestureDetector(
+                          onTap: (){
+                            String memberId = stringMemberIds[index];
+                            removeMember(GroupId,memberId, CurrentUserId);
+                          },
+                          child: Icon(Icons.delete_forever,
+                          color: Colors.white,
+                          size: 34,),
+                        ),
+                      );
+                    });
+                     },
+                    child: Container(
+                      margin: EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: ListTile(
+                        title: FutureBuilder(
+                          future: FirebaseDatabase.instance
+                              .ref('users')
+                              .child(stringMemberIds[index])
+                              .child('username')
+                              .get(),
+                          builder: (context, snapshot) {
+                            if (snapshot.connectionState == ConnectionState.waiting) {
                               return Text(
-                                '$username (Admin)',
+                                'Loading...',
                                 style: TextStyle(color: Colors.white),
                               );
+                            } else if (snapshot.hasData) {
+                              final dataSnapshot = snapshot.data! as DataSnapshot;
+                              String username = dataSnapshot.value.toString();
+
+                              if (isAdmin) {
+                                return Text(
+                                  '$username (Admin)',
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              } else {
+                                return Text(
+                                  username,
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              }
                             } else {
                               return Text(
-                                username,
+                                'No member',
                                 style: TextStyle(color: Colors.white),
                               );
                             }
-                          } else {
-                            return Text(
-                              'No member',
-                              style: TextStyle(color: Colors.white),
-                            );
-                          }
-                        },
+                          },
+                        ),
                       ),
                     ),
                   );

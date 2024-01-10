@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:ffi';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/Groups/GroupService.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
+import 'package:untitled/ToDo/Token.dart';
 import 'package:untitled/ToDo/groups.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -28,8 +30,9 @@ class _HomeScreenState extends State<HomeScreen> {
   final joinController  = TextEditingController();
   final textFieldController = TextEditingController();
 
-  String existingGroupId = '-Nnj18_s2Sshbe2z_5KY';
-  String token = 'token123';
+  // String existingGroupId = '-Nnj18_s2Sshbe2z_5KY';
+  String token = generateToken();
+  List<String> GroupIds = [];
 
 
   bool loading = false;
@@ -115,48 +118,28 @@ class _HomeScreenState extends State<HomeScreen> {
       },
       'members': members,
     });
-
+    GroupIds.add(groupId);
+    print('Group IDs: $GroupIds');
+    print('Generated token: $token');
     print(groupId);
     if (!mounted) return;
     Navigator.pop(context);
   }
 
-  Future<void> joinGroup(String groupId, String memberId) async {
-    if (!mounted) return;
-    showDialog(
-      context: context,
-      builder: (context) {
-        return Center(child: CircularProgressIndicator());
-      },
-    );
+  Future joinGroup(String groupId, String memberId, String enteredToken) async {
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
-    if (joinController.text == token) {
+    DataSnapshot snapshot = await groupRef.child('token').get();
+    String groupToken = snapshot.value.toString();
+
+    if (enteredToken == groupToken) {
       await groupRef.child('members').update({
         memberId: true,
       });
-      Navigator.pop(context);
+     // return;
     } else {
-      Navigator.pop(context);
-      showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            content: Text('Invalid Token'),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                child: Text('Ok'),
-              )
-            ],
-          );
-        },
-      );
+      return;
     }
   }
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -182,6 +165,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 context: context,
                 builder: (context) {
                   return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8)
+                    ),
                     backgroundColor: Colors.blueGrey[800],
                     title: Text('Groups:',
                         style: TextStyle(
@@ -307,68 +293,98 @@ class _HomeScreenState extends State<HomeScreen> {
                        MaterialButton(
                          color: Colors.blueGrey[700],
                          onPressed: (){
-                         showDialog(
-                           context: context,
-                           builder: (BuildContext context) {
-                             return AlertDialog(
-                               backgroundColor: Colors.blueGrey[800],
-                               title: Text('Join Group',
-                                 style: TextStyle(
-                                     color: Colors.white
-                                 ),),
-                               content: TextField(
-                                 cursorColor: Colors.white,
-                                 style: TextStyle(
-                                     color: Colors.white
-                                 ),
-                                 controller: joinController,
-                                 decoration: InputDecoration(hintText: "Enter token",
-                                   hintStyle: TextStyle(
-                                     color: Colors.grey[200],
-                                   ),
-                                   enabledBorder: OutlineInputBorder(
-                                       borderRadius: BorderRadius.circular(12),
-                                       borderSide: BorderSide(color: Colors.blueGrey)
-                                   ),
-                                   focusedBorder: OutlineInputBorder(
-                                       borderRadius: BorderRadius.circular(12),
-                                       borderSide: BorderSide(color: Colors.blueGrey)
+                           showDialog(
+                             context: context,
+                             builder: (BuildContext context) {
+                               return AlertDialog(
+                                 backgroundColor: Colors.blueGrey[800],
+                                 title: Text('Join Group',
+                                   style: TextStyle(
+                                       color: Colors.white
                                    ),),
-                               ),
-                               actions:[
-                                 TextButton(
-                                   child: Text('CANCEL',
-                                     style: TextStyle(
-                                         color: Colors.white
+                                 content: TextField(
+                                   cursorColor: Colors.white,
+                                   style: TextStyle(
+                                       color: Colors.white
+                                   ),
+                                   controller: joinController,
+                                   decoration: InputDecoration(hintText: "Enter token",
+                                     hintStyle: TextStyle(
+                                       color: Colors.grey[200],
+                                     ),
+                                     enabledBorder: OutlineInputBorder(
+                                         borderRadius: BorderRadius.circular(12),
+                                         borderSide: BorderSide(color: Colors.blueGrey)
+                                     ),
+                                     focusedBorder: OutlineInputBorder(
+                                         borderRadius: BorderRadius.circular(12),
+                                         borderSide: BorderSide(color: Colors.blueGrey)
                                      ),),
-                                   onPressed: () {
-                                     Navigator.pop(context);
-                                     joinController.clear();
-                                   },
                                  ),
-                                 TextButton(
-                                   child: Text('JOIN',
-                                     style: TextStyle(
-                                         color: Colors.white
-                                     ),),
-                                   onPressed: () async {
-                                    // String token = token;
-                                     String groupId = existingGroupId;
-                                     String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                     await joinGroup(groupId, memberId);
-                                     Navigator.pop(context);
-                                     joinController.clear();
-                                   },
+                                 actions:[
+                                   TextButton(
+                                     child: Text('CANCEL',
+                                       style: TextStyle(
+                                           color: Colors.white
+                                       ),),
+                                     onPressed: () {
+                                       Navigator.pop(context);
+                                       joinController.clear();
+                                     },
+                                   ),
+                                   TextButton(
+                                     child: Text(
+                                       'JOIN',
+                                       style: TextStyle(
+                                         color: Colors.white,
+                                       ),
+                                     ),
+                                     onPressed: () async {
+                                       DataSnapshot snapshot = await groupsRef.get();
+                                       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-                                 ),
-                               ],
-                             );
-                           },
-                         );
-                       },
+                                       if (groupsData != null) {
+                                         groupsData.forEach((key, value) async {
+                                           String token = value['token'];
+                                           if (token == joinController.text) {
+                                             String groupId = key.toString();
+                                             String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                             String result = await joinGroup(groupId, memberId, joinController.text);
+
+                                               Navigator.pop(context);
+                                               joinController.clear(); }
+                                              else {
+                                               showDialog(
+                                                 context: context,
+                                                 builder: (context) {
+                                                   return AlertDialog(
+                                                     content: Text('Error joining group'),
+                                                     actions: [
+                                                       TextButton(
+                                                         onPressed: () {
+                                                           Navigator.pop(context);
+                                                         },
+                                                         child: Text('Ok'),
+                                                       ),
+                                                     ],
+                                                   );
+                                                 },
+                                               );
+                                             }
+                                           }
+                                      );
+                                       }
+                                     },
+
+                                   ),
+                                 ],
+                               );
+                             },
+                           );
+                         },
                          child: Center(
                            child: Text('Join Group',
-                           style: TextStyle(color: Colors.white),),
+                             style: TextStyle(color: Colors.white),),
                          ),),
                      ],
                    ),

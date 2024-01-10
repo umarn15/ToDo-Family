@@ -43,7 +43,10 @@ class GroupMembersScreen extends StatelessWidget {
             .get(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
+            return Text('Loading...',
+                style: TextStyle(
+                    color: Colors.white
+                ));
           } else if (snapshot.hasData) {
             final dataSnapshot = snapshot.data! as DataSnapshot;
             Map<dynamic, dynamic> membersData = dataSnapshot.value as Map<dynamic, dynamic>;
@@ -98,22 +101,22 @@ class GroupMembersScreen extends StatelessWidget {
                             } else if (snapshot.hasData) {
                               final dataSnapshot = snapshot.data! as DataSnapshot;
                               String username = dataSnapshot.value.toString();
-                              bool isAdmin = membersData[stringMemberIds[index]] ?? false;
-                              bool isCurrentUser = currentUserId == stringMemberIds[index];
+                              bool isAdmin = membersData['admins'] != null && membersData['admins'][stringMemberIds[index]] == true;
+                              bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
 
-                              if (isCurrentUser && isAdmin) {
+                              if (isAdmin && isCurrentUser) {
                                 return Text(
-                                  '$username (Admin)(You)',
-                                  style: TextStyle(color: Colors.white),
-                                );
-                              } else if (isCurrentUser) {
-                                return Text(
-                                  '$username (You)',
+                                  '$username (Admin) (You)',
                                   style: TextStyle(color: Colors.white),
                                 );
                               } else if (isAdmin) {
                                 return Text(
                                   '$username (Admin)',
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              } else if (isCurrentUser) {
+                                return Text(
+                                  '$username (You)',
                                   style: TextStyle(color: Colors.white),
                                 );
                               } else {
@@ -137,7 +140,10 @@ class GroupMembersScreen extends StatelessWidget {
               ),
             );
           } else {
-            return Center(child: Text('No members'));
+            return Center(child: Text('No members',
+            style: TextStyle(
+              color: Colors.white
+            ),));
           }
         },
       ),

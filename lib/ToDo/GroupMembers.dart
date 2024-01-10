@@ -1,23 +1,22 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:firebase_database/firebase_database.dart';
 
 class GroupMembersScreen extends StatelessWidget {
   final String groupId;
 
-  GroupMembersScreen(this.groupId);
+  GroupMembersScreen(this.groupId,);
 
-  String GroupId = '-Nnj18_s2Sshbe2z_5KY';
-  String CurrentUserId = FirebaseAuth.instance.currentUser!.uid;
+  String currentUserId = FirebaseAuth.instance.currentUser!.uid;
 
-  Future<void> removeMember(String groupId, String memberId, currentUserId) async {
+  Future<void> removeMember(String groupId, String memberId, String currentUserId) async {
     try {
       DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
 
-      DataSnapshot snapshot = await groupRef.child('adminId').get();
-      String adminId = snapshot.value.toString();
+      DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+      bool isAdmin = snapshot.value != null && snapshot.value == true;
 
-      if (adminId == currentUserId) {
+      if (isAdmin) {
         await groupRef.child('members').child(memberId).remove();
         print('Member removed successfully');
       } else {
@@ -28,8 +27,6 @@ class GroupMembersScreen extends StatelessWidget {
     }
   }
 
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -39,45 +36,50 @@ class GroupMembersScreen extends StatelessWidget {
         title: Text('Group Members'),
       ),
       body: FutureBuilder(
-        future: FirebaseDatabase.instance.ref('groups').child(groupId).get(),
+        future: FirebaseDatabase.instance
+            .ref('groups')
+            .child(groupId)
+            .child('members')
+            .get(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           } else if (snapshot.hasData) {
             final dataSnapshot = snapshot.data! as DataSnapshot;
-            Map<dynamic, dynamic> groupData = dataSnapshot.value as Map<dynamic, dynamic>;
-            Map<dynamic, dynamic> membersData = groupData['members'] ?? {};
-
-            List<String> stringMemberIds = membersData.keys.cast<String>().toList();
+            Map<dynamic, dynamic> membersData = dataSnapshot.value as Map<dynamic, dynamic>;
+            List<dynamic> memberIds = membersData.keys.toList();
+            List<String> stringMemberIds = memberIds.cast<String>();
 
             return Padding(
               padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
               child: ListView.builder(
                 itemCount: stringMemberIds.length,
                 itemBuilder: (context, index) {
-                  bool isAdmin = groupData['admins'] != null &&
-                      groupData['admins'][stringMemberIds[index]] != null;
                   return GestureDetector(
-                   onLongPress: () {
-                    showDialog(context: context, builder: (context){
-                      return AlertDialog(
-                        backgroundColor: Colors.transparent,
-                        content: GestureDetector(
-                          onTap: (){
-                            String memberId = stringMemberIds[index];
-                            removeMember(GroupId,memberId, CurrentUserId);
-                          },
-                          child: Icon(Icons.delete_forever,
-                          color: Colors.white,
-                          size: 34,),
-                        ),
+                    onLongPress: () {
+                      showDialog(
+                        context: context,
+                        builder: (context) {
+                          return AlertDialog(
+                            backgroundColor: Colors.transparent,
+                            content: GestureDetector(
+                              onTap: () {
+                                String memberId = stringMemberIds[index];
+                                removeMember(groupId, memberId, currentUserId);
+                                Navigator.pop(context);
+                              },
+                              child: Icon(Icons.delete_forever,
+                              color: Colors.white,
+                              size: 30,),
+                            ),
+                          );
+                        },
                       );
-                    });
-                     },
+                    },
                     child: Container(
                       margin: EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
+                        color: Colors.blueGrey[700],
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: ListTile(
@@ -96,8 +98,20 @@ class GroupMembersScreen extends StatelessWidget {
                             } else if (snapshot.hasData) {
                               final dataSnapshot = snapshot.data! as DataSnapshot;
                               String username = dataSnapshot.value.toString();
+                              bool isAdmin = membersData[stringMemberIds[index]] ?? false;
+                              bool isCurrentUser = currentUserId == stringMemberIds[index];
 
-                              if (isAdmin) {
+                              if (isCurrentUser && isAdmin) {
+                                return Text(
+                                  '$username (Admin)(You)',
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              } else if (isCurrentUser) {
+                                return Text(
+                                  '$username (You)',
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              } else if (isAdmin) {
                                 return Text(
                                   '$username (Admin)',
                                   style: TextStyle(color: Colors.white),
@@ -130,3 +144,4 @@ class GroupMembersScreen extends StatelessWidget {
     );
   }
 }
+

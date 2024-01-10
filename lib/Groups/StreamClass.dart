@@ -4,7 +4,7 @@ import 'package:firebase_database/firebase_database.dart';
 class User {
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
   final String userId;
-  final String username; // Assuming you have a username for the user
+  final String username;
 
   User({
     required this.userId,
@@ -15,7 +15,7 @@ class User {
     final data = doc.data() as Map<String, dynamic>;
     return User(
       userId: doc.id,
-      username: data['username'] ?? '', // Replace 'username' with your field name
+      username: data['username'] ?? '',
     );
   }
 }
@@ -25,7 +25,7 @@ class Todo {
   final String task;
   bool completed;
   final String createdAt;
-  final String userId; // Reference to the user associated with this todo
+  final String userId;
 
   Todo({
     required this.taskId,
@@ -42,7 +42,7 @@ class Todo {
       task: data['task'] ?? '',
       completed: data['completed'] ?? false,
       createdAt: data['created_at'] ?? '',
-      userId: data['user_id'] ?? '', // Replace 'user_id' with your field name
+      userId: data['user_id'] ?? '',
     );
   }
 }

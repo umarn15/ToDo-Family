@@ -349,27 +349,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                            if (token == joinController.text) {
                                              String groupId = key.toString();
                                              String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                             String result = await joinGroup(groupId, memberId, joinController.text);
 
-                                               Navigator.pop(context);
+                                             await joinGroup(groupId, memberId, joinController.text);
+                                             Navigator.pop(context);
                                                joinController.clear(); }
                                               else {
-                                               showDialog(
-                                                 context: context,
-                                                 builder: (context) {
-                                                   return AlertDialog(
-                                                     content: Text('Error joining group'),
-                                                     actions: [
-                                                       TextButton(
-                                                         onPressed: () {
-                                                           Navigator.pop(context);
-                                                         },
-                                                         child: Text('Ok'),
-                                                       ),
-                                                     ],
-                                                   );
-                                                 },
-                                               );
                                              }
                                            }
                                       );
@@ -400,9 +384,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-          DrawerHeader(child: Center(child: Text('Todo Tasks',
+          DrawerHeader(child: Center(child: Text('Todo Family',
             style: TextStyle(
-                color: Colors.white
+                color: Colors.white,
+                fontSize: 20
             ),))),
               ListTile(
                 onTap: () {
@@ -414,7 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       backgroundColor: Colors.blueGrey[900],
                       title: Text('Log Out',
                         style: TextStyle(
-                            color: Colors.white
+                            color: Colors.white,
                         ),
                       ),
                       content: Text('Are you sure you want to log out?',
@@ -444,10 +429,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   });
                 },
                 leading: Icon(Icons.exit_to_app,
-                color: Colors.white,),
+                color: Colors.white,
+                size: 25,),
                 title: Text('Log Out',
                 style: TextStyle(
-                  color: Colors.white
+                  color: Colors.white,
+                  fontSize: 18
                 ),),
               )
             ],

@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       borderRadius: BorderRadius.circular(8)
                     ),
                     backgroundColor: Colors.blueGrey[800],
-                    title: Text('Groups:',
+                    title: Text('Your Groups:',
                         style: TextStyle(
                             color: Colors.white
                         )),
@@ -319,7 +319,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                        color: Colors.white
                                    ),
                                    controller: joinController,
-                                   decoration: InputDecoration(hintText: "Enter token",
+                                   decoration: InputDecoration(hintText: "Enter code",
                                      hintStyle: TextStyle(
                                        color: Colors.grey[200],
                                      ),
@@ -463,10 +463,20 @@ class _HomeScreenState extends State<HomeScreen> {
       
       body: loading? Center(child: CircularProgressIndicator(
       )) : _todos.isEmpty? Center(
-        child: Text('No Tasks',
-        style: TextStyle(
-          color: Colors.white
-        ),),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+       //   crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Image.asset('lib/Assets/idea.png',
+              height: 100,
+              width: 100,),
+            SizedBox(height: 12),
+            Text('No Tasks',
+            style: TextStyle(
+              color: Colors.white
+            ),),
+          ],
+        ),
       ) : Padding(
         padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
         child: ListView.builder(

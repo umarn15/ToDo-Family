@@ -8,11 +8,9 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
-import 'package:untitled/Groups/GroupService.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
-import 'package:untitled/ToDo/groups.dart';
 
 class HomeScreen extends StatefulWidget {
   @override
@@ -29,8 +27,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController  = TextEditingController();
   final textFieldController = TextEditingController();
-
-  // String existingGroupId = '-Nnj18_s2Sshbe2z_5KY';
+  
   String token = generateToken();
   List<String> GroupIds = [];
 
@@ -64,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
               createdAt: value['created_at'],
             );
             temp.add(todo);
-            temp.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
           });
 
           if (!mounted) return;
@@ -149,6 +146,9 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blueGrey[900],
         title: Text('Todo List'),
       actions: [
+        
+        // group list and members list screen
+        
         IconButton(
           onPressed: () async {
             Map<String, String> groupNames = {};
@@ -212,7 +212,9 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           icon: Icon(Icons.group),
         ),
-
+       
+       // create/join groups screen
+        
         IconButton(onPressed: () async {
          showDialog(context: context, builder: (context){
            return Scaffold(
@@ -228,7 +230,10 @@ class _HomeScreenState extends State<HomeScreen> {
                    child: Column(
                      children: [
                        MaterialButton(
-                         color: Colors.blueGrey[700],
+                         shape: RoundedRectangleBorder(
+                           borderRadius: BorderRadius.circular(6)
+                         ),
+                         color: Colors.blueGrey[800],
                          onPressed: (){
                          showDialog(
                            context: context,
@@ -286,12 +291,18 @@ class _HomeScreenState extends State<HomeScreen> {
                          );
                        },
                        child: Center(
-                         child: Text('Create Group',
-                         style: TextStyle(color: Colors.white),),
+                         child: Padding(
+                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                           child: Text('Create Group',
+                           style: TextStyle(color: Colors.white),),
+                         ),
                        ),),
-                       SizedBox(height: 12,),
+                       SizedBox(height: 14,),
                        MaterialButton(
-                         color: Colors.blueGrey[700],
+                         shape: RoundedRectangleBorder(
+                           borderRadius: BorderRadius.circular(6)
+                         ),
+                         color: Colors.blueGrey[800],
                          onPressed: (){
                            showDialog(
                              context: context,
@@ -366,9 +377,12 @@ class _HomeScreenState extends State<HomeScreen> {
                              },
                            );
                          },
-                         child: Center(
-                           child: Text('Join Group',
-                             style: TextStyle(color: Colors.white),),
+                         child: Padding(
+                           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                           child: Center(
+                             child: Text('Join Group',
+                               style: TextStyle(color: Colors.white),),
+                           ),
                          ),),
                      ],
                    ),
@@ -389,6 +403,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: Colors.white,
                 fontSize: 20
             ),))),
+              
+              // log out function
+              
               ListTile(
                 onTap: () {
                   showDialog(context: context, builder: (context){
@@ -441,6 +458,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+      
+      // displaying tasks in homescreen
+      
       body: loading? Center(child: CircularProgressIndicator(
       )) : _todos.isEmpty? Center(
         child: Text('No Tasks',
@@ -545,7 +565,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
+  
+  // adding tasks function
+  
   _addTodoDialog(BuildContext context) {
     showDialog(
       context: context,

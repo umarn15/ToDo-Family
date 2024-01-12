@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:untitled/ToDo/homescreen.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
@@ -15,11 +16,30 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
   String currentUserId = FirebaseAuth.instance.currentUser!.uid;
 
    String groupToken = '';
+   String groupName = '';
+   bool reload = false;
 
   @override
   void initState() {
     super.initState();
     getGroupToken();
+    getGroupName();
+  }
+
+  Future<void> getGroupName() async {
+    try {
+      DataSnapshot nameSnapshot = await FirebaseDatabase.instance
+          .ref('groups')
+          .child(widget.groupId)
+          .child('groupName')
+          .get();
+
+      setState(() {
+        groupName = nameSnapshot.value.toString();
+      });
+    } catch (error) {
+      print('Error getting group name: $error');
+    }
   }
 
   Future<void> getGroupToken() async {
@@ -61,9 +81,16 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
+        leading: reload? SizedBox() : GestureDetector(
+            onTap: (){
+              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+              => HomeScreen()), (route) => false);
+            },
+            child: Icon(Icons.arrow_back,
+              color: Colors.white,)),
         backgroundColor: Colors.blueGrey[900],
         title:
-            Text('Group Members'),
+            Text(groupName),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -92,8 +119,9 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
             ]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return Text('Loading...',
-                    style: TextStyle(color: Colors.white));
+                return Center(child: CircularProgressIndicator(
+                  color: Colors.white,
+                ));
               } else if (snapshot.hasData) {
                 final membersSnapshot = snapshot.data![0] as DataSnapshot;
                 final adminsSnapshot = snapshot.data![1] as DataSnapshot;
@@ -122,9 +150,39 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 backgroundColor: Colors.transparent,
                                 content: GestureDetector(
                                   onTap: () {
-                                    String memberId = stringMemberIds[index];
-                                    removeMember(widget.groupId, memberId, currentUserId);
-                                    Navigator.pop(context);
+                                    showDialog(context: context, builder: (context){
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(18)
+                                        ),
+                                        backgroundColor: Colors.blueGrey[900],
+                                        content: Text('Remove member?',
+                                          style: TextStyle(
+                                              fontSize: 20,
+                                              color: Colors.white
+                                          ),),
+                                        actions: [
+                                          TextButton(onPressed: (){
+                                            Navigator.pop(context);
+                                          }, child: Text('No',
+                                            style: TextStyle(
+                                                color: Colors.grey[300],
+                                                fontSize: 16
+                                            ),)),
+                                          TextButton(onPressed: (){
+                                            String memberId = stringMemberIds[index];
+                                            removeMember(widget.groupId, memberId, currentUserId);
+                                            Navigator.pushAndRemoveUntil(context,
+                                                MaterialPageRoute(builder: (context)=> GroupMembersScreen(widget.groupId)), (route) => false);
+                                            reload = true;
+                                          }, child: Text('Yes',
+                                            style: TextStyle(
+                                                color: Colors.grey[300],
+                                                fontSize: 16
+                                            ),))
+                                        ],
+                                      );
+                                    });
                                   },
                                   child: Icon(Icons.delete_forever,
                                   color: Colors.white,

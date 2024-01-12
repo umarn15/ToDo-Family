@@ -13,9 +13,10 @@ class TodoService {
     return await usersRef.child('users/$username').once();
   }
 
-  Future<void> addTodo(String userId, String task) async {
+  Future<void> addTodo(String userId, String assignedUserId, String task) async {
     await _database.child('todos/$userId').push().set({
       'task': task,
+      'assignedUserId': assignedUserId,
       'completed': false,
       'created_at': DateFormat.MMMEd().format(DateTime.now()),
     });

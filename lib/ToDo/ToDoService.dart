@@ -14,12 +14,20 @@ class TodoService {
   }
 
   Future<void> addTodo(String userId, String assignedUserId, String task) async {
-    await _database.child('todos/$userId').push().set({
-      'task': task,
-      'assignedUserId': assignedUserId,
-      'completed': false,
-      'created_at': DateFormat.MMMEd().format(DateTime.now()),
-    });
+    try {
+      DataSnapshot userSnapshot = await usersRef.child(assignedUserId).child('username').get();
+      String assignedMemberName = userSnapshot.value.toString();
+
+      await _database.child('todos/$userId').push().set({
+        'task': task,
+        'assignedUserId': assignedUserId,
+        'assignedMemberName': assignedMemberName,
+        'completed': false,
+        'created_at': DateFormat.MMMEd().format(DateTime.now()),
+      });
+    } catch (error) {
+      print('Error adding todo: $error');
+    }
   }
 
   Future<void> updateTodo(

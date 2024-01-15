@@ -32,8 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
-  String assignedMemberId = 'Soban';
-
+ String assignedMemberName = 'Ahmad';
   @override
   void initState() {
     super.initState();
@@ -57,13 +56,18 @@ class _HomeScreenState extends State<HomeScreen> {
           Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
           List<Todo> temp = [];
 
-          todosMap.forEach((key, value) {
+          todosMap.forEach((key, value) async {
+            // Fetch assigned member name based on assignedUserId
+            String assignedUserId = value['assignedUserId'];
+            String assignedMemberName = await _fetchMemberName(assignedUserId);
+
             Todo todo = Todo(
               taskId: key,
               task: value['task'],
               completed: value['completed'],
-              assignedUserId: value['assignedUserId'],
+              assignedUserId: assignedUserId,
               createdAt: value['created_at'],
+              assignedMemberName: assignedMemberName,
             );
             temp.add(todo);
             temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
@@ -93,6 +97,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<String> _fetchMemberName(String memberId) async {
+    DataSnapshot snapshot = await usersRef.child(memberId).child('username').get();
+    return snapshot.value.toString();
+  }
 
   void createGroup(String groupName, String adminId) {
     if (!mounted) return;
@@ -172,12 +180,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: groupNames.entries.map((entry) {
                   return GestureDetector(
                     onTap: () async {
-                      setState(() {
                         selectedGroupId = entry.key;
-                      });
                       Navigator.pop(context);
 
-                      _fetchMembers(selectedGroupId);
+
+                      await _fetchMembers(selectedGroupId);
+                      await fetchTodos();
                     },
                     child: Container(
                       margin: EdgeInsets.all(4),
@@ -215,13 +223,14 @@ class _HomeScreenState extends State<HomeScreen> {
           memberIds = membersData.keys.toList().cast<String>();
         });
 
+        print('MemberIds: $memberIds');
+
         _showMemberListDialog();
       }
     } catch (error) {
       print('Error fetching members: $error');
     }
   }
-
 
   Future<void> _showMemberListDialog() async {
     showDialog(
@@ -238,21 +247,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: double.maxFinite,
                   width: double.maxFinite,
                   child: FutureBuilder(
-                    future: _fetchMemberNames(),
+                    future: _fetchMemberDetails(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
                         return Center(child: CircularProgressIndicator(color: Colors.white,));
                       } else if (snapshot.hasData) {
-                        List<String> memberNames = snapshot.data as List<String>;
+                        List<UserDetails> memberDetails = snapshot.data as List<UserDetails>;
                         return ListView.builder(
                           physics: NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
-                          itemCount: memberNames.length,
+                          itemCount: memberDetails.length,
                           itemBuilder: (context, index) {
+                            UserDetails user = memberDetails[index];
                             return GestureDetector(
                               onTap: () {
                                 setState(() {
-                                  selectedMemberId = memberIds[index];
+                                  selectedMemberId = user.userId;
                                 });
                                 Navigator.pop(context);
                               },
@@ -260,12 +270,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 padding: EdgeInsets.all(6.0),
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: Colors.blueGrey[900],
-                                    borderRadius: BorderRadius.circular(8)
+                                      color: Colors.blueGrey[900],
+                                      borderRadius: BorderRadius.circular(8)
                                   ),
                                   child: ListTile(
                                     title: Text(
-                                      memberNames[index],
+                                      user.username,
                                       style: TextStyle(color: Colors.white),
                                     ),
                                   ),
@@ -276,9 +286,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         );
                       } else {
                         return Text('Error fetching member names.',
-                        style: TextStyle(
-                          color: Colors.white
-                        ),);
+                          style: TextStyle(
+                              color: Colors.white
+                          ),);
                       }
                     },
                   ),
@@ -290,19 +300,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
-  Future<List<String>> _fetchMemberNames() async {
-    List<String> memberNames = [];
-
-    for (String memberId in memberIds) {
-      DataSnapshot snapshot = await usersRef.child(memberId).child('username').get();
-      String memberName = snapshot.value.toString();
-      memberNames.add(memberName);
-    }
-    return memberNames;
-  }
-
-
 
   void _addTodoDialog(BuildContext context) {
     showDialog(
@@ -455,6 +452,10 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             icon: Icon(Icons.group),
           ),
+
+
+
+
 
           // create/join groups screen
 
@@ -778,7 +779,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         child: Padding(
                           padding: EdgeInsets.all(8.0),
-                          child: Text(assignedMemberId,
+                          child: Text(assignedMemberName,
                             style: TextStyle(
                                 color: Colors.white
                             ),),
@@ -832,6 +833,20 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+  Future<List<UserDetails>> _fetchMemberDetails() async {
+    List<UserDetails> memberDetails = [];
+
+    for (String memberId in memberIds) {
+      DataSnapshot snapshot = await usersRef.child(memberId).get();
+      UserDetails user = UserDetails(
+        userId: snapshot.key!,
+        username: snapshot.child('username').value.toString(),
+      );
+      memberDetails.add(user);
+    }
+
+    return memberDetails;
+  }
 }
 
 class Todo {
@@ -840,6 +855,7 @@ class Todo {
   final String assignedUserId;
   bool completed;
   final String createdAt;
+  final String assignedMemberName;
 
   Todo({
     required this.taskId,
@@ -847,7 +863,19 @@ class Todo {
     required this.assignedUserId,
     required this.completed,
     required this.createdAt,
+    required this.assignedMemberName
   });
 }
+
+class UserDetails {
+  final String userId;
+  final String username;
+
+  UserDetails({
+    required this.userId,
+    required this.username,
+  });
+}
+
 
 

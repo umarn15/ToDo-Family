@@ -40,7 +40,6 @@ class _HomeScreenState extends State<HomeScreen> {
     _fetchMembers(selectedGroupId);
   }
 
-
   // Functions
 
   Future<void> fetchTodos() async {
@@ -50,24 +49,25 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      DatabaseReference reference = _database.child(FirebaseAuth.instance.currentUser!.uid);
+      DatabaseReference reference = _database.child('todos');
       reference.onValue.listen((event) {
         if (event.snapshot.value != null) {
           Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
           List<Todo> temp = [];
 
-          todosMap.forEach((key, value) {
+          todosMap.forEach((todoId, value) {
             Todo todo = Todo(
-                taskId: key,
-                task: value['task'],
-                completed: value['completed'],
-                assignedUserId: value['assignedUserId'],
-                createdAt: value['created_at'],
-                assignedMemberName: value['assignedMemberName']
+              taskId: todoId,
+              task: value['task'],
+              completed: value['completed'],
+              assignedUserId: value['assignedUserId'],
+              createdAt: value['created_at'],
+              assignedMemberName: value['assignedMemberName'],
             );
             temp.add(todo);
-            temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
           });
+
+          temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
           if (!mounted) return;
 
@@ -92,6 +92,9 @@ class _HomeScreenState extends State<HomeScreen> {
       print(error);
     }
   }
+
+
+
 
   void createGroup(String groupName, String adminId) {
     if (!mounted) return;
@@ -171,9 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: groupNames.entries.map((entry) {
                   return GestureDetector(
                     onTap: () async {
-                      setState(() {
                         selectedGroupId = entry.key;
-                      });
                       Navigator.pop(context);
 
                       _fetchMembers(selectedGroupId);
@@ -358,7 +359,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (textFieldController.text.isNotEmpty &&
                         selectedMemberId.isNotEmpty) {
                       _todoService.addTodo(
-                        _auth.getCurrentUser().uid,
+                      //  _auth.getCurrentUser().uid,
                         selectedMemberId,
                         textFieldController.text.trim(),
                       );

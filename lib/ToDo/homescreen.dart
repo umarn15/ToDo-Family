@@ -92,25 +92,33 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<bool> _isAssignedUserOrGroupAdmin(String assignedUserId,) async {
+  Future<bool> _isAssignedUser(String assignedUserId) async {
     String currentUserId = _auth.getCurrentUser().uid;
 
     if (currentUserId == assignedUserId) {
       return true;
+    }  else{
+      return false;
     }
-
-    DataSnapshot groupSnapshot = await groupsRef.get();
-    Map<dynamic, dynamic>? groupData = groupSnapshot.value as Map<dynamic, dynamic>?;
-
-    if (groupData != null) {
-      bool isAdmin = groupData?['admins']?[currentUserId] ?? false;
-      if (isAdmin) {
-        return true;
-      }
-    }
-
-    return false;
   }
+
+  Future<bool> isAdmin() async {
+  String currentUserId = _auth.getCurrentUser().uid;
+  try {
+  DataSnapshot groupSnapshot = await groupsRef.get();
+  Map<String, dynamic> groupData = groupSnapshot.value as Map<String, dynamic>;
+
+  if (groupData['admins'] != null && groupData['admins'].contains(currentUserId)){
+  return true;
+  } else {
+  print('Error: Missing admins data in group data.');
+  return false;
+  }
+  } catch (error) {
+  print('Error fetching group data: $error');
+  return false;
+  }
+}
 
   void createGroup(String groupName, String adminId) {
     if (!mounted) return;
@@ -190,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: groupNames.entries.map((entry) {
                   return GestureDetector(
                     onTap: () async {
-                        selectedGroupId = entry.key;
+                      selectedGroupId = entry.key;
                       Navigator.pop(context);
 
                       _fetchMembers(selectedGroupId);
@@ -375,7 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (textFieldController.text.isNotEmpty &&
                         selectedMemberId.isNotEmpty) {
                       _todoService.addTodo(
-                      //  _auth.getCurrentUser().uid,
+                        //  _auth.getCurrentUser().uid,
                         selectedMemberId,
                         textFieldController.text.trim(),
                       );
@@ -742,20 +750,19 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: _todos.length,
           itemBuilder: (BuildContext context, int index) {
             var todo = _todos[index];
-     //       String? groupId = await _fetchGroupForUser(todo.assignedUserId);
-          Future<bool> isAssignedUserOrGroupAdmin = _isAssignedUserOrGroupAdmin(todo.assignedUserId) as Future<bool>;
+            Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
             return Slidable(
               endActionPane: ActionPane(motion: StretchMotion(),
                   children: [
                     SlidableAction(
                       onPressed: (BuildContext context) async {
 
-                        if(await isAssignedUserOrGroupAdmin){
-                        _todoService.deleteTodo(
-                          _auth.getCurrentUser().uid,
-                          todo.taskId,
-                        );
-                        fetchTodos();}
+                        if(await isAssignedUser){
+                          _todoService.deleteTodo(
+                            _auth.getCurrentUser().uid,
+                            todo.taskId,
+                          );
+                          fetchTodos();}
                         else {
                           showDialog(context: context, builder: (context){
                             return AlertDialog(
@@ -763,7 +770,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               content: Text('You are not authorized to complete this action',
                                 style: TextStyle(
                                     color: Colors.white,
-                                  fontSize: 19
+                                    fontSize: 19
                                 ),),
                               actions: [
                                 TextButton(onPressed: (){
@@ -775,7 +782,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             );
                           });
-                        //  fetchTodos();
+                          //  fetchTodos();
                         }
                       },
                       icon: Icons.delete,
@@ -785,7 +792,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ]),
               child: GestureDetector(
                 onLongPress: () async {
-                  if(await isAssignedUserOrGroupAdmin){
+                  if(await isAdmin()){
                     showDialog(context: context, builder: (context) {
                       return AlertDialog(
                           backgroundColor: Colors.transparent,
@@ -868,7 +875,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     trailing: Checkbox(
                       value: todo.completed,
                       onChanged: (bool? value) async {
-                        if(await isAssignedUserOrGroupAdmin) {
+                        if(await isAssignedUser) {
                           setState(() {
                             todo.completed = value ?? false;
                           });
@@ -880,23 +887,23 @@ class _HomeScreenState extends State<HomeScreen> {
                             value!,
                           );
                         } else {
-             showDialog(context: context, builder: (context){
-                  return AlertDialog(
-                  backgroundColor: Colors.blueGrey[800],
-                   content: Text('You are not authorized to complete this action',
-                   style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 19
-                    ),),
-              actions: [
-                TextButton(onPressed: (){
-                 Navigator.pop(context);
-                   }, child: Text('Ok',style: TextStyle(
-                 color: Colors.white,
-                 fontSize: 18
-                    ),))
-                     ],
-                       );
+                          showDialog(context: context, builder: (context){
+                            return AlertDialog(
+                              backgroundColor: Colors.blueGrey[800],
+                              content: Text('You are not authorized to complete this action',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19
+                                ),),
+                              actions: [
+                                TextButton(onPressed: (){
+                                  Navigator.pop(context);
+                                }, child: Text('Ok',style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18
+                                ),))
+                              ],
+                            );
                           });
                         } },
                     ),
@@ -915,25 +922,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Icon(Icons.add),
       ),
     );
-  }
-
-  Future<String?> _fetchGroupForUser(String userId) async {
-    try {
-      DataSnapshot snapshot = await groupsRef.orderByChild('members/$userId').equalTo(true).limitToFirst(1).get();
-      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
-
-      if (groupsData != null) {
-        String groupId = groupsData.keys.first;
-        return groupId;
-      } else {
-        return null;
-      }
-    } catch (error) {
-      print('Error fetching group for user: $error');
-      return null;
-    }
-  }
-}
+  } }
 
 class Todo {
   final String taskId;

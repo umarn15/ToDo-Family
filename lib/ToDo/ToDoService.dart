@@ -2,11 +2,11 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:intl/intl.dart';
 
 class TodoService {
-  final DatabaseReference _database = FirebaseDatabase.instance.ref('todos');
+  final DatabaseReference _database = FirebaseDatabase.instance.ref('Todos');
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
 
-  Future<DatabaseEvent> getTodosSnapshot(String taskId) async {
-    return await _database.child(taskId).once();
+  Future<DatabaseEvent> getTodosSnapshot() async {
+    return await _database.child('todos').once();
   }
 
   Future<DatabaseEvent> getUserSnapshot(String username) async {

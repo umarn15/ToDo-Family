@@ -32,12 +32,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
+  String GroupId = '';
 
   @override
   void initState() {
     super.initState();
     fetchTodos();
     _fetchMembers(selectedGroupId);
+    fetchGroupDetails();
   }
 
   // Functions
@@ -92,6 +94,25 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Map<String, String> groupDetails = {};
+
+  Future<void> fetchGroupDetails() async {
+    try {
+      DataSnapshot snapshot = await groupsRef.get();
+      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+
+      if (groupsData != null) {
+        groupDetails.clear();
+        groupsData.forEach((key, value) {
+          groupDetails[key.toString()] = value['groupName'].toString();
+          GroupId = key.toString();
+        });
+      }
+    } catch (error) {
+      print('Error fetching groups: $error');
+    }
+  }
+
   Future<bool> _isAssignedUser(String assignedUserId) async {
     String currentUserId = _auth.getCurrentUser().uid;
 
@@ -107,7 +128,6 @@ class _HomeScreenState extends State<HomeScreen> {
       String currentUserId = _auth.getCurrentUser().uid;
       DatabaseReference groupRef = groupsRef.child(groupId);
       DataSnapshot groupSnapshot = await groupRef.get();
-      print(groupSnapshot.value);
 
       Map<Object?, Object?> groupData = groupSnapshot.value as Map<Object?, Object?>;
 
@@ -121,6 +141,34 @@ class _HomeScreenState extends State<HomeScreen> {
       print('Error checking admin status: $error');
       return false;
     }
+  }
+
+  void notAllowed() {
+    showDialog(
+    context: context,
+    builder: (context) {
+    return AlertDialog(
+    backgroundColor: Colors.blueGrey[800],
+    content: Text(
+    'You are not authorized to complete this action',
+    style: TextStyle(
+    color: Colors.white, fontSize: 18),
+    ),
+    actions: [
+    TextButton(
+    onPressed: () {
+    Navigator.pop(context);
+    },
+    child: Text(
+    'Ok',
+    style: TextStyle(
+    color: Colors.white, fontSize: 18),
+    ),
+    )
+    ],
+    );
+    },
+    );
   }
 
 
@@ -422,18 +470,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
           IconButton(
             onPressed: () async {
-              Map<String, String> groupNames = {};
-              try {
-                DataSnapshot snapshot = await groupsRef.get();
-                Map<dynamic, dynamic>? groupsData = snapshot.value as Map<
-                    dynamic,
-                    dynamic>?;
+             // Map<String, String> groupNames = {};
+            //  try {
+            //    DataSnapshot snapshot = await groupsRef.get();
+             //   Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-                if (groupsData != null) {
-                  groupsData.forEach((key, value) {
-                    groupNames[key.toString()] = value['groupName'].toString();
-                  });
-                }
+               // if (groupsData != null) {
+               //   groupsData.forEach((key, value) {
+                //    groupNames[key.toString()] = value['groupName'].toString();
+               //   });
+              //  }
                 showDialog(
                   context: context,
                   builder: (context) {
@@ -448,7 +494,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           )),
                       content: SingleChildScrollView(
                         child: Column(
-                          children: groupNames.entries.map((entry) {
+                          children: groupDetails.entries.map((entry) {
                             return GestureDetector(
                               onTap: () {
                                 Navigator.push(
@@ -479,11 +525,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     );
                   },
-                );
-              } catch (error) {
-                print('Error fetching groups: $error');
-              }
-            },
+               ); },
+            //  } catch (error) {
+            //    print('Error fetching groups: $error');
+           //   }
+          //  },
             icon: Icon(Icons.group),
           ),
 
@@ -562,6 +608,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           createGroup(groupController.text,
                                               FirebaseAuth.instance.currentUser!
                                                   .uid);
+                                          fetchGroupDetails();
                                           groupController.clear();
                                           Navigator.pop(context);
                                         },
@@ -763,7 +810,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          //   crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Image.asset('lib/Assets/idea.png',
               height: 100,
@@ -781,47 +827,21 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: _todos.length,
           itemBuilder: (BuildContext context, int index) {
             var todo = _todos[index];
-           Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
+         //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
             return Slidable(
               endActionPane: ActionPane(
                 motion: StretchMotion(),
                 children: [
                   SlidableAction(
                     onPressed: (BuildContext context) async {
-                      if (await isAssignedUser) {
+                      if (await isAdmin(GroupId)) {
                         _todoService.deleteTodo(
-                          _auth
-                              .getCurrentUser()
-                              .uid,
+                          _auth.getCurrentUser().uid,
                           todo.taskId,
                         );
                         fetchTodos();
                       } else {
-                        showDialog(
-                          context: context,
-                          builder: (context) {
-                            return AlertDialog(
-                              backgroundColor: Colors.blueGrey[800],
-                              content: Text(
-                                'You are not authorized to complete this action',
-                                style: TextStyle(
-                                    color: Colors.white, fontSize: 19),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                  child: Text(
-                                    'Ok',
-                                    style: TextStyle(
-                                        color: Colors.white, fontSize: 18),
-                                  ),
-                                )
-                              ],
-                            );
-                          },
-                        );
+                        notAllowed();
                       }
                     },
                     icon: Icons.delete,
@@ -832,20 +852,20 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: GestureDetector(
                 onLongPress: () async {
-                  Map<String, String> groupDetails = {};
-                  try {
-                    DataSnapshot snapshot = await groupsRef.get();
-                    Map<dynamic, dynamic>? groupsData =
-                    snapshot.value as Map<dynamic, dynamic>?;
+                //  Map<String, String> groupDetails = {};
+               //   try {
+               //     DataSnapshot snapshot = await groupsRef.get();
+               //     Map<dynamic, dynamic>? groupsData =
+                //    snapshot.value as Map<dynamic, dynamic>?;
 
-                    if (groupsData != null) {
-                      groupsData.forEach((key, value) {
-                        groupDetails[key.toString()] = value['groupName'].toString();
-                      });
-                    }
-                  } catch (error) {
-                    print('Error fetching groups: $error');
-                  }
+                //    if (groupsData != null) {
+                //      groupsData.forEach((key, value) {
+                //        groupDetails[key.toString()] = value['groupName'].toString();
+                 //     });
+                //    }
+               //   } catch (error) {
+               //     print('Error fetching groups: $error');
+                //  }
                     showDialog(
                       context: context,
                       builder: (context) {
@@ -859,7 +879,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   IconButton(
                                     onPressed: () async {
-                                      if(await isAdmin(entry.key))
+                                      if(await isAdmin(GroupId))
                                       {
                                         _todoService.deleteTodo(
                                           _auth.getCurrentUser().uid,
@@ -868,31 +888,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         fetchTodos();
                                       }
                                      else {
-                                        showDialog(
-                                          context: context,
-                                          builder: (context) {
-                                            return AlertDialog(
-                                              backgroundColor: Colors.blueGrey[800],
-                                              content: Text(
-                                                'You are not authorized to complete this action',
-                                                style: TextStyle(
-                                                    color: Colors.white, fontSize: 19),
-                                              ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () {
-                                                    Navigator.pop(context);
-                                                  },
-                                                  child: Text(
-                                                    'Ok',
-                                                    style: TextStyle(
-                                                        color: Colors.white, fontSize: 18),
-                                                  ),
-                                                )
-                                              ],
-                                            );
-                                          },
-                                        );
+                                        notAllowed();
                                       }
                                     },
                                     icon: Icon(
@@ -955,43 +951,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     trailing: Checkbox(
                       value: todo.completed,
                       onChanged: (bool? value) async {
-                        if (await isAssignedUser) {
+                        if (await _isAssignedUser(todo.assignedUserId)) {
                           setState(() {
                             todo.completed = value ?? false;
                           });
                           _todoService.updateTodo(
-                            _auth
-                                .getCurrentUser()
-                                .uid,
+                            _auth.getCurrentUser().uid,
                             todo.taskId,
                             value!,
                           );
                         } else {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                backgroundColor: Colors.blueGrey[800],
-                                content: Text(
-                                  'You are not authorized to complete this action',
-                                  style: TextStyle(
-                                      color: Colors.white, fontSize: 18),
-                                ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                    },
-                                    child: Text(
-                                      'Ok',
-                                      style: TextStyle(
-                                          color: Colors.white, fontSize: 18),
-                                    ),
-                                  )
-                                ],
-                              );
-                            },
-                          );
+                          notAllowed();
                         }
                       },
                     ),
@@ -1004,10 +974,13 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blueGrey[800],
-        onPressed: () {
+        onPressed: () async {
+          if(await isAdmin(GroupId)){
           _addTodoDialog(context);
-        },
-        child: Icon(Icons.add),
+        } else {
+            notAllowed();
+          }} ,
+       child: Icon(Icons.add),
       ),
     );
   } }

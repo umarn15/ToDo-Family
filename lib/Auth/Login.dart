@@ -4,7 +4,7 @@ import 'package:untitled/Auth/ForgotPassword.dart';
 import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 
-GlobalKey<FormState> key = GlobalKey<FormState>();
+GlobalKey<FormState> authKey = GlobalKey<FormState>();
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -36,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Form(
-      key: key,
+      key: authKey,
       child: Scaffold(
         backgroundColor: Colors.blueGrey[900],
         body: loading ? Center(child: CircularProgressIndicator(
@@ -249,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
   Future signIn() async {
-    if(key.currentState!.validate()){
+    if(authKey.currentState!.validate()){
       try {
         showDialog(
             barrierDismissible: false,

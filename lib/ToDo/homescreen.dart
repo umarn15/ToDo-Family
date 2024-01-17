@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
             temp.add(todo);
           });
 
-          temp.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+          temp.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
           if (!mounted) return;
 
@@ -143,6 +143,27 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<bool> isUserMember(String groupId) async {
+    try{
+      String currentUserId = _auth.getCurrentUser().uid;
+      DatabaseReference groupRef = groupsRef.child(groupId);
+      DataSnapshot groupSnapshot = await groupRef.get();
+
+      Map<Object?, Object?> groupData = groupSnapshot.value as Map<Object?, Object?>;
+      if (groupData != null && groupData['members'] != null) {
+        Map<Object?, Object?> adminsMap = groupData['members'] as Map<Object?, Object?>;
+        return adminsMap[currentUserId] as bool? ?? false;
+      } else {
+        return false;
+      }
+    } catch (error){
+      print('Error checking user status: $error');
+      return false;
+    }
+  }
+
+
+
   void notAllowed() {
     showDialog(
     context: context,
@@ -169,6 +190,26 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     },
     );
+  }
+
+  void notMember(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('You are not part of this group',style: TextStyle(
+          color: Colors.white,
+          fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+          ),))
+        ],
+      );
+    });
   }
 
 
@@ -250,10 +291,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: groupNames.entries.map((entry) {
                   return GestureDetector(
                     onTap: () async {
+                      Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
+                      if(await isMember){
                       selectedGroupId = entry.key;
                       Navigator.pop(context);
 
-                      _fetchMembers(selectedGroupId);
+                      _fetchMembers(selectedGroupId);}
+                      else{
+                        notMember();
+                      }
                     },
                     child: Container(
                       margin: EdgeInsets.all(4),
@@ -470,68 +516,59 @@ class _HomeScreenState extends State<HomeScreen> {
 
           IconButton(
             onPressed: () async {
-             // Map<String, String> groupNames = {};
-            //  try {
-            //    DataSnapshot snapshot = await groupsRef.get();
-             //   Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
-
-               // if (groupsData != null) {
-               //   groupsData.forEach((key, value) {
-                //    groupNames[key.toString()] = value['groupName'].toString();
-               //   });
-              //  }
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertDialog(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)
-                      ),
-                      backgroundColor: Colors.blueGrey[800],
-                      title: Text('Your Groups:',
-                          style: TextStyle(
-                              color: Colors.white
-                          )),
-                      content: SingleChildScrollView(
-                        child: Column(
-                          children: groupDetails.entries.map((entry) {
-                            return GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        GroupMembersScreen(entry.key),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                margin: EdgeInsets.all(4),
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                    color: Colors.blueGrey[900],
-                                    borderRadius: BorderRadius.circular(8)
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8)
+                    ),
+                    backgroundColor: Colors.blueGrey[800],
+                    title: Text('Groups:',
+                        style: TextStyle(
+                            color: Colors.white
+                        )),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        children: groupDetails.entries.map((entry) {
+                          return GestureDetector(
+                            onTap: () async {
+                              Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
+                              if(await isMember){
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      GroupMembersScreen(entry.key),
                                 ),
-                                child: Center(
-                                  child: Text(
-                                    entry.value,
-                                    style: TextStyle(color: Colors.white),
-                                  ),
+                              );} else {
+                                notMember();
+                              }
+                            },
+                            child: Container(
+                              margin: EdgeInsets.all(4),
+                              padding: EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                  color: Colors.blueGrey[900],
+                                  borderRadius: BorderRadius.circular(8)
+                              ),
+                              child: Center(
+                                child: Text(
+                                  entry.value,
+                                  style: TextStyle(color: Colors.white),
                                 ),
                               ),
-                            );
-                          }).toList(),
-                        ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                    );
-                  },
-               ); },
-            //  } catch (error) {
-            //    print('Error fetching groups: $error');
-           //   }
-          //  },
+                    ),
+                  );
+                },
+              ); },
             icon: Icon(Icons.group),
           ),
+
 
           // create/join groups screen
 
@@ -852,26 +889,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: GestureDetector(
                 onLongPress: () async {
-                //  Map<String, String> groupDetails = {};
-               //   try {
-               //     DataSnapshot snapshot = await groupsRef.get();
-               //     Map<dynamic, dynamic>? groupsData =
-                //    snapshot.value as Map<dynamic, dynamic>?;
-
-                //    if (groupsData != null) {
-                //      groupsData.forEach((key, value) {
-                //        groupDetails[key.toString()] = value['groupName'].toString();
-                 //     });
-                //    }
-               //   } catch (error) {
-               //     print('Error fetching groups: $error');
-                //  }
                     showDialog(
                       context: context,
                       builder: (context) {
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: groupDetails.entries.map((entry) {
                             return AlertDialog(
                               backgroundColor: Colors.transparent,
                               content: Row(
@@ -886,6 +906,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           todo.taskId,
                                         );
                                         fetchTodos();
+                                        Navigator.pop(context);
                                       }
                                      else {
                                         notAllowed();
@@ -899,10 +920,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ],
                               ),
-                            );
-                          }).toList(),
-                        );
-                      },
+                            ); },
                     );
                 },
                 child: Container(

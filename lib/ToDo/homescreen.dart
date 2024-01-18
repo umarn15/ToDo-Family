@@ -33,6 +33,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> memberIds = [];
   bool loading = false;
   String GroupId = '';
+  Map<String, bool> isMemberVisible = {};
+  Map<String, bool> isGroupVisibleMap = {};
 
   @override
   void initState() {
@@ -264,64 +266,65 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _showMembersDialog(BuildContext context) async {
-    Map<String, String> groupNames = {};
     try {
       DataSnapshot snapshot = await groupsRef.get();
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
       if (groupsData != null) {
+        List<String> groupNames = [];
         groupsData.forEach((key, value) {
-          groupNames[key.toString()] = value['groupName'].toString();
+          groupNames.add(value['groupName'].toString());
         });
-      }
-      showDialog(
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8)
-            ),
-            backgroundColor: Colors.blueGrey[800],
-            title: Text('Select Group',
-                style: TextStyle(
-                    color: Colors.white
-                )),
-            content: SingleChildScrollView(
-              child: Column(
-                children: groupNames.entries.map((entry) {
-                  return GestureDetector(
-                    onTap: () async {
-                      Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
-                      if(await isMember){
-                      selectedGroupId = entry.key;
-                      Navigator.pop(context);
 
-                      _fetchMembers(selectedGroupId);}
-                      else{
-                        notMember();
-                      }
-                    },
-                    child: Container(
-                      margin: EdgeInsets.all(4),
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(
+        showDialog(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+              backgroundColor: Colors.blueGrey[800],
+              title: Text(
+                'Select Group',
+                style: TextStyle(color: Colors.white),
+              ),
+              content: SingleChildScrollView(
+                child: Column(
+                  children: groupNames.map((groupName) {
+                    return GestureDetector(
+                      onTap: () async {
+                        Future<bool> isMember = isUserMember(groupName) as Future<bool>;
+                        if (await isMember) {
+                          selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                          Navigator.pop(context);
+
+                          await _fetchMembers(selectedGroupId);
+                        } else {
+                          notMember();
+                        }
+                      },
+                      child: Container(
+                        margin: EdgeInsets.all(4),
+                        padding: EdgeInsets.all(8),
+                        decoration: BoxDecoration(
                           color: Colors.blueGrey[900],
-                          borderRadius: BorderRadius.circular(8)
-                      ),
-                      child: Center(
-                        child: Text(
-                          entry.value,
-                          style: TextStyle(color: Colors.white),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Center(
+                          child: Text(
+                            groupName,
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                }).toList(),
+                    );
+                  }).toList(),
+                ),
               ),
-            ),
-          );
-        },
-      );
+            );
+          },
+        );
+      }
     } catch (error) {
       print('Error fetching groups: $error');
     }
@@ -344,6 +347,30 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  FutureBuilder<List<String>> _buildMemberListFutureBuilder(String groupId) {
+    return FutureBuilder<List<String>>(
+      future: _fetchMembersForGroup(groupId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return CircularProgressIndicator(color: Colors.white);
+        } else if (snapshot.hasData) {
+          List<String> memberNames = snapshot.data!;
+          return Column(
+            children: [
+              for (String memberName in memberNames) ...[
+                buildMemberTile(memberName),
+              ],
+            ],
+          );
+        } else {
+          return Text(
+            'Error fetching member names.',
+            style: TextStyle(color: Colors.white),
+          );
+        }
+      },
+    );
+  }
 
   Future<void> _showMemberListDialog() async {
     showDialog(
@@ -359,13 +386,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 Container(
                   height: double.maxFinite,
                   width: double.maxFinite,
-                  child: FutureBuilder(
+                  child: FutureBuilder<List<String>>(
                     future: _fetchMemberNames(),
                     builder: (context, snapshot) {
                       if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Center(child: CircularProgressIndicator(color: Colors.white,));
+                        return Center(child: CircularProgressIndicator(color: Colors.white));
                       } else if (snapshot.hasData) {
-                        List<String> memberNames = snapshot.data as List<String>;
+                        List<String> memberNames = snapshot.data!;
                         return ListView.builder(
                           physics: NeverScrollableScrollPhysics(),
                           shrinkWrap: true,
@@ -382,8 +409,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 padding: EdgeInsets.all(6.0),
                                 child: Container(
                                   decoration: BoxDecoration(
-                                      color: Colors.blueGrey[900],
-                                      borderRadius: BorderRadius.circular(8)
+                                    color: Colors.blueGrey[900],
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: ListTile(
                                     title: Text(
@@ -397,10 +424,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           },
                         );
                       } else {
-                        return Text('Error fetching member names.',
-                          style: TextStyle(
-                              color: Colors.white
-                          ),);
+                        return Text(
+                          'Error fetching member names.',
+                          style: TextStyle(color: Colors.white),
+                        );
                       }
                     },
                   ),
@@ -424,81 +451,187 @@ class _HomeScreenState extends State<HomeScreen> {
     return memberNames;
   }
 
+  Future<void> _addTodoDialog(BuildContext context) async {
+    List<String> groupNames = [];
 
+    // Fetch group names here
+    try {
+      DataSnapshot snapshot = await groupsRef.get();
+      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-  void _addTodoDialog(BuildContext context) {
+      if (groupsData != null) {
+        groupsData.forEach((key, value) {
+          groupNames.add(value['groupName'].toString());
+        });
+      }
+    } catch (error) {
+      print('Error fetching group names: $error');
+    }
+
     showDialog(
       context: context,
       builder: (BuildContext context) {
+        bool isGroupVisible = false;
         return StatefulBuilder(
-          builder: (context, setState) {
-            return AlertDialog(
-              backgroundColor: Colors.blueGrey[800],
-              title: Text('Add Task', style: TextStyle(color: Colors.white)),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextField(
-                    cursorColor: Colors.white,
-                    style: TextStyle(color: Colors.white),
-                    controller: textFieldController,
-                    decoration: InputDecoration(
-                      hintText: "Enter task",
-                      hintStyle: TextStyle(color: Colors.grey[200]),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.blueGrey),
+            builder: (BuildContext context, StateSetter setState) {
+              return Scaffold(
+                backgroundColor: Colors.black,
+                appBar: AppBar(
+                  backgroundColor: Colors.blueGrey[900],
+                  title: Text('Add Task'),
+                ),
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
+                        child: TextField(
+                          cursorColor: Colors.white,
+                          style: TextStyle(color: Colors.white),
+                          controller: textFieldController,
+                          decoration: InputDecoration(
+                            hintText: "Enter task",
+                            hintStyle: TextStyle(color: Colors.grey[200]),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.blueGrey),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.blueGrey),
+                            ),
+                          ),
+                        ),
                       ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.blueGrey),
+                      Text(
+                        'Select member:',
+                        style: TextStyle(color: Colors.white, fontSize: 17),
                       ),
-                    ),
-                  ),
-                  SizedBox(height: 8),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blueGrey[800],
-                      foregroundColor: Colors.white,
-                    ),
-                    onPressed: () {
-                      _showMembersDialog(context);
-                    },
-                    child: Text('Select Member'),
+                      SizedBox(height: 8),
+                      for (String groupName in groupNames) ...[
+                        Wrap(
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(18, 12, 54, 12),
+                              child: Text(
+                                'Group: $groupName',
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                setState(() {
+                                  isGroupVisible = !isGroupVisible;
+                                });
+                              },
+                              icon: Icon(
+                                isGroupVisible
+                                    ? Icons.arrow_drop_up
+                                    : Icons.arrow_drop_down,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        if (isGroupVisible) ...[
+                          FutureBuilder<List<String>>(
+                            future: _fetchMembersForGroup(groupName),
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return Container();
+                              } else if (snapshot.hasData) {
+                                List<String> memberNames = snapshot.data!;
+                                print(memberNames);
+                                return Column(
+                                  children: [
+                                    for (String memberName in memberNames) ...[
+                                      buildMemberTile(memberName),
+                                    ],
+                                  ],
+                                );
+                              } else {
+                                return Text(
+                                  'Error fetching member names.',
+                                  style: TextStyle(color: Colors.white),
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ],
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      MaterialButton(
+                        color: Colors.blueGrey[900],
+                        child: Text('CANCEL', style: TextStyle(color: Colors.white)),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                      SizedBox(width: 36,),
+                      MaterialButton(
+                        color: Colors.blueGrey[900],
+                        child: Text('ADD', style: TextStyle(color: Colors.white)),
+                        onPressed: () {
+                          if (textFieldController.text.isNotEmpty) {
+                            Navigator.pop(context);
+                            textFieldController.clear();
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ],
               ),
-              actions: [
-                TextButton(
-                  child: Text('CANCEL', style: TextStyle(color: Colors.white)),
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-                TextButton(
-                  child: Text('ADD', style: TextStyle(color: Colors.white)),
-                  onPressed: () {
-                    if (textFieldController.text.isNotEmpty &&
-                        selectedMemberId.isNotEmpty) {
-                      _todoService.addTodo(
-                        //  _auth.getCurrentUser().uid,
-                        selectedMemberId,
-                        textFieldController.text.trim(),
-                      );
-                      fetchTodos();
-                      Navigator.pop(context);
-                      textFieldController.clear();
-                      setState(() {
-                        selectedMemberId = '';
-                      });
-                    }
-                  },
-                ),
-              ],
-            );
-          },
+            ),
+          ); }
         );
       },
+    );
+  }
+
+  Future<List<String>> _fetchMembersForGroup(String groupName) async {
+    try {
+      DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
+      Map<dynamic, dynamic>? groupData = snapshot.value as Map<dynamic, dynamic>?;
+
+      if (groupData != null) {
+        Map<dynamic, dynamic>? membersMap = groupData.values.first['members'] as Map<dynamic, dynamic>?;
+
+        if (membersMap != null) {
+          List<String> memberIds = membersMap.keys.cast<String>().toList();
+          List<String> memberNames = [];
+
+          for (String memberId in memberIds) {
+            DataSnapshot memberSnapshot = await usersRef.child(memberId).child('username').get();
+            String memberName = memberSnapshot.value.toString();
+            memberNames.add(memberName);
+          }
+
+          return memberNames;
+        }
+      }
+    } catch (error) {
+      print('Error fetching members for group $groupName: $error');
+    }
+
+    return [];
+  }
+
+
+  Widget buildMemberTile(String memberName) {
+    return Row(
+      children: [
+        Checkbox(
+          value: false, // TODO: Provide a boolean value for the member's selection status
+          onChanged: (bool? value) {
+            // TODO: Handle member selection
+          },
+        ),
+        Text(memberName, style: TextStyle(color: Colors.white)),
+      ],
     );
   }
 

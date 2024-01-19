@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
+  String selectedGroupName = '';
 
   @override
   void initState() {
@@ -168,29 +169,29 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void notAllowed() {
     showDialog(
-    context: context,
-    builder: (context) {
-    return AlertDialog(
-    backgroundColor: Colors.blueGrey[800],
-    content: Text(
-    'You are not authorized to complete this action',
-    style: TextStyle(
-    color: Colors.white, fontSize: 18),
-    ),
-    actions: [
-    TextButton(
-    onPressed: () {
-    Navigator.pop(context);
-    },
-    child: Text(
-    'Ok',
-    style: TextStyle(
-    color: Colors.white, fontSize: 18),
-    ),
-    )
-    ],
-    );
-    },
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.blueGrey[800],
+          content: Text(
+            'You are not authorized to complete this action',
+            style: TextStyle(
+                color: Colors.white, fontSize: 18),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Ok',
+                style: TextStyle(
+                    color: Colors.white, fontSize: 18),
+              ),
+            )
+          ],
+        );
+      },
     );
   }
 
@@ -199,15 +200,15 @@ class _HomeScreenState extends State<HomeScreen> {
       return AlertDialog(
         backgroundColor: Colors.blueGrey[800],
         content: Text('You are not part of this group',style: TextStyle(
-          color: Colors.white,
-          fontSize: 18
+            color: Colors.white,
+            fontSize: 18
         ),),
         actions: [
           TextButton(onPressed: (){
             Navigator.pop(context);
           }, child: Text('Ok',style: TextStyle(
-            color: Colors.white,
-            fontSize: 18
+              color: Colors.white,
+              fontSize: 18
           ),))
         ],
       );
@@ -454,7 +455,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _addTodoDialog(BuildContext context) async {
     List<String> groupNames = [];
 
-    // Fetch group names here
     try {
       DataSnapshot snapshot = await groupsRef.get();
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
@@ -482,6 +482,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 body: SingleChildScrollView(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
@@ -503,46 +504,57 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                       ),
-                      Text(
-                        'Select member:',
-                        style: TextStyle(color: Colors.white, fontSize: 17),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 136),
+                        child: Text(
+                          'Select member:',
+                          style: TextStyle(color: Colors.white, fontSize: 17),
+                        ),
                       ),
                       SizedBox(height: 8),
                       for (String groupName in groupNames) ...[
                         Wrap(
                           children: [
                             Padding(
-                              padding: EdgeInsets.fromLTRB(18, 12, 54, 12),
+                              padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
                               child: Text(
-                                'Group: $groupName',
-                                style: TextStyle(color: Colors.white),
+                                groupName,
+                                style: TextStyle(color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18),
                               ),
                             ),
                             IconButton(
                               onPressed: () {
                                 setState(() {
+                                  selectedGroupName = groupName;
                                   isGroupVisible = !isGroupVisible;
                                 });
                               },
                               icon: Icon(
-                                isGroupVisible
-                                    ? Icons.arrow_drop_up
+                                isGroupVisible && selectedGroupName == groupName? Icons.arrow_drop_up
                                     : Icons.arrow_drop_down,
                                 color: Colors.white,
                               ),
                             ),
                           ],
                         ),
-                        if (isGroupVisible) ...[
+                        if (isGroupVisible && selectedGroupName == groupName) ...[
                           FutureBuilder<List<String>>(
                             future: _fetchMembersForGroup(groupName),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState ==
                                   ConnectionState.waiting) {
-                                return Container();
+                              return Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeAlign: BorderSide.strokeAlignInside,
+                                    strokeWidth: 3,
+                                  ),
+                                );
                               } else if (snapshot.hasData) {
                                 List<String> memberNames = snapshot.data!;
-                                print(memberNames);
+                                print(memberIds);
                                 return Column(
                                   children: [
                                     for (String memberName in memberNames) ...[
@@ -560,33 +572,36 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ],
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      MaterialButton(
-                        color: Colors.blueGrey[900],
-                        child: Text('CANCEL', style: TextStyle(color: Colors.white)),
-                        onPressed: () {
-                          Navigator.pop(context);
-                        },
-                      ),
-                      SizedBox(width: 36,),
-                      MaterialButton(
-                        color: Colors.blueGrey[900],
-                        child: Text('ADD', style: TextStyle(color: Colors.white)),
-                        onPressed: () {
-                          if (textFieldController.text.isNotEmpty) {
-                            Navigator.pop(context);
-                            textFieldController.clear();
-                          }
-                        },
+                      Padding(
+                        padding: EdgeInsets.only(top: 18.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            MaterialButton(
+                              color: Colors.blueGrey[900],
+                              child: Text('CANCEL', style: TextStyle(color: Colors.white)),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
+                            SizedBox(width: 36,),
+                            MaterialButton(
+                              color: Colors.blueGrey[900],
+                              child: Text('ADD', style: TextStyle(color: Colors.white)),
+                              onPressed: () {
+                                if (textFieldController.text.isNotEmpty) {
+                                  Navigator.pop(context);
+                                  textFieldController.clear();
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
-                ],
-              ),
-            ),
-          ); }
+                ),
+              ); }
         );
       },
     );
@@ -622,16 +637,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Widget buildMemberTile(String memberName) {
-    return Row(
-      children: [
-        Checkbox(
-          value: false, // TODO: Provide a boolean value for the member's selection status
-          onChanged: (bool? value) {
-            // TODO: Handle member selection
-          },
-        ),
-        Text(memberName, style: TextStyle(color: Colors.white)),
-      ],
+    return Padding(
+      padding: EdgeInsets.only(left: 18.0),
+      child: Container(
+        padding: EdgeInsets.only(left: 12),
+          margin: EdgeInsets.all(3),
+          width: 320,
+          decoration: BoxDecoration(
+            color: Colors.blueGrey[800],
+            borderRadius: BorderRadius.circular(8)
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text(memberName, style: TextStyle(color: Colors.white)),
+          )),
     );
   }
 
@@ -668,13 +687,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             onTap: () async {
                               Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
                               if(await isMember){
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      GroupMembersScreen(entry.key),
-                                ),
-                              );} else {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        GroupMembersScreen(entry.key),
+                                  ),
+                                );} else {
                                 notMember();
                               }
                             },
@@ -997,7 +1016,7 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: _todos.length,
           itemBuilder: (BuildContext context, int index) {
             var todo = _todos[index];
-         //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
+            //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
             return Slidable(
               endActionPane: ActionPane(
                 motion: StretchMotion(),
@@ -1022,39 +1041,39 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               child: GestureDetector(
                 onLongPress: () async {
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                            return AlertDialog(
-                              backgroundColor: Colors.transparent,
-                              content: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IconButton(
-                                    onPressed: () async {
-                                      if(await isAdmin(GroupId))
-                                      {
-                                        _todoService.deleteTodo(
-                                          _auth.getCurrentUser().uid,
-                                          todo.taskId,
-                                        );
-                                        fetchTodos();
-                                        Navigator.pop(context);
-                                      }
-                                     else {
-                                        notAllowed();
-                                      }
-                                    },
-                                    icon: Icon(
-                                      Icons.delete,
-                                      color: Colors.white,
-                                      size: 34,
-                                    ),
-                                  ),
-                                ],
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return AlertDialog(
+                        backgroundColor: Colors.transparent,
+                        content: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconButton(
+                              onPressed: () async {
+                                if(await isAdmin(GroupId))
+                                {
+                                  _todoService.deleteTodo(
+                                    _auth.getCurrentUser().uid,
+                                    todo.taskId,
+                                  );
+                                  fetchTodos();
+                                  Navigator.pop(context);
+                                }
+                                else {
+                                  notAllowed();
+                                }
+                              },
+                              icon: Icon(
+                                Icons.delete,
+                                color: Colors.white,
+                                size: 34,
                               ),
-                            ); },
-                    );
+                            ),
+                          ],
+                        ),
+                      ); },
+                  );
                 },
                 child: Container(
                   padding: EdgeInsets.all(4),
@@ -1127,16 +1146,16 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.blueGrey[800],
         onPressed: () async {
           if(await isAdmin(GroupId)){
-          _addTodoDialog(context);
-        } else {
+            _addTodoDialog(context);
+          } else {
             notAllowed();
           }} ,
-       child: Icon(Icons.add),
+        child: Icon(Icons.add),
       ),
     );
   } }
 
-    class Todo {
+class Todo {
   final String taskId;
   final String task;
   final String assignedUserId;
@@ -1153,6 +1172,12 @@ class _HomeScreenState extends State<HomeScreen> {
     required this.assignedMemberName,
   });
 }
+
+
+
+
+
+
 
 
 

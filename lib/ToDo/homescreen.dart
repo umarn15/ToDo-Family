@@ -36,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
   String selectedGroupName = '';
+  String Groupname = '';
 
   @override
   void initState() {
@@ -166,56 +167,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-
-  void notAllowed() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: Colors.blueGrey[800],
-          content: Text(
-            'You are not authorized to complete this action',
-            style: TextStyle(
-                color: Colors.white, fontSize: 18),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text(
-                'Ok',
-                style: TextStyle(
-                    color: Colors.white, fontSize: 18),
-              ),
-            )
-          ],
-        );
-      },
-    );
-  }
-
-  void notMember(){
-    showDialog(context: context, builder: (context){
-      return AlertDialog(
-        backgroundColor: Colors.blueGrey[800],
-        content: Text('You are not part of this group',style: TextStyle(
-            color: Colors.white,
-            fontSize: 18
-        ),),
-        actions: [
-          TextButton(onPressed: (){
-            Navigator.pop(context);
-          }, child: Text('Ok',style: TextStyle(
-              color: Colors.white,
-              fontSize: 18
-          ),))
-        ],
-      );
-    });
-  }
-
-
   void createGroup(String groupName, String adminId) {
     if (!mounted) return;
     setState(() {
@@ -296,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () async {
                         Future<bool> isMember = isUserMember(groupName) as Future<bool>;
                         if (await isMember) {
-                          selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                    //      selectedGroupId = groupNames.firstWhere((name) => name == groupName);
                           Navigator.pop(context);
 
                           await _fetchMembers(selectedGroupId);
@@ -453,8 +404,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _addTodoDialog(BuildContext context) async {
-    List<String> groupNames = [];
-
+     List<String> groupNames = [];
     try {
       DataSnapshot snapshot = await groupsRef.get();
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
@@ -463,11 +413,9 @@ class _HomeScreenState extends State<HomeScreen> {
         groupsData.forEach((key, value) {
           groupNames.add(value['groupName'].toString());
         });
-      }
-    } catch (error) {
+    } } catch (error) {
       print('Error fetching group names: $error');
     }
-
     showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -512,7 +460,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       SizedBox(height: 8),
-                      for (String groupName in groupNames) ...[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: groupNames.map((groupName) {
+                    selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Wrap(
                           children: [
                             Padding(
@@ -520,8 +474,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Text(
                                 groupName,
                                 style: TextStyle(color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18),
                               ),
                             ),
                             IconButton(
@@ -541,11 +495,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         if (isGroupVisible && selectedGroupName == groupName) ...[
                           FutureBuilder<List<String>>(
-                            future: _fetchMembersForGroup(groupName),
+                            future: _fetchMembersForGroup(selectedGroupName),
                             builder: (context, snapshot) {
                               if (snapshot.connectionState ==
                                   ConnectionState.waiting) {
-                              return Center(
+                                return Center(
                                   child: CircularProgressIndicator(
                                     color: Colors.white,
                                     strokeAlign: BorderSide.strokeAlignInside,
@@ -555,12 +509,22 @@ class _HomeScreenState extends State<HomeScreen> {
                               } else if (snapshot.hasData) {
                                 List<String> memberNames = snapshot.data!;
                                 print(memberIds);
-                                return Column(
-                                  children: [
+                                return ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: NeverScrollableScrollPhysics(),
+                                  itemBuilder: (BuildContext context, index){
+                                    return Column(
+                                    children: [
                                     for (String memberName in memberNames) ...[
-                                      buildMemberTile(memberName),
+                                    GestureDetector(
+                                    onTap: (){
+                                    selectedMemberId = memberIds[index];
+                                    },
+                                    child: buildMemberTile(memberName)),
                                     ],
-                                  ],
+                                    ],
+                                    );
+                                  },
                                 );
                               } else {
                                 return Text(
@@ -570,8 +534,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               }
                             },
                           ),
-                        ],
-                      ],
+                        ],],
+                    );
+                  }).toList(),
+                ),
                       Padding(
                         padding: EdgeInsets.only(top: 18.0),
                         child: Row(
@@ -589,7 +555,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               color: Colors.blueGrey[900],
                               child: Text('ADD', style: TextStyle(color: Colors.white)),
                               onPressed: () {
-                                if (textFieldController.text.isNotEmpty) {
+                                if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty) {
+                                  _todoService.addTodo(
+                                    selectedMemberId,
+                                    textFieldController.text.trim(),
+                                  );
+                                  fetchTodos();
                                   Navigator.pop(context);
                                   textFieldController.clear();
                                 }
@@ -598,8 +569,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                    ],
-                  ),
+                ]  ),
                 ),
               ); }
         );
@@ -639,19 +609,24 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget buildMemberTile(String memberName) {
     return Padding(
       padding: EdgeInsets.only(left: 18.0),
-      child: Container(
-        padding: EdgeInsets.only(left: 12),
-          margin: EdgeInsets.all(3),
-          width: 320,
-          decoration: BoxDecoration(
-            color: Colors.blueGrey[800],
-            borderRadius: BorderRadius.circular(8)
+         child: Column(
+            children: [
+              Container(
+                  padding: EdgeInsets.only(left: 12),
+                  margin: EdgeInsets.all(3),
+                  width: 320,
+                  decoration: BoxDecoration(
+                      color: Colors.blueGrey[800],
+                      borderRadius: BorderRadius.circular(8)
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 18),
+                    child: Text(
+                        memberName, style: TextStyle(color: Colors.white)),
+                  )),
+            ],
           ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Text(memberName, style: TextStyle(color: Colors.white)),
-          )),
-    );
+         );
   }
 
 
@@ -1153,7 +1128,55 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Icon(Icons.add),
       ),
     );
-  } }
+  }
+  void notAllowed() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.blueGrey[800],
+          content: Text(
+            'You are not authorized to complete this action',
+            style: TextStyle(
+                color: Colors.white, fontSize: 18),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Ok',
+                style: TextStyle(
+                    color: Colors.white, fontSize: 18),
+              ),
+            )
+          ],
+        );
+      },
+    );
+  }
+
+  void notMember(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('You are not part of this group',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+              color: Colors.white,
+              fontSize: 18
+          ),))
+        ],
+      );
+    });
+  }
+}
 
 class Todo {
   final String taskId;
@@ -1172,6 +1195,18 @@ class Todo {
     required this.assignedMemberName,
   });
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

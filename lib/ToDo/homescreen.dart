@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -37,6 +38,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, bool> isGroupVisibleMap = {};
   String selectedGroupName = '';
   String Groupname = '';
+  bool selected = false;
 
   @override
   void initState() {
@@ -247,7 +249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onTap: () async {
                         Future<bool> isMember = isUserMember(groupName) as Future<bool>;
                         if (await isMember) {
-                    //      selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                          //      selectedGroupId = groupNames.firstWhere((name) => name == groupName);
                           Navigator.pop(context);
 
                           await _fetchMembers(selectedGroupId);
@@ -403,179 +405,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return memberNames;
   }
 
-  Future<void> _addTodoDialog(BuildContext context) async {
-     List<String> groupNames = [];
-    try {
-      DataSnapshot snapshot = await groupsRef.get();
-      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-      if (groupsData != null) {
-        groupsData.forEach((key, value) {
-          groupNames.add(value['groupName'].toString());
-        });
-    } } catch (error) {
-      print('Error fetching group names: $error');
-    }
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        bool isGroupVisible = false;
-        return StatefulBuilder(
-            builder: (BuildContext context, StateSetter setState) {
-              return Scaffold(
-                backgroundColor: Colors.black,
-                appBar: AppBar(
-                  backgroundColor: Colors.blueGrey[900],
-                  title: Text('Add Task'),
-                ),
-                body: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
-                        child: TextField(
-                          cursorColor: Colors.white,
-                          style: TextStyle(color: Colors.white),
-                          controller: textFieldController,
-                          decoration: InputDecoration(
-                            hintText: "Enter task",
-                            hintStyle: TextStyle(color: Colors.grey[200]),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 136),
-                        child: Text(
-                          'Select member:',
-                          style: TextStyle(color: Colors.white, fontSize: 17),
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: groupNames.map((groupName) {
-                    selectedGroupId = groupNames.firstWhere((name) => name == groupName);
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Wrap(
-                          children: [
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
-                              child: Text(
-                                groupName,
-                                style: TextStyle(color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18),
-                              ),
-                            ),
-                            IconButton(
-                              onPressed: () {
-                                setState(() {
-                                  selectedGroupName = groupName;
-                                  isGroupVisible = !isGroupVisible;
-                                });
-                              },
-                              icon: Icon(
-                                isGroupVisible && selectedGroupName == groupName? Icons.arrow_drop_up
-                                    : Icons.arrow_drop_down,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
-                        ),
-                        if (isGroupVisible && selectedGroupName == groupName) ...[
-                          FutureBuilder<List<String>>(
-                            future: _fetchMembersForGroup(selectedGroupName),
-                            builder: (context, snapshot) {
-                              if (snapshot.connectionState ==
-                                  ConnectionState.waiting) {
-                                return Center(
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeAlign: BorderSide.strokeAlignInside,
-                                    strokeWidth: 3,
-                                  ),
-                                );
-                              } else if (snapshot.hasData) {
-                                List<String> memberNames = snapshot.data!;
-                                print(memberIds);
-                                return ListView.builder(
-                                  shrinkWrap: true,
-                                  physics: NeverScrollableScrollPhysics(),
-                                  itemBuilder: (BuildContext context, index){
-                                    return Column(
-                                    children: [
-                                    for (String memberName in memberNames) ...[
-                                    GestureDetector(
-                                    onTap: (){
-                                    selectedMemberId = memberIds[index];
-                                    },
-                                    child: buildMemberTile(memberName)),
-                                    ],
-                                    ],
-                                    );
-                                  },
-                                );
-                              } else {
-                                return Text(
-                                  'Error fetching member names.',
-                                  style: TextStyle(color: Colors.white),
-                                );
-                              }
-                            },
-                          ),
-                        ],],
-                    );
-                  }).toList(),
-                ),
-                      Padding(
-                        padding: EdgeInsets.only(top: 18.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            MaterialButton(
-                              color: Colors.blueGrey[900],
-                              child: Text('CANCEL', style: TextStyle(color: Colors.white)),
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                            ),
-                            SizedBox(width: 36,),
-                            MaterialButton(
-                              color: Colors.blueGrey[900],
-                              child: Text('ADD', style: TextStyle(color: Colors.white)),
-                              onPressed: () {
-                                if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty) {
-                                  _todoService.addTodo(
-                                    selectedMemberId,
-                                    textFieldController.text.trim(),
-                                  );
-                                  fetchTodos();
-                                  Navigator.pop(context);
-                                  textFieldController.clear();
-                                }
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                ]  ),
-                ),
-              ); }
-        );
-      },
-    );
+
+  Future<Member> fetchMember(String memberId) async {
+    DataSnapshot snapshot = await FirebaseDatabase.instance.ref().child('users')
+        .child(memberId).child('username').get();
+    return Member.fromSnapshot(snapshot);
   }
+
 
   Future<List<String>> _fetchMembersForGroup(String groupName) async {
     try {
@@ -586,7 +423,8 @@ class _HomeScreenState extends State<HomeScreen> {
         Map<dynamic, dynamic>? membersMap = groupData.values.first['members'] as Map<dynamic, dynamic>?;
 
         if (membersMap != null) {
-          List<String> memberIds = membersMap.keys.cast<String>().toList();
+          memberIds = membersMap.keys.cast<String>().toList();
+
           List<String> memberNames = [];
 
           for (String memberId in memberIds) {
@@ -605,28 +443,208 @@ class _HomeScreenState extends State<HomeScreen> {
     return [];
   }
 
+  Future<void> _addTodoDialog(BuildContext context) async {
+    List<String> groupNames = [];
+    try {
+      DataSnapshot snapshot = await groupsRef.get();
+      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+
+      if (groupsData != null) {
+        groupsData.forEach((key, value) {
+          groupNames.add(value['groupName'].toString());
+        });
+      }
+    } catch (error) {
+      print('Error fetching group names: $error');
+    }
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        bool isGroupVisible = false;
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            return Scaffold(
+              backgroundColor: Colors.black,
+              appBar: AppBar(
+                backgroundColor: Colors.blueGrey[900],
+                title: Text('Add Task'),
+              ),
+              body: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
+                      child: TextField(
+                        cursorColor: Colors.white,
+                        style: TextStyle(color: Colors.white),
+                        controller: textFieldController,
+                        decoration: InputDecoration(
+                          hintText: "Enter task",
+                          hintStyle: TextStyle(color: Colors.grey[200]),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.blueGrey),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.blueGrey),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 136),
+                      child: Text(
+                        'Select member:',
+                        style: TextStyle(color: Colors.white, fontSize: 17),
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: groupNames.map((groupName) {
+                        selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              children: [
+                                Padding(
+                                  padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
+                                  child: Text(
+                                    groupName,
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 18,
+                                    ),
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      selectedGroupName = groupName;
+                                      isGroupVisible = !isGroupVisible;
+                                    });
+                                  },
+                                  icon: Icon(
+                                    isGroupVisible && selectedGroupName == groupName
+                                        ? Icons.arrow_drop_up
+                                        : Icons.arrow_drop_down,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (isGroupVisible && selectedGroupName == groupName) ...[
+                              FutureBuilder<List<String>>(
+                                future: _fetchMembersForGroup(selectedGroupName),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                    return Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeAlign: BorderSide.strokeAlignInside,
+                                        strokeWidth: 3,
+                                      ),
+                                    );
+                                  } else if (snapshot.hasData) {
+                                    List<String> memberNames = snapshot.data!;
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        for (String memberName in memberNames) ...[
+                                          buildMemberTile(memberName),
+                                        ],
+                                      ],
+                                    );
+                                  } else {
+                                    return Text(
+                                      'Error fetching member names.',
+                                      style: TextStyle(color: Colors.white),
+                                    );
+                                  }
+                                },
+                              ),
+                            ],
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: 18.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          MaterialButton(
+                            color: Colors.blueGrey[900],
+                            child: Text('CANCEL', style: TextStyle(color: Colors.white)),
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                          ),
+                          SizedBox(width: 36,),
+                          MaterialButton(
+                            color: Colors.blueGrey[900],
+                            child: Text('ADD', style: TextStyle(color: Colors.white)),
+                            onPressed: () {
+                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty) {
+                                _todoService.addTodo(
+                                  selectedMemberId,
+                                  textFieldController.text.trim(),
+                                );
+                                fetchTodos();
+                                Navigator.pop(context);
+                                textFieldController.clear();
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 
   Widget buildMemberTile(String memberName) {
     return Padding(
       padding: EdgeInsets.only(left: 18.0),
-         child: Column(
-            children: [
-              Container(
-                  padding: EdgeInsets.only(left: 12),
-                  margin: EdgeInsets.all(3),
-                  width: 320,
-                  decoration: BoxDecoration(
-                      color: Colors.blueGrey[800],
-                      borderRadius: BorderRadius.circular(8)
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(vertical: 18),
-                    child: Text(
-                        memberName, style: TextStyle(color: Colors.white)),
-                  )),
-            ],
+      child: GestureDetector(
+        onTap: () {
+          setState(() {
+            selectedMemberId = memberName;
+            selected = true;
+          });
+          print(selectedMemberId);
+        },
+        child: Container(
+          padding: EdgeInsets.only(left: 12),
+          margin: EdgeInsets.all(3),
+          width: 320,
+          decoration: BoxDecoration(
+            color: selectedMemberId == memberName && selected? Colors.grey[200] : Colors.teal,
+            borderRadius: BorderRadius.circular(8),
           ),
-         );
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 18),
+            child: Text(
+              memberName,
+              style: TextStyle(
+                color: selectedMemberId == memberName && selected?  Colors.black : Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
 
@@ -769,13 +787,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                               color: Colors.white
                                           ),),
                                         onPressed: () {
+                                          if(groupController.text.isNotEmpty){
                                           createGroup(groupController.text,
                                               FirebaseAuth.instance.currentUser!
                                                   .uid);
                                           fetchGroupDetails();
                                           groupController.clear();
                                           Navigator.pop(context);
-                                        },
+                                        }}
                                       ),
                                     ],
                                   );
@@ -855,7 +874,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               dynamic>? groupsData = snapshot
                                               .value as Map<dynamic, dynamic>?;
 
-                                          if (groupsData != null) {
+                                          if (groupsData != null && joinController.text.isNotEmpty) {
                                             groupsData.forEach((key,
                                                 value) async {
                                               String token = value['token'];
@@ -871,7 +890,26 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 Navigator.pop(context);
                                                 joinController.clear();
                                               }
-                                              else {}
+                                              else {
+                                                Navigator.pop(context);
+                                                showDialog(context: context, builder: (context){
+                                                 return AlertDialog(
+                                                   backgroundColor: Colors.blueGrey[800],
+                                                   content: Text('Error joining group',
+                                                   style: TextStyle(
+                                                     color: Colors.white
+                                                   ),),
+                                                   actions: [
+                                                     TextButton(onPressed: (){
+                                                       Navigator.pop(context);
+                                                     }, child: Text('Ok',
+                                                     style: TextStyle(
+                                                       color: Colors.white
+                                                     ),))
+                                                   ],
+                                                 );
+                                                });
+                                              }
                                             }
                                             );
                                           }
@@ -1195,6 +1233,24 @@ class Todo {
     required this.assignedMemberName,
   });
 }
+
+class Member {
+  final String memberId;
+  final String memberName;
+
+  Member({required this.memberId, required this.memberName});
+
+  factory Member.fromSnapshot(DataSnapshot snapshot) {
+    return Member(
+      memberId: snapshot.key ?? '',
+      memberName: snapshot.value.toString(),
+    );
+  }
+}
+
+
+
+
 
 
 

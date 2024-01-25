@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/homescreen.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 GlobalKey<FormState> keyPass= GlobalKey<FormState>();
 
@@ -309,10 +310,14 @@ class _SignUpState extends State<SignUp> {
 
           String userId = auth.currentUser!.uid;
           String username = nameController.text;
+          String? token = await FirebaseMessaging.instance.getToken();
+        print("FCM Token: $token");
 
 
-          await usersRef.child(userId).set({
+
+        await usersRef.child(userId).set({
             'username': username,
+            'token': token,
           });
 
         Navigator.of(context).pop();
@@ -342,7 +347,5 @@ class _SignUpState extends State<SignUp> {
             ],
           );
         });
-
-
       }
     } }}

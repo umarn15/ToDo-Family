@@ -1,9 +1,11 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:intl/intl.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class TodoService {
   final DatabaseReference _database = FirebaseDatabase.instance.ref('Todos');
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
+  final DatabaseReference database = FirebaseDatabase.instance.ref();
 
   Future<DatabaseEvent> getTodosSnapshot() async {
     return await _database.child('todos').once();
@@ -41,6 +43,8 @@ class TodoService {
     await _database.child('todos/$todoId').remove();
   }
 }
+
+
 
 
 

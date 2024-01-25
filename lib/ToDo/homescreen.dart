@@ -30,6 +30,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String token = generateToken();
   List<String> GroupIds = [];
   String selectedMemberId = '';
+  String selectedMemberName = '';
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
@@ -39,13 +40,14 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupName = '';
   String Groupname = '';
   bool selected = false;
+  String memberName = '';
 
   @override
   void initState() {
     super.initState();
     fetchTodos();
-    _fetchMembers(selectedGroupId);
     fetchGroupDetails();
+    fetchUserName();
   }
 
   // Functions
@@ -219,194 +221,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  Future<void> _showMembersDialog(BuildContext context) async {
-    try {
-      DataSnapshot snapshot = await groupsRef.get();
-      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
-
-      if (groupsData != null) {
-        List<String> groupNames = [];
-        groupsData.forEach((key, value) {
-          groupNames.add(value['groupName'].toString());
-        });
-
-        showDialog(
-          context: context,
-          builder: (context) {
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-              backgroundColor: Colors.blueGrey[800],
-              title: Text(
-                'Select Group',
-                style: TextStyle(color: Colors.white),
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  children: groupNames.map((groupName) {
-                    return GestureDetector(
-                      onTap: () async {
-                        Future<bool> isMember = isUserMember(groupName) as Future<bool>;
-                        if (await isMember) {
-                          //      selectedGroupId = groupNames.firstWhere((name) => name == groupName);
-                          Navigator.pop(context);
-
-                          await _fetchMembers(selectedGroupId);
-                        } else {
-                          notMember();
-                        }
-                      },
-                      child: Container(
-                        margin: EdgeInsets.all(4),
-                        padding: EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.blueGrey[900],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: Text(
-                            groupName,
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            );
-          },
-        );
-      }
-    } catch (error) {
-      print('Error fetching groups: $error');
-    }
-  }
-
-  Future<void> _fetchMembers(String groupId) async {
-    try {
-      DataSnapshot snapshot = await groupsRef.child(groupId).child('members').get();
-      Map<dynamic, dynamic>? membersData = snapshot.value as Map<dynamic, dynamic>?;
-
-      if (membersData != null) {
-        setState(() {
-          memberIds = membersData.keys.toList().cast<String>();
-        });
-
-        _showMemberListDialog();
-      }
-    } catch (error) {
-      print('Error fetching members: $error');
-    }
-  }
-
-  FutureBuilder<List<String>> _buildMemberListFutureBuilder(String groupId) {
-    return FutureBuilder<List<String>>(
-      future: _fetchMembersForGroup(groupId),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return CircularProgressIndicator(color: Colors.white);
-        } else if (snapshot.hasData) {
-          List<String> memberNames = snapshot.data!;
-          return Column(
-            children: [
-              for (String memberName in memberNames) ...[
-                buildMemberTile(memberName),
-              ],
-            ],
-          );
-        } else {
-          return Text(
-            'Error fetching member names.',
-            style: TextStyle(color: Colors.white),
-          );
-        }
-      },
-    );
-  }
-
-  Future<void> _showMemberListDialog() async {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Colors.blueGrey[800],
-          title: Text('Select Member:', style: TextStyle(color: Colors.white)),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  height: double.maxFinite,
-                  width: double.maxFinite,
-                  child: FutureBuilder<List<String>>(
-                    future: _fetchMemberNames(),
-                    builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
-                        return Center(child: CircularProgressIndicator(color: Colors.white));
-                      } else if (snapshot.hasData) {
-                        List<String> memberNames = snapshot.data!;
-                        return ListView.builder(
-                          physics: NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount: memberNames.length,
-                          itemBuilder: (context, index) {
-                            return GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  selectedMemberId = memberIds[index];
-                                });
-                                Navigator.pop(context);
-                              },
-                              child: Padding(
-                                padding: EdgeInsets.all(6.0),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.blueGrey[900],
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: ListTile(
-                                    title: Text(
-                                      memberNames[index],
-                                      style: TextStyle(color: Colors.white),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      } else {
-                        return Text(
-                          'Error fetching member names.',
-                          style: TextStyle(color: Colors.white),
-                        );
-                      }
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Future<List<String>> _fetchMemberNames() async {
-    List<String> memberNames = [];
-
-    for (String memberId in memberIds) {
-      DataSnapshot snapshot = await usersRef.child(memberId).child('username').get();
-      String memberName = snapshot.value.toString();
-      memberNames.add(memberName);
-    }
-    return memberNames;
-  }
-
-
-
   Future<Member> fetchMember(String memberId) async {
     DataSnapshot snapshot = await FirebaseDatabase.instance.ref().child('users')
         .child(memberId).child('username').get();
@@ -445,6 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _addTodoDialog(BuildContext context) async {
     List<String> groupNames = [];
+
     try {
       DataSnapshot snapshot = await groupsRef.get();
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
@@ -555,8 +370,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                     return Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        for (String memberName in memberNames) ...[
-                                          buildMemberTile(memberName),
+                                        for (int index = 0; index < memberNames.length; index++) ...[
+                                          GestureDetector(
+                                            onTap: () {
+                                              setState(() {
+                                                selectedMemberId = memberIds[index];
+                                                selectedMemberName = memberNames[index];
+                                                  selected = true;
+                                                });
+                                                print(selectedMemberName);
+                                            },
+                                            child: buildMemberTile(memberNames[index]),
+                                          ),
                                         ],
                                       ],
                                     );
@@ -614,38 +439,61 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+
   Widget buildMemberTile(String memberName) {
     return Padding(
       padding: EdgeInsets.only(left: 18.0),
-      child: GestureDetector(
-        onTap: () {
-          setState(() {
-            selectedMemberId = memberName;
-            selected = true;
-          });
-          print(selectedMemberId);
-        },
-        child: Container(
-          padding: EdgeInsets.only(left: 12),
-          margin: EdgeInsets.all(3),
-          width: 320,
-          decoration: BoxDecoration(
-            color: selectedMemberId == memberName && selected? Colors.grey[200] : Colors.teal,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 18),
-            child: Text(
-              memberName,
-              style: TextStyle(
-                color: selectedMemberId == memberName && selected?  Colors.black : Colors.white,
-              ),
+      child: Container(
+        padding: EdgeInsets.only(left: 12),
+        margin: EdgeInsets.all(3),
+        width: 320,
+        decoration: BoxDecoration(
+          color: selectedMemberName == memberName && selected == true? Colors.grey[200] : Colors.brown,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 18),
+          child: Text(
+            memberName,
+            style: TextStyle(
+              color: selectedMemberName == memberName && selected?  Colors.black : Colors.white,
             ),
           ),
         ),
       ),
     );
   }
+
+  Future<void> fetchUserName() async {
+    String userid = _auth.getCurrentUser().uid;
+    try {
+      DataSnapshot userSnapshot = await usersRef.child(userid).child('username').get();
+      setState(() {
+        memberName = userSnapshot.value.toString();
+      });
+    } catch (error) {
+      print('Error fetching member name: $error');
+    }
+  }
+
+
+  Future<bool> checkGroupExists(String groupName) async {
+    DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
+
+    try {
+      DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
+
+      if (snapshot.value != null) {
+        return true;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      print('Error checking group existence: $error');
+      return false;
+    }
+  }
+
 
 
   @override
@@ -669,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         borderRadius: BorderRadius.circular(8)
                     ),
                     backgroundColor: Colors.blueGrey[800],
-                    title: Text('Groups:',
+                    title: Text(groupDetails.values.isNotEmpty ? 'Groups:' : 'No Groups',
                         style: TextStyle(
                             color: Colors.white
                         )),
@@ -782,19 +630,19 @@ class _HomeScreenState extends State<HomeScreen> {
                                         },
                                       ),
                                       TextButton(
-                                        child: Text('CREATE',
-                                          style: TextStyle(
-                                              color: Colors.white
-                                          ),),
-                                        onPressed: () {
-                                          if(groupController.text.isNotEmpty){
-                                          createGroup(groupController.text,
-                                              FirebaseAuth.instance.currentUser!
-                                                  .uid);
-                                          fetchGroupDetails();
-                                          groupController.clear();
-                                          Navigator.pop(context);
-                                        }}
+                                          child: Text('CREATE',
+                                            style: TextStyle(
+                                                color: Colors.white
+                                            ),),
+                                          onPressed: () {
+                                            if(groupController.text.isNotEmpty){
+                                              createGroup(groupController.text,
+                                                  FirebaseAuth.instance.currentUser!
+                                                      .uid);
+                                              fetchGroupDetails();
+                                              groupController.clear();
+                                              Navigator.pop(context);
+                                            }}
                                       ),
                                     ],
                                   );
@@ -881,8 +729,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               if (token ==
                                                   joinController.text) {
                                                 String groupId = key.toString();
-                                                String memberId = FirebaseAuth
-                                                    .instance.currentUser!.uid;
+                                                String memberId = FirebaseAuth.instance.currentUser!.uid;
 
                                                 await joinGroup(
                                                     groupId, memberId,
@@ -943,7 +790,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              DrawerHeader(child: Center(child: Text('Todo Family',
+              DrawerHeader(child: Center(child: Text(memberName != null ? memberName : 'Todo Family',
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 20
@@ -1158,11 +1005,14 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blueGrey[800],
         onPressed: () async {
+          print(GroupId);
           if(await isAdmin(GroupId)){
             _addTodoDialog(context);
+          } else if(groupDetails.isEmpty){
+            noGroup();
           } else {
             notAllowed();
-          }} ,
+          }},
         child: Icon(Icons.add),
       ),
     );
@@ -1200,6 +1050,26 @@ class _HomeScreenState extends State<HomeScreen> {
       return AlertDialog(
         backgroundColor: Colors.blueGrey[800],
         content: Text('You are not part of this group',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+              color: Colors.white,
+              fontSize: 18
+          ),))
+        ],
+      );
+    });
+  }
+
+  void noGroup(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('Create a group to assign tasks to its members',style: TextStyle(
             color: Colors.white,
             fontSize: 18
         ),),

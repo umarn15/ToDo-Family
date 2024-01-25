@@ -1,8 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:untitled/Auth/ForgotPassword.dart';
 import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 GlobalKey<FormState> authKey = GlobalKey<FormState>();
 
@@ -19,6 +22,8 @@ class _LoginScreenState extends State<LoginScreen> {
   bool hidePass = true;
   bool loading = true;
   String userName = '';
+
+  final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
 
   @override
   void initState() {
@@ -182,7 +187,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () { },
+                        onTap: () {
+                          signInWithGoogle();
+                        },
                         child: Container(
                           height: 60,
                           width: 60,
@@ -281,4 +288,26 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         );
       });
-      } } } }
+      } } }
+  Future signInWithGoogle() async {
+    final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
+
+    final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+
+    final credential = GoogleAuthProvider.credential(
+      accessToken: gAuth.accessToken,
+      idToken: gAuth.idToken,
+    );
+    String? userId = gAuth.idToken;
+    String username = gUser.displayName!;
+    String? token = await FirebaseMessaging.instance.getToken();
+    print("FCM Token: $token");
+
+    await usersRef.child(userId!).set({
+      'username': username,
+      'token': token,
+    });
+    userName = gUser.displayName!;
+    return await FirebaseAuth.instance.signInWithCredential(credential);
+  }
+}

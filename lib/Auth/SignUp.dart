@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -234,7 +235,7 @@ class _SignUpState extends State<SignUp> {
                   children: [
                     GestureDetector(
                       onTap: () {
-                        },
+                        signInWithGoogle(); },
                       child: Container(
                         height: 64,
                         width: 64,
@@ -348,4 +349,26 @@ class _SignUpState extends State<SignUp> {
           );
         });
       }
-    } }}
+    } }
+  Future signInWithGoogle() async {
+    final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
+
+    final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+
+    final credential = GoogleAuthProvider.credential(
+      accessToken: gAuth.accessToken,
+      idToken: gAuth.idToken,
+    );
+    String? userId = gAuth.idToken;
+    String username = gUser.displayName!;
+    String? token = await FirebaseMessaging.instance.getToken();
+    print("FCM Token: $token");
+
+    await usersRef.child(userId!).set({
+      'username': username,
+      'token': token,
+    });
+    userName = gUser.displayName!;
+    return await FirebaseAuth.instance.signInWithCredential(credential);
+  }
+}

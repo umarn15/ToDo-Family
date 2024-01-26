@@ -21,7 +21,7 @@ class _SignUpState extends State<SignUp> {
   final newPasswordController = TextEditingController();
   final confirmPassController = TextEditingController();
 
-  final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
+  final DatabaseReference usersRef = FirebaseDatabase.instance.ref('users');
 
   bool hidePass = true;
   bool confirmPass = true;
@@ -234,8 +234,12 @@ class _SignUpState extends State<SignUp> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     GestureDetector(
-                      onTap: () {
-                        signInWithGoogle(); },
+                      onTap: () async {
+                      //  await signInWithGoogle();
+                      //  Navigator.pushAndRemoveUntil(
+                      //      context, MaterialPageRoute(builder: (context) =>
+                      //      HomeScreen()), (route) => false);
+                      },
                       child: Container(
                         height: 64,
                         width: 64,
@@ -252,7 +256,7 @@ class _SignUpState extends State<SignUp> {
                     ),
                     SizedBox(width: 48,),
                     GestureDetector(
-                      onTap: (){},
+                      onTap: () {},
                       child: Container(
                         decoration: BoxDecoration(
                             shape: BoxShape.circle,
@@ -296,38 +300,40 @@ class _SignUpState extends State<SignUp> {
       ),
     );
   }
+
   Future signUp() async {
-    if(keyPass.currentState!.validate()){
+    if (keyPass.currentState!.validate()) {
       try {
         showDialog(
             barrierDismissible: false,
-            context: context, builder:(context){
+            context: context, builder: (context) {
           return Center(child: CircularProgressIndicator(
             color: Colors.white,
           ));
         });
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(email: newEmailController.text,
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+            email: newEmailController.text,
             password: newPasswordController.text);
 
-          String userId = auth.currentUser!.uid;
-          String username = nameController.text;
-          String? token = await FirebaseMessaging.instance.getToken();
+        String userId = auth.currentUser!.uid;
+        String username = nameController.text;
+        String? token = await FirebaseMessaging.instance.getToken();
         print("FCM Token: $token");
 
 
-
         await usersRef.child(userId).set({
-            'username': username,
-            'token': token,
-          });
+          'username': username,
+          'token': token,
+        });
 
         Navigator.of(context).pop();
 
-        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-        =>HomeScreen()), (route) => false);
-      } on FirebaseAuthException catch(error){
+        Navigator.pushAndRemoveUntil(
+            context, MaterialPageRoute(builder: (context) => HomeScreen()), (
+            route) => false);
+      } on FirebaseAuthException catch (error) {
         Navigator.pop(context);
-        showDialog(context: context, builder:(context){
+        showDialog(context: context, builder: (context) {
           return AlertDialog(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18)
@@ -338,9 +344,9 @@ class _SignUpState extends State<SignUp> {
                   color: Colors.white
               ),),
             actions: [
-              TextButton(onPressed: (){
+              TextButton(onPressed: () {
                 Navigator.pop(context);
-              }, child:Text('OK',
+              }, child: Text('OK',
                 style: TextStyle(
                     color: Colors.grey[300],
                     fontSize: 16
@@ -349,26 +355,28 @@ class _SignUpState extends State<SignUp> {
           );
         });
       }
-    } }
-  Future signInWithGoogle() async {
-    final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
-
-    final GoogleSignInAuthentication gAuth = await gUser!.authentication;
-
-    final credential = GoogleAuthProvider.credential(
-      accessToken: gAuth.accessToken,
-      idToken: gAuth.idToken,
-    );
-    String? userId = gAuth.idToken;
-    String username = gUser.displayName!;
-    String? token = await FirebaseMessaging.instance.getToken();
-    print("FCM Token: $token");
-
-    await usersRef.child(userId!).set({
-      'username': username,
-      'token': token,
-    });
-    userName = gUser.displayName!;
-    return await FirebaseAuth.instance.signInWithCredential(credential);
+    }
   }
+// Future signInWithGoogle() async {
+//   final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
+
+//  final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+//  final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+
+//  final credential = GoogleAuthProvider.credential(
+//   accessToken: gAuth.accessToken,
+//   idToken: gAuth.idToken,
+// );
+// String googleUserId = googleUser!.id;
+// String username = gUser.displayName!;
+//  String? token = await FirebaseMessaging.instance.getToken();
+//  print("FCM Token: $token");
+
+//  await usersRef.child(googleUserId).set({
+//   'username': username,
+//   'token': token,
+//  });
+// userName = gUser.displayName!;
+//   return await FirebaseAuth.instance.signInWithCredential(credential);
+//
 }

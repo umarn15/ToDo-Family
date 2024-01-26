@@ -10,6 +10,7 @@ import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key,});
@@ -41,7 +42,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupName = '';
   String Groupname = '';
   bool selected = false;
-  String memberName = '';
+  String MemberName = '';
+  bool NotAdmin = true;
 
   @override
   void initState() {
@@ -49,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchTodos();
     fetchGroupDetails();
     fetchUserName();
+   // fetchGoogleUserName();
   }
 
   // Functions
@@ -103,8 +106,57 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Map<String, String> groupDetails = {};
 
+  void createGroup(String groupName, String adminId) {
+    if (!mounted) return;
+    setState(() {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return Center(child: CircularProgressIndicator());
+        },
+      );
+    });
+
+    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
+    String groupId = groupsRef.push().key!;
+
+    Map<String, dynamic> members = {
+      adminId: true,
+    };
+
+    groupsRef.child(groupId!).set({
+      'groupName': groupName,
+      'token': token,
+      'admins': {
+        adminId: true,
+      },
+      'members': members,
+    });
+    GroupIds.add(groupId);
+    print('Group IDs: $GroupIds');
+    print('Generated token: $token');
+    print(groupId);
+    if (!mounted) return;
+    Navigator.pop(context);
+  }
+
+  Future joinGroup(String groupId, String memberId, String enteredToken) async {
+    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+    DataSnapshot snapshot = await groupRef.child('token').get();
+    String groupToken = snapshot.value.toString();
+
+    if (enteredToken == groupToken) {
+      await groupRef.child('members').update({
+        memberId: true,
+      });
+      // return;
+    } else {
+      return;
+    }
+  }
+
+  Map<String, String> groupDetails = {};
   Future<void> fetchGroupDetails() async {
     try {
       DataSnapshot snapshot = await groupsRef.get();
@@ -172,56 +224,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  void createGroup(String groupName, String adminId) {
-    if (!mounted) return;
-    setState(() {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return Center(child: CircularProgressIndicator());
-        },
-      );
-    });
-
-    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
-    String groupId = groupsRef.push().key!;
-
-    Map<String, dynamic> members = {
-      adminId: true,
-    };
-
-    groupsRef.child(groupId!).set({
-      'groupName': groupName,
-      'token': token,
-      'admins': {
-        adminId: true,
-      },
-      'members': members,
-    });
-    GroupIds.add(groupId);
-    print('Group IDs: $GroupIds');
-    print('Generated token: $token');
-    print(groupId);
-    if (!mounted) return;
-    Navigator.pop(context);
-  }
-
-  Future joinGroup(String groupId, String memberId, String enteredToken) async {
-    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
-    DataSnapshot snapshot = await groupRef.child('token').get();
-    String groupToken = snapshot.value.toString();
-
-    if (enteredToken == groupToken) {
-      await groupRef.child('members').update({
-        memberId: true,
-      });
-      // return;
-    } else {
-      return;
-    }
-  }
-
-
   Future<Member> fetchMember(String memberId) async {
     DataSnapshot snapshot = await FirebaseDatabase.instance.ref().child('users')
         .child(memberId).child('username').get();
@@ -258,8 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return [];
   }
 
+
   Future<void> _addTodoDialog(BuildContext context) async {
-    List<String> groupNames = [];
+    Map<String, String> groupData = {}; // Map to store group ID and group name
 
     try {
       DataSnapshot snapshot = await groupsRef.get();
@@ -267,11 +270,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (groupsData != null) {
         groupsData.forEach((key, value) {
-          groupNames.add(value['groupName'].toString());
+          String groupId = key.toString();
+          String groupName = value['groupName'].toString();
+          groupData[groupId] = groupName; // Storing group ID and group name in the map
         });
       }
     } catch (error) {
-      print('Error fetching group names: $error');
+      print('Error fetching group data: $error');
     }
 
     showDialog(
@@ -320,8 +325,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: groupNames.map((groupName) {
-                        selectedGroupId = groupNames.firstWhere((name) => name == groupName);
+                      children: groupData.entries.map((entry) {
+                        String groupId = entry.key;
+                        String groupName = entry.value;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -342,8 +348,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                   onPressed: () {
                                     setState(() {
                                       selectedGroupName = groupName;
+                                      selectedGroupId = groupId;
                                       isGroupVisible = !isGroupVisible;
                                     });
+                                    print(selectedGroupId);
                                   },
                                   icon: Icon(
                                     isGroupVisible && selectedGroupName == groupName
@@ -354,7 +362,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                            if (isGroupVisible && selectedGroupName == groupName) ...[
+                            if (isGroupVisible && selectedGroupName == groupName
+                                && selectedGroupId == groupId) ...[
                               FutureBuilder<List<String>>(
                                 future: _fetchMembersForGroup(selectedGroupName),
                                 builder: (context, snapshot) {
@@ -368,23 +377,31 @@ class _HomeScreenState extends State<HomeScreen> {
                                     );
                                   } else if (snapshot.hasData) {
                                     List<String> memberNames = snapshot.data!;
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        for (int index = 0; index < memberNames.length; index++) ...[
-                                          GestureDetector(
-                                            onTap: () {
+                                    return ListView.builder(
+                                      shrinkWrap: true,
+                                      physics: NeverScrollableScrollPhysics(),
+                                      itemCount: memberNames.length,
+                                      itemBuilder: (BuildContext context, index) {
+                                        return GestureDetector(
+                                          onTap: () async {
+                                            bool isAdminUser = await isAdmin(groupId);
+                                            if(isAdminUser) {
+                                              print(isAdminUser);
                                               setState(() {
-                                                selectedMemberId = memberIds[index];
-                                                selectedMemberName = memberNames[index];
-                                                  selected = true;
-                                                });
-                                                print(selectedMemberName);
-                                            },
-                                            child: buildMemberTile(memberNames[index]),
-                                          ),
-                                        ],
-                                      ],
+                                                selectedMemberId =
+                                                memberIds[index];
+                                                selectedMemberName =
+                                                memberNames[index];
+                                                selected = true;
+                                                NotAdmin = false;
+                                              });
+                                            } else {
+                                              print(isAdminUser);
+                                              notAdmin();
+                                            } },
+                                          child: buildMemberTile(memberNames[index]),
+                                        );
+                                      },
                                     );
                                   } else {
                                     return Text(
@@ -411,12 +428,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               Navigator.pop(context);
                             },
                           ),
-                          SizedBox(width: 36,),
+                          SizedBox(width: 36),
                           MaterialButton(
                             color: Colors.blueGrey[900],
                             child: Text('ADD', style: TextStyle(color: Colors.white)),
                             onPressed: () {
-                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty) {
+                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin) {
                                 _todoService.addTodo(
                                   selectedMemberId,
                                   textFieldController.text.trim(),
@@ -424,6 +441,23 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fetchTodos();
                                 Navigator.pop(context);
                                 textFieldController.clear();
+                              } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
+                                notAdmin();
+                              }
+                              else if(textFieldController.text.isEmpty){
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Task can\'t be empty'),
+                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                  ),
+                                );
+                              } else if(selectedMemberId.isEmpty){
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('a member must be selected before adding task'),
+                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                  ),
+                                );
                               }
                             },
                           ),
@@ -439,6 +473,7 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
+
 
 
   Widget buildMemberTile(String memberName) {
@@ -466,16 +501,26 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> fetchUserName() async {
-    String userid = _auth.getCurrentUser().uid;
+    String userid = FirebaseAuth.instance.currentUser!.uid;
     try {
       DataSnapshot userSnapshot = await usersRef.child(userid).child('username').get();
-      setState(() {
-        memberName = userSnapshot.value.toString();
-      });
+        setState(() {
+          MemberName = userSnapshot.value.toString();
+        });
     } catch (error) {
       print('Error fetching member name: $error');
     }
   }
+
+ // Future<void> fetchGoogleUserName() async {
+  //  String googleUserId = GoogleSignIn().currentUser!.id;
+  //  try {
+  //    DataSnapshot userSnapshot = await usersRef.child(googleUserId).child('username').get();
+   //   googleMemberName = userSnapshot.value.toString();
+  //  } catch (error) {
+  //    print('Error fetching member name: $error');
+  //  }
+ // }
 
 
   Future<bool> checkGroupExists(String groupName) async {
@@ -717,53 +762,51 @@ class _HomeScreenState extends State<HomeScreen> {
                                           ),
                                         ),
                                         onPressed: () async {
-                                          DataSnapshot snapshot = await groupsRef
-                                              .get();
-                                          Map<dynamic,
-                                              dynamic>? groupsData = snapshot
-                                              .value as Map<dynamic, dynamic>?;
+                                          DataSnapshot snapshot = await groupsRef.get();
+                                          Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
                                           if (groupsData != null && joinController.text.isNotEmpty) {
-                                            groupsData.forEach((key,
-                                                value) async {
+                                            groupsData.forEach((key, value) async {
                                               String token = value['token'];
-                                              if (token ==
-                                                  joinController.text) {
+                                              if (token == joinController.text) {
                                                 String groupId = key.toString();
                                                 String memberId = FirebaseAuth.instance.currentUser!.uid;
 
-                                                await joinGroup(
-                                                    groupId, memberId,
-                                                    joinController.text);
+                                                await joinGroup(groupId, memberId, joinController.text);
                                                 Navigator.pop(context);
                                                 joinController.clear();
-                                              }
-                                              else {
-                                                Navigator.pop(context);
-                                                showDialog(context: context, builder: (context){
-                                                 return AlertDialog(
-                                                   backgroundColor: Colors.blueGrey[800],
-                                                   content: Text('Error joining group',
-                                                   style: TextStyle(
-                                                     color: Colors.white
-                                                   ),),
-                                                   actions: [
-                                                     TextButton(onPressed: (){
-                                                       Navigator.pop(context);
-                                                     }, child: Text('Ok',
-                                                     style: TextStyle(
-                                                       color: Colors.white
-                                                     ),))
-                                                   ],
-                                                 );
-                                                });
-                                              }
-                                            }
-                                            );
+
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text('Successfully joined group'),
+                                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                                  ),
+                                                );
+                                              } // else{
+                                             //   Navigator.pop(context);
+                                          //      showDialog(context: context, builder: (context){
+                                          //        return AlertDialog(
+                                         //           backgroundColor: Colors.blueGrey[800],
+                                         //         content: Text('Error joining group',
+                                         //         style: TextStyle(
+                                         //           color: Colors.white
+                                         //         ),),
+                                         //        actions: [
+                                          //         TextButton(onPressed: (){
+                                          //           Navigator.pop(context);
+                                          //         }, child: Text('Ok',
+                                          //         style: TextStyle(
+                                          //           color: Colors.white
+                                          //         ),))
+                                          //       ],
+                                            //      );
+                                             //   });
+                                           //   }
+                                            });
                                           }
                                         },
-
                                       ),
+
                                     ],
                                   );
                                 },
@@ -791,10 +834,10 @@ class _HomeScreenState extends State<HomeScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              DrawerHeader(child: Center(child: Text(memberName != null ? memberName : 'Todo Family',
+              DrawerHeader(child: Center(child: Text(MemberName != null? MemberName : 'ToDo Family',
                 style: TextStyle(
                     color: Colors.white,
-                    fontSize: 20
+                    fontSize: 22
                 ),))),
 
               // log out function
@@ -1006,14 +1049,11 @@ class _HomeScreenState extends State<HomeScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.blueGrey[800],
         onPressed: () async {
-          print(GroupId);
-          if(await isAdmin(GroupId)){
-            _addTodoDialog(context);
-          } else if(groupDetails.isEmpty){
+           if(groupDetails.isEmpty){
             noGroup();
           } else {
-            notAllowed();
-          }},
+             _addTodoDialog(context);
+           } },
         child: Icon(Icons.add),
       ),
     );
@@ -1085,7 +1125,29 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
+
+  void notAdmin(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('You can\'t assign a task since you are not a admin of this group',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+              color: Colors.white,
+              fontSize: 18
+          ),))
+        ],
+      );
+    });
+  }
 }
+
+
 
 class Todo {
   final String taskId;

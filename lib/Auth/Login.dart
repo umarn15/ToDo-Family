@@ -23,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool loading = true;
   String userName = '';
 
+
   final DatabaseReference usersRef= FirebaseDatabase.instance.ref('users');
 
   @override
@@ -187,8 +188,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       GestureDetector(
-                        onTap: () {
-                          signInWithGoogle();
+                        onTap: () async {
+                      //   await signInWithGoogle();
+                      //   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
+                       //      HomeScreen()), (route) => false);
                         },
                         child: Container(
                           height: 60,
@@ -289,25 +292,26 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       });
       } } }
-  Future signInWithGoogle() async {
-    final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
+ // Future signInWithGoogle() async {
+ //   final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
 
-    final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+  //  final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+  //  final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
 
-    final credential = GoogleAuthProvider.credential(
-      accessToken: gAuth.accessToken,
-      idToken: gAuth.idToken,
-    );
-    String? userId = gAuth.idToken;
-    String username = gUser.displayName!;
-    String? token = await FirebaseMessaging.instance.getToken();
-    print("FCM Token: $token");
+  //  final credential = GoogleAuthProvider.credential(
+   //   accessToken: gAuth.accessToken,
+   //   idToken: gAuth.idToken,
+   // );
+   // String googleUserId = googleUser!.id;
+   // String username = gUser.displayName!;
+  //  String? token = await FirebaseMessaging.instance.getToken();
+  //  print("FCM Token: $token");
 
-    await usersRef.child(userId!).set({
-      'username': username,
-      'token': token,
-    });
-    userName = gUser.displayName!;
-    return await FirebaseAuth.instance.signInWithCredential(credential);
-  }
+  //  await usersRef.child(googleUserId).set({
+   //   'username': username,
+   //   'token': token,
+  //  });
+   // userName = gUser.displayName!;
+ //   return await FirebaseAuth.instance.signInWithCredential(credential);
+  //}
 }

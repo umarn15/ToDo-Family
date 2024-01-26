@@ -56,6 +56,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Functions
 
+  Future<bool> CheckIfGroupExists(String groupName) async {
+    DatabaseReference groupsRef = FirebaseDatabase.instance.reference().child('groups');
+
+    DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
+
+    return snapshot.value != null;
+  }
+
   Future<void> fetchTodos() async {
     if (!mounted) return;
     setState(() {
@@ -362,8 +370,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                               ],
                             ),
-                            if (isGroupVisible && selectedGroupName == groupName
-                                && selectedGroupId == groupId) ...[
+                            if (isGroupVisible && selectedGroupId == groupId) ...[
                               FutureBuilder<List<String>>(
                                 future: _fetchMembersForGroup(selectedGroupName),
                                 builder: (context, snapshot) {
@@ -388,10 +395,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                             if(isAdminUser) {
                                               print(isAdminUser);
                                               setState(() {
-                                                selectedMemberId =
-                                                memberIds[index];
-                                                selectedMemberName =
-                                                memberNames[index];
+                                                selectedMemberId = memberIds[index];
+                                                selectedMemberName = memberNames[index];
                                                 selected = true;
                                                 NotAdmin = false;
                                               });
@@ -680,15 +685,55 @@ class _HomeScreenState extends State<HomeScreen> {
                                             style: TextStyle(
                                                 color: Colors.white
                                             ),),
-                                          onPressed: () {
-                                            if(groupController.text.isNotEmpty){
+                                          onPressed: () async {
+                                            bool groupExists = await CheckIfGroupExists(groupController.text);
+                                            if (groupExists) {
+                                              showDialog(
+                                                context: context,
+                                                builder: (BuildContext context) {
+                                                  return AlertDialog(
+                                                    backgroundColor: Colors.blueGrey[800],
+                                                    title: Text(
+                                                      'Error',
+                                                      style: TextStyle(color: Colors.white),
+                                                    ),
+                                                    content: Text(
+                                                      'Group name already exists. Please choose a different name.',
+                                                      style: TextStyle(color: Colors.white),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        child: Text(
+                                                          'OK',
+                                                          style: TextStyle(color: Colors.white),
+                                                        ),
+                                                        onPressed: () {
+                                                          Navigator.pop(context);
+                                                        },
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                              );
+                                            }
+                                          else if(groupController.text.isNotEmpty){
                                               createGroup(groupController.text,
                                                   FirebaseAuth.instance.currentUser!
                                                       .uid);
                                               fetchGroupDetails();
                                               groupController.clear();
                                               Navigator.pop(context);
-                                            }}
+                                            }
+                                          else if(groupController.text.isEmpty){
+                                            Navigator.pop(context);
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Group name can\'t be empty'),
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                          }
+                                          }
                                       ),
                                     ],
                                   );
@@ -764,14 +809,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                         onPressed: () async {
                                           DataSnapshot snapshot = await groupsRef.get();
                                           Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
-
                                           if (groupsData != null && joinController.text.isNotEmpty) {
                                             groupsData.forEach((key, value) async {
                                               String token = value['token'];
                                               if (token == joinController.text) {
                                                 String groupId = key.toString();
                                                 String memberId = FirebaseAuth.instance.currentUser!.uid;
-
                                                 await joinGroup(groupId, memberId, joinController.text);
                                                 Navigator.pop(context);
                                                 joinController.clear();
@@ -782,26 +825,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     duration: Duration(seconds: 2), // Adjust the duration as needed
                                                   ),
                                                 );
-                                              } // else{
-                                             //   Navigator.pop(context);
-                                          //      showDialog(context: context, builder: (context){
-                                          //        return AlertDialog(
-                                         //           backgroundColor: Colors.blueGrey[800],
-                                         //         content: Text('Error joining group',
-                                         //         style: TextStyle(
-                                         //           color: Colors.white
-                                         //         ),),
-                                         //        actions: [
-                                          //         TextButton(onPressed: (){
-                                          //           Navigator.pop(context);
-                                          //         }, child: Text('Ok',
-                                          //         style: TextStyle(
-                                          //           color: Colors.white
-                                          //         ),))
-                                          //       ],
-                                            //      );
-                                             //   });
-                                           //   }
+                                              } // else if(token != code){
+                                              //  Navigator.pop(context);
+                                             //   ScaffoldMessenger.of(context).showSnackBar(
+                                             //    SnackBar(
+                                             //      content: Text('Error joining group'),
+                                             //      duration: Duration(seconds: 2),
+                                              //   ),
+                                              //       ); }
                                             });
                                           }
                                         },
@@ -927,7 +958,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 children: [
                   SlidableAction(
                     onPressed: (BuildContext context) async {
-                      if (await isAdmin(GroupId)) {
+                      if (await isAdmin(selectedGroupId)) {
                         _todoService.deleteTodo(
                           _auth.getCurrentUser().uid,
                           todo.taskId,
@@ -955,7 +986,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             IconButton(
                               onPressed: () async {
-                                if(await isAdmin(GroupId))
+                                if(await isAdmin(selectedGroupId))
                                 {
                                   _todoService.deleteTodo(
                                     _auth.getCurrentUser().uid,

@@ -7,8 +7,6 @@ import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
-GlobalKey<FormState> authKey = GlobalKey<FormState>();
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -17,6 +15,8 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+
+  GlobalKey<FormState> authKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool hidePass = true;

@@ -6,7 +6,6 @@ import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
-GlobalKey<FormState> keyPass= GlobalKey<FormState>();
 
 class SignUp extends StatefulWidget {
   const SignUp({super.key});
@@ -16,6 +15,7 @@ class SignUp extends StatefulWidget {
 }
 
 class _SignUpState extends State<SignUp> {
+  GlobalKey<FormState> keyPass= GlobalKey<FormState>();
   final nameController = TextEditingController();
   final newEmailController = TextEditingController();
   final newPasswordController = TextEditingController();

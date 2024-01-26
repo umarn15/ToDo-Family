@@ -262,7 +262,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
-    Map<String, String> groupData = {}; // Map to store group ID and group name
+    Map<String, String> groupData = {};
 
     try {
       DataSnapshot snapshot = await groupsRef.get();
@@ -272,7 +272,7 @@ class _HomeScreenState extends State<HomeScreen> {
         groupsData.forEach((key, value) {
           String groupId = key.toString();
           String groupName = value['groupName'].toString();
-          groupData[groupId] = groupName; // Storing group ID and group name in the map
+          groupData[groupId] = groupName;
         });
       }
     } catch (error) {
@@ -448,14 +448,14 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Task can\'t be empty'),
-                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                    duration: Duration(seconds: 2),
                                   ),
                                 );
                               } else if(selectedMemberId.isEmpty){
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('a member must be selected before adding task'),
-                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                    duration: Duration(seconds: 2),
                                   ),
                                 );
                               }

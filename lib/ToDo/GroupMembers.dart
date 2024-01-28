@@ -76,6 +76,19 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     }
   }
 
+  Future<void> exitGroup(String groupId, String memberId) async {
+    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+
+    await groupRef.child('members').child(memberId).remove();
+  }
+
+  Future<void> deleteGroup(String groupId) async {
+    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+
+    await groupRef.remove();
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -91,6 +104,101 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
         backgroundColor: Colors.blueGrey[900],
         title:
             Text(groupName),
+          actions: [
+            IconButton(onPressed: (){
+                        showDialog(context: context, builder: (context){
+                          return AlertDialog(
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18)
+                            ),
+                            backgroundColor: Colors.blueGrey[900],
+                            content: Text('Exit group?',
+                              style: TextStyle(
+                                  fontSize: 20,
+                                  color: Colors.white
+                              ),),
+                            actions: [
+                              TextButton(onPressed: (){
+                                Navigator.pop(context);
+                              }, child: Text('No',
+                                style: TextStyle(
+                                    color: Colors.grey[300],
+                                    fontSize: 16
+                                ),)),
+                              TextButton(onPressed: (){
+                                String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                exitGroup(widget.groupId, memberId);
+                                Navigator.pushAndRemoveUntil(context,
+                                    MaterialPageRoute(builder: (context)=> HomeScreen()), (route) => false);
+                              }, child: Text('Yes',
+                                style: TextStyle(
+                                    color: Colors.grey[300],
+                                    fontSize: 16
+                                ),))
+                            ],
+                          );
+                        });
+                      }, icon: Icon(Icons.exit_to_app_rounded)),
+            IconButton(onPressed: (){
+              showDialog(context: context, builder: (context){
+                return AlertDialog(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(18)
+                  ),
+                  backgroundColor: Colors.blueGrey[900],
+                  content: Text('Are you sure you want delete this group?',
+                    style: TextStyle(
+                        fontSize: 20,
+                        color: Colors.white
+                    ),),
+                  actions: [
+                    TextButton(onPressed: (){
+                      Navigator.pop(context);
+                    }, child: Text('No',
+                      style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 16
+                      ),)),
+                    TextButton(onPressed: () async {
+                    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                      DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                      bool admin = snapshot.value != null && snapshot.value == true;
+                      bool noAdmin = snapshot.value == null;
+                      if(admin || noAdmin) {
+                        deleteGroup(widget.groupId);
+                        Navigator.pushAndRemoveUntil(context,
+                            MaterialPageRoute(
+                                builder: (context) => HomeScreen()), (
+                                route) => false);
+                      } else {
+                        Navigator.pop(context);
+                        showDialog(context: context, builder: (context){
+                          return AlertDialog(
+                            backgroundColor: Colors.blueGrey[800],
+                            content: Text('You are not authorized to remove members',
+                              style: TextStyle(
+                                  color: Colors.white
+                              ),),
+                            actions: [
+                              TextButton(onPressed: (){
+                                Navigator.pop(context);
+                              }, child: Text('Ok',
+                                style: TextStyle(
+                                    color: Colors.white
+                                ),))
+                            ],
+                          );
+                        });
+                      } }, child: Text('Yes',
+                      style: TextStyle(
+                          color: Colors.grey[300],
+                          fontSize: 16
+                      ),))
+                  ],
+                );
+              });
+            }, icon: Icon(Icons.delete))
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -106,16 +214,8 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
         ),
             FutureBuilder(
             future: Future.wait([
-              FirebaseDatabase.instance
-                  .ref('groups')
-                  .child(widget.groupId)
-                  .child('members')
-                  .get(),
-              FirebaseDatabase.instance
-                  .ref('groups')
-                  .child(widget.groupId)
-                  .child('admins')
-                  .get(),
+              FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('members').get(),
+              FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('admins').get(),
             ]),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
@@ -169,13 +269,45 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                                 color: Colors.grey[300],
                                                 fontSize: 16
                                             ),)),
-                                          TextButton(onPressed: (){
-                                            String memberId = stringMemberIds[index];
-                                            removeMember(widget.groupId, memberId, currentUserId);
-                                            Navigator.pushAndRemoveUntil(context,
-                                                MaterialPageRoute(builder: (context)=> GroupMembersScreen(widget.groupId)), (route) => false);
-                                            reload = true;
-                                          }, child: Text('Yes',
+                                          TextButton(onPressed: () async {
+                          DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                          DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                                            bool admin = snapshot.value != null && snapshot.value == true;
+                                            if(admin) {
+                                              String memberId = stringMemberIds[index];
+                                              removeMember(
+                                                  widget.groupId, memberId,
+                                                  currentUserId);
+                                              Navigator.pushAndRemoveUntil(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                      builder: (context) =>
+                                                          GroupMembersScreen(
+                                                              widget
+                                                                  .groupId)), (
+                                                  route) => false);
+                                              reload = true;
+                                            } else {
+                                              Navigator.pop(context);
+                                              showDialog(context: context, builder: (context){
+                                                return AlertDialog(
+                                                  backgroundColor: Colors.blueGrey[800],
+                                                  content: Text('You are not authorized to remove members',
+                                                  style: TextStyle(
+                                                    color: Colors.white
+                                                  ),),
+                                                  actions: [
+                                                    TextButton(onPressed: (){
+                                                      Navigator.pop(context);
+                                                    }, child: Text('Ok',
+                                                    style: TextStyle(
+                                                      color: Colors.white
+                                                    ),))
+                                                  ],
+                                                );
+                                              });
+                                            }
+                                            }, child: Text('Yes',
                                             style: TextStyle(
                                                 color: Colors.grey[300],
                                                 fontSize: 16

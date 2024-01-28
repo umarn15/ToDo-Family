@@ -478,7 +478,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       String taskId = todo.taskId;
                       DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
                       String groupId = taskSnapshot.value.toString();
-                      if(await isAdmin()) {
+                      if(await isAdmin(todo.groupId)) {
                         _todoService.deleteTodo(
                           _auth.getCurrentUser().uid,
                           todo.taskId,
@@ -511,7 +511,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 String taskId = todo.taskId;
                                 DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
                                 String groupId = taskSnapshot.value.toString();
-                                if(await isAdmin())
+                                if(await isAdmin(todo.groupId))
                                 {
                                   _todoService.deleteTodo(
                                     _auth.getCurrentUser().uid,
@@ -613,13 +613,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Functions
 
+
+//////// not working /////////////////
   Future<bool> CheckIfGroupExists(String groupName) async {
-    DatabaseReference groupsRef = FirebaseDatabase.instance.reference().child('groups');
+    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
 
     DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
 
     return snapshot.value != null;
   }
+  ////////////
 
   Future<void> fetchTodos() async {
     if (!mounted) return;
@@ -641,6 +644,7 @@ class _HomeScreenState extends State<HomeScreen> {
               assignedUserId: value['assignedUserId'],
               createdAt: value['created_at'],
               assignedMemberName: value['assignedMemberName'],
+              groupId: value['groupId']
             );
             temp.add(todo);
           });
@@ -748,10 +752,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<bool> isAdmin() async {
+  Future<bool> isAdmin(String groupid) async {
     try {
       String currentUserId = _auth.getCurrentUser().uid;
-      DatabaseReference groupRef = groupsRef.child(GroupId);
+      DatabaseReference groupRef = groupsRef.child(groupid);
       DataSnapshot groupSnapshot = await groupRef.get();
 
       Map<Object?, Object?> groupData = groupSnapshot.value as Map<Object?, Object?>;
@@ -915,6 +919,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       selectedGroupId = groupId;
                                       GroupId = selectedGroupId;
                                       isGroupVisible = !isGroupVisible;
+                                      selected = false;
                                     });
                                     print(selectedGroupId);
                                   },
@@ -948,17 +953,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                       itemBuilder: (BuildContext context, index) {
                                         return GestureDetector(
                                           onTap: () async {
-                                            bool isAdminUser = await isAdmin();
+                                            bool isAdminUser = await isAdmin(GroupId);
                                             if(isAdminUser) {
-                                              print(isAdminUser);
                                               setState(() {
                                                 selectedMemberId = memberIds[index];
                                                 selectedMemberName = memberNames[index];
-                                                selected = true;
+                                                selected = !selected;
                                                 NotAdmin = false;
                                               });
                                             } else {
-                                              print(isAdminUser);
                                               notAdmin();
                                             } },
                                           child: buildMemberTile(memberNames[index]),
@@ -995,7 +998,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.blueGrey[900],
                             child: Text('ADD', style: TextStyle(color: Colors.white)),
                             onPressed: () {
-                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin) {
+                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
+                              selected) {
                                 _todoService.addTodo(
                                   selectedMemberId,
                                   textFieldController.text.trim(),
@@ -1014,7 +1018,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     duration: Duration(seconds: 2),
                                   ),
                                 );
-                              } else if(selectedMemberId.isEmpty){
+                              } else if(selectedMemberId.isEmpty || !selected){
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('a member must be selected before adding task'),
@@ -1067,10 +1071,10 @@ class _HomeScreenState extends State<HomeScreen> {
     String userid = FirebaseAuth.instance.currentUser!.uid;
     try {
       DataSnapshot userSnapshot = await usersRef.child(userid).child('username').get();
-      setState(() {
+      if (this.mounted) { setState(() {
         MemberName = userSnapshot.value.toString();
       });
-    } catch (error) {
+    } } catch (error) {
       print('Error fetching member name: $error');
     }
   }
@@ -1202,6 +1206,7 @@ class Todo {
   bool completed;
   final String createdAt;
   final String assignedMemberName;
+  final String groupId;
 
   Todo({
     required this.taskId,
@@ -1210,6 +1215,7 @@ class Todo {
     required this.completed,
     required this.createdAt,
     required this.assignedMemberName,
+    required this.groupId,
   });
 }
 

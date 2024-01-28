@@ -14,6 +14,7 @@ class GroupMembersScreen extends StatefulWidget {
 
 class _GroupMembersScreenState extends State<GroupMembersScreen> {
   String currentUserId = FirebaseAuth.instance.currentUser!.uid;
+  final DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
 
    String groupToken = '';
    String groupName = '';
@@ -28,11 +29,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> getGroupName() async {
     try {
-      DataSnapshot nameSnapshot = await FirebaseDatabase.instance
-          .ref('groups')
-          .child(widget.groupId)
-          .child('groupName')
-          .get();
+      DataSnapshot nameSnapshot = await FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('groupName').get();
 
       setState(() {
         groupName = nameSnapshot.value.toString();
@@ -44,11 +41,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> getGroupToken() async {
     try {
-      DataSnapshot tokenSnapshot = await FirebaseDatabase.instance
-          .ref('groups')
-          .child(widget.groupId)
-          .child('token')
-          .get();
+      DataSnapshot tokenSnapshot = await FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('token').get();
 
       setState(() {
         groupToken = tokenSnapshot.value.toString();
@@ -160,10 +153,10 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                           fontSize: 16
                       ),)),
                     TextButton(onPressed: () async {
-                    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                   DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
                       DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
                       bool admin = snapshot.value != null && snapshot.value == true;
-                      bool noAdmin = snapshot.value == null;
+                      bool noAdmin = snapshot.value == null && snapshot.value == false;
                       if(admin || noAdmin) {
                         deleteGroup(widget.groupId);
                         Navigator.pushAndRemoveUntil(context,
@@ -175,7 +168,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         showDialog(context: context, builder: (context){
                           return AlertDialog(
                             backgroundColor: Colors.blueGrey[800],
-                            content: Text('You are not authorized to remove members',
+                            content: Text('You are not authorized to perform this task',
                               style: TextStyle(
                                   color: Colors.white
                               ),),
@@ -243,13 +236,6 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                       bool isAdmin = adminsData.containsKey(stringMemberIds[index]);
                 return GestureDetector(
                         onLongPress: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return AlertDialog(
-                                backgroundColor: Colors.transparent,
-                                content: GestureDetector(
-                                  onTap: () {
                                     showDialog(context: context, builder: (context){
                                       return AlertDialog(
                                         shape: RoundedRectangleBorder(
@@ -316,15 +302,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                       );
                                     });
                                   },
-                                  child: Icon(Icons.delete_forever,
-                                  color: Colors.white,
-                                  size: 30,),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                        child: Container(
+                  child: Container(
                           margin: EdgeInsets.all(4),
                           decoration: BoxDecoration(
                             color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
@@ -333,10 +311,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                           child: ListTile(
                             title: FutureBuilder(
                               future: FirebaseDatabase.instance
-                                  .ref('users')
-                                  .child(stringMemberIds[index])
-                                  .child('username')
-                                  .get(),
+                                  .ref('users').child(stringMemberIds[index]).child('username').get(),
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return Text(

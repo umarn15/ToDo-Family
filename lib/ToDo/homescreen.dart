@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:collection';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -55,9 +54,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-
-
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -70,59 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
           // group list and members list screen
 
           IconButton(
-            onPressed: () async {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)
-                    ),
-                    backgroundColor: Colors.blueGrey[800],
-                    title: Text(groupDetails.values.isNotEmpty ? 'Groups:' : 'No Groups',
-                        style: TextStyle(
-                            color: Colors.white
-                        )),
-                    content: SingleChildScrollView(
-                      child: Column(
-                        children: groupDetails.entries.map((entry) {
-                          return GestureDetector(
-                            onTap: () async {
-                              Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
-                              if(await isMember){
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        GroupMembersScreen(entry.key),
-                                  ),
-                                );} else {
-                                notMember();
-                              }
-                            },
-                            child: Container(
-                              margin: EdgeInsets.all(4),
-                              padding: EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                  color: Colors.blueGrey[900],
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Center(
-                                child: Text(
-                                  entry.value,
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  );
-                },
-              ); },
-            icon: Icon(Icons.group),
-          ),
+          onPressed: () async {
+             await _showGroupDialog();},
+               icon: Icon(Icons.group),),
 
 
           // create/join groups screen
@@ -837,11 +783,14 @@ class _HomeScreenState extends State<HomeScreen> {
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
       if (groupsData != null) {
-        groupsData.forEach((key, value) {
-          String groupId = key.toString();
-          String groupName = value['groupName'].toString();
-          groupData[groupId] = groupName;
-        });
+        for (var entry in groupsData.entries) {
+         String groupId = entry.key.toString();
+         String groupName = entry.value['groupName'].toString();
+          bool isMember = await isUserMember(groupId);
+          if (isMember) {
+            groupData[groupId] = groupName;
+         }
+      }
       }
     } catch (error) {
       print('Error fetching group data: $error');
@@ -914,6 +863,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
                                 IconButton(
                                   onPressed: () {
+                                    print(groupData);
                                     setState(() {
                                       selectedGroupName = groupName;
                                       selectedGroupId = groupId;
@@ -921,7 +871,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                       isGroupVisible = !isGroupVisible;
                                       selected = false;
                                     });
+                                    print(_fetchMembersForGroup(selectedGroupId));
+                                    print(groupData);
+                                    print(groupId);
                                     print(selectedGroupId);
+                                    print(isGroupVisible);
                                   },
                                   icon: Icon(
                                     isGroupVisible && selectedGroupName == groupName
@@ -934,13 +888,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                             if (isGroupVisible && selectedGroupId == groupId) ...[
                               FutureBuilder<List<String>>(
-                                future: _fetchMembersForGroup(selectedGroupName),
+                                future: _fetchMembersForGroup(selectedGroupId),
                                 builder: (context, snapshot) {
                                   if (snapshot.connectionState == ConnectionState.waiting) {
                                     return Center(
                                       child: CircularProgressIndicator(
                                         color: Colors.white,
-                                        strokeAlign: BorderSide.strokeAlignInside,
                                         strokeWidth: 3,
                                       ),
                                     );
@@ -953,8 +906,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                       itemBuilder: (BuildContext context, index) {
                                         return GestureDetector(
                                           onTap: () async {
-                                            bool isAdminUser = await isAdmin(GroupId);
-                                            if(isAdminUser) {
+                                            bool isAdminUser = await isAdmin(selectedGroupId);
+                                            if (isAdminUser) {
                                               setState(() {
                                                 selectedMemberId = memberIds[index];
                                                 selectedMemberName = memberNames[index];
@@ -963,15 +916,18 @@ class _HomeScreenState extends State<HomeScreen> {
                                               });
                                             } else {
                                               notAdmin();
-                                            } },
+                                            }
+                                          },
                                           child: buildMemberTile(memberNames[index]),
                                         );
                                       },
                                     );
                                   } else {
-                                    return Text(
-                                      'Error fetching member names.',
-                                      style: TextStyle(color: Colors.white),
+                                    return Center(
+                                      child: Text(
+                                        'Error fetching member names.',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
                                     );
                                   }
                                 },
@@ -1195,6 +1151,71 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
+
+  Future<void> _showGroupDialog() async {
+    List<Widget> widgets = await _buildGroupWidgets();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          backgroundColor: Colors.blueGrey[800],
+          title: Text(
+            'Groups:',
+            style: TextStyle(
+              color: Colors.white,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              children: widgets,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<List<Widget>> _buildGroupWidgets() async {
+    List<Widget> widgets = [];
+
+    for (var entry in groupDetails.entries) {
+      bool isMember = await isUserMember(entry.key);
+      if (isMember) {
+        widgets.add(
+          GestureDetector(
+            onTap: () async {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GroupMembersScreen(entry.key),
+                ),
+              );
+            },
+            child: Container(
+              margin: EdgeInsets.all(4),
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blueGrey[900],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: Text(
+                  entry.value,
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return widgets;
+  }
+
 }
 
 

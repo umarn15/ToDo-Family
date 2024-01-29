@@ -124,21 +124,17 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 bool admin = snapshot.value != null && snapshot.value == true;
                                 String memberId = FirebaseAuth.instance.currentUser!.uid;
                                if(admin){
-                               //  setState(() {
                                    deleteGroup(widget.groupId);
                                    Navigator.pushAndRemoveUntil(context,
                                        MaterialPageRoute(
                                            builder: (context) => HomeScreen()), (
                                            route) => false);
-                             //    });
                                } else {
-                               //  setState(() {
                                    exitGroup(widget.groupId, memberId);
                                    Navigator.pushAndRemoveUntil(context,
                                        MaterialPageRoute(
                                            builder: (context) => HomeScreen()), (
                                            route) => false);
-                               //  });
                                }  }, child: Text('Yes',
                                 style: TextStyle(
                                     color: Colors.grey[300],
@@ -322,7 +318,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                           margin: EdgeInsets.all(4),
                           decoration: BoxDecoration(
                             color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
-                            borderRadius: BorderRadius.circular(6),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                           child: ListTile(
                             title: FutureBuilder(

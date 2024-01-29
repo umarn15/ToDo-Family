@@ -778,6 +778,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
+    bool isMember = await isUserMember(selectedGroupId);
     Map<String, String> groupData = {};
 
     try {
@@ -785,7 +786,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
       if (groupsData != null) {
-        groupsData.forEach((key, value) {
+        groupsData.forEach((key, value){
           String groupId = key.toString();
           String groupName = value['groupName'].toString();
           groupData[groupId] = groupName;
@@ -847,12 +848,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Wrap(
+                          Wrap(
                               children: [
                                 Padding(
                                   padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
                                   child: Text(
-                                    groupName,
+                                 groupName,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
@@ -872,8 +873,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     print(selectedGroupId);
                                   },
                                   icon: Icon(
-                                    isGroupVisible && selectedGroupName == groupName
-                                        ? Icons.arrow_drop_up
+                                    isGroupVisible && selectedGroupName == groupName ? Icons.arrow_drop_up
                                         : Icons.arrow_drop_down,
                                     color: Colors.white,
                                   ),
@@ -938,7 +938,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
                                 },
                               ),
-                            ],
+                            ]
                           ],
                         );
                       }).toList(),
@@ -1006,14 +1006,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget buildMemberTile(String memberName) {
     return Padding(
-      padding: EdgeInsets.only(left: 18.0),
+      padding: EdgeInsets.only(left: 18.0, right: 8),
       child: Container(
         padding: EdgeInsets.only(left: 12),
         margin: EdgeInsets.all(3),
         width: 320,
         decoration: BoxDecoration(
           color: selectedMemberName == memberName && selected == true? Colors.grey[200] : Colors.cyan[800],
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Padding(
           padding: EdgeInsets.symmetric(vertical: 18),
@@ -1158,6 +1158,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showGroupDialog() async {
+    bool isMember = await isUserMember(GroupId);
     List<Widget> widgets = await _buildGroupWidgets();
     showDialog(
       context: context,
@@ -1168,7 +1169,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           backgroundColor: Colors.blueGrey[800],
           title: Text(
-            'Groups:',
+            groupDetails.values.isNotEmpty &&  isMember? 'Your Groups:' : 'No Groups',
             style: TextStyle(
               color: Colors.white,
             ),
@@ -1216,9 +1217,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         );
       }
-    }
-
-    return widgets;
+    } return widgets;
   }
 
 }

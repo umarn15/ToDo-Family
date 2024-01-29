@@ -20,13 +20,10 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-        create: (_) => SelectedMember(),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        home:AuthService().handleAuth(),
-        theme: ThemeData(textTheme: TextTheme(bodyMedium: GoogleFonts.inter())),
-      ),
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home:AuthService().handleAuth(),
+      theme: ThemeData(textTheme: TextTheme(bodyMedium: GoogleFonts.inter())),
     );
   }
 }

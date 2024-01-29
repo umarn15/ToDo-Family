@@ -1,21 +1,15 @@
 import 'dart:async';
 import 'dart:collection';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:provider/provider.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-import 'package:path_provider/path_provider.dart';
-
-final selectedMemberProvider = ChangeNotifierProvider<SelectedMember>(create: (ref) => SelectedMember(),);
-
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key,});
@@ -49,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool selected = false;
   String MemberName = '';
   bool NotAdmin = true;
+  bool firstTime = false;
 
   @override
   void initState() {
@@ -73,58 +68,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
           IconButton(
             onPressed: () async {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)
-                    ),
-                    backgroundColor: Colors.blueGrey[800],
-                    title: Text(groupDetails.values.isNotEmpty ? 'Groups:' : 'No Groups',
-                        style: TextStyle(
-                            color: Colors.white
-                        )),
-                    content: SingleChildScrollView(
-                      child: Column(
-                        children: groupDetails.entries.map((entry) {
-                          return GestureDetector(
-                            onTap: () async {
-                              Future<bool> isMember = isUserMember(entry.key) as Future<bool>;
-                              if(await isMember){
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        GroupMembersScreen(entry.key),
-                                  ),
-                                );} else {
-                                notMember();
-                              }
-                            },
-                            child: Container(
-                              margin: EdgeInsets.all(4),
-                              padding: EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                  color: Colors.blueGrey[900],
-                                  borderRadius: BorderRadius.circular(8)
-                              ),
-                              child: Center(
-                                child: Text(
-                                  entry.value,
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-                  );
-                },
-              ); },
-            icon: Icon(Icons.group),
-          ),
+              await _showGroupDialog();},
+            icon: Icon(Icons.group),),
 
 
           // create/join groups screen
@@ -200,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             ),),
                                           onPressed: () async {
                                             bool groupExists = await CheckIfGroupExists(groupController.text);
-                                            if (groupExists) {
+                                            if (groupExists && groupController.text.isNotEmpty) {
                                               showDialog(
                                                 context: context,
                                                 builder: (BuildContext context) {
@@ -230,11 +175,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                               );
                                             }
                                             else if(groupController.text.isNotEmpty){
-                                              createGroup(groupController.text,
-                                                  FirebaseAuth.instance.currentUser!
-                                                      .uid);
-                                              fetchGroupDetails();
-                                              groupController.clear();
+                                              setState(() {
+                                                createGroup(groupController.text,
+                                                    FirebaseAuth.instance.currentUser!.uid);
+                                                fetchGroupDetails();
+                                                groupController.clear();
+                                              });
                                               Navigator.pop(context);
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
@@ -888,9 +834,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 136),
                       child: Text(
-                        groupDetails.values.isNotEmpty
-                            ? 'Select member:'
-                            : 'Create a group to select member.',
+                        groupDetails.values.isNotEmpty? 'Select member:' : 'Create a group to select member.',
                         style: TextStyle(color: Colors.white, fontSize: 17),
                       ),
                     ),
@@ -940,7 +884,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               FutureBuilder<List<String>>(
                                 future: _fetchMembersForGroup(selectedGroupName),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                  if (snapshot.connectionState == ConnectionState.waiting && !firstTime) {
                                     return Center(
                                       child: CircularProgressIndicator(
                                         color: Colors.white,
@@ -958,26 +902,39 @@ class _HomeScreenState extends State<HomeScreen> {
                                         return GestureDetector(
                                           onTap: () async {
                                             bool isAdminUser = await isAdmin(GroupId);
-                                            if (isAdminUser) {
-                                              final selectedMember = context.read<SelectedMember>();
-                                              selectedMember.selectMember(memberIds[index]);
+                                            if(isAdminUser) {
                                               setState(() {
-                                                selected = !selected;
+                                                selectedMemberId = memberIds[index];
+                                                selectedMemberName = memberNames[index];
+                                                selected = true;
+                                                firstTime = true;
                                                 NotAdmin = false;
                                               });
                                             } else {
                                               notAdmin();
-                                            }
-                                          },
+                                            } },
                                           child: buildMemberTile(memberNames[index]),
                                         );
                                       },
                                     );
-                                  } else {
-                                    return Text(
-                                      'Error fetching member names.',
-                                      style: TextStyle(color: Colors.white),
+                                  } else if(firstTime){
+                                    return Center(
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeAlign: BorderSide.strokeAlignInside,
+                                        strokeWidth: 3,
+                                      ),
                                     );
+                                  }  else if(!firstTime){
+                                    return Padding(
+                                      padding: EdgeInsets.all(18.0),
+                                      child: Text(
+                                        'Error fetching member names.',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    );
+                                  } else {
+                                    return SizedBox();
                                   }
                                 },
                               ),
@@ -1003,9 +960,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.blueGrey[900],
                             child: Text('ADD', style: TextStyle(color: Colors.white)),
                             onPressed: () {
-                              if (textFieldController.text.isNotEmpty &&
-                                  selectedMemberId.isNotEmpty &&
-                                  !NotAdmin &&
+                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
                                   selected) {
                                 _todoService.addTodo(
                                   selectedMemberId,
@@ -1015,18 +970,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fetchTodos();
                                 Navigator.pop(context);
                                 textFieldController.clear();
-                              } else if (NotAdmin &&
-                                  textFieldController.text.isNotEmpty &&
-                                  selectedMemberId.isNotEmpty) {
+                              } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
                                 notAdmin();
-                              } else if (textFieldController.text.isEmpty) {
+                              }
+                              else if(textFieldController.text.isEmpty){
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Task can\'t be empty'),
                                     duration: Duration(seconds: 2),
                                   ),
                                 );
-                              } else if (selectedMemberId.isEmpty || !selected) {
+                              } else if(selectedMemberId.isEmpty || !selected){
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('a member must be selected before adding task'),
@@ -1048,8 +1002,6 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     );
   }
-
-
 
 
   Widget buildMemberTile(String memberName) {
@@ -1098,7 +1050,7 @@ class _HomeScreenState extends State<HomeScreen> {
   //  }
   // }
 
-
+////////////////// not working //////////////
   Future<bool> checkGroupExists(String groupName) async {
     DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
 
@@ -1115,7 +1067,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return false;
     }
   }
-
+/////////////////////
 
   void notAllowed() {
     showDialog(
@@ -1204,43 +1156,71 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     });
   }
-  // Widget to display member selection options
-  Widget MemberSelectionWidget() {
-    return Consumer<SelectedMember>(
-      builder: (context, selectedMember, _) {
-        return ListView.builder(
-          shrinkWrap: true,
-          itemCount: 5, // Example count
-          itemBuilder: (context, index) {
-            final memberName = 'Member $index'; // Replace with actual data
-            return ListTile(
-              title: Text(memberName),
-              onTap: () {
-                // Update the selected member when tapped
-                selectedMember.selectMember(memberName);
-                setState(() {
-                  selectedMemberName = memberName;
-                });
-              },
-              // Highlight selected member
-              selected: selectedMember.selectedMemberName == memberName,
-            );
-          },
+
+  Future<void> _showGroupDialog() async {
+    List<Widget> widgets = await _buildGroupWidgets();
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          backgroundColor: Colors.blueGrey[800],
+          title: Text(
+            'Groups:',
+            style: TextStyle(
+              color: Colors.white,
+            ),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              children: widgets,
+            ),
+          ),
         );
       },
     );
   }
-}
 
-// Class to manage the selected member state
-class SelectedMember extends ChangeNotifier {
-  String _selectedMemberName = '';
-  String get selectedMemberName => _selectedMemberName;
+  Future<List<Widget>> _buildGroupWidgets() async {
+    List<Widget> widgets = [];
 
-  void selectMember(String memberName) {
-    _selectedMemberName = memberName;
-    notifyListeners();
+    for (var entry in groupDetails.entries) {
+      bool isMember = await isUserMember(entry.key);
+      if (isMember) {
+        widgets.add(
+          GestureDetector(
+            onTap: () async {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => GroupMembersScreen(entry.key),
+                ),
+              );
+            },
+            child: Container(
+              margin: EdgeInsets.all(4),
+              padding: EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.blueGrey[900],
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Center(
+                child: Text(
+                  entry.value,
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+
+    return widgets;
   }
+
 }
 
 
@@ -1278,6 +1258,36 @@ class Member {
     );
   }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

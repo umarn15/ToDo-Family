@@ -118,12 +118,28 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                     color: Colors.grey[300],
                                     fontSize: 16
                                 ),)),
-                              TextButton(onPressed: (){
+                              TextButton(onPressed: () async {
+                                DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                                DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                                bool admin = snapshot.value != null && snapshot.value == true;
                                 String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                exitGroup(widget.groupId, memberId);
-                                Navigator.pushAndRemoveUntil(context,
-                                    MaterialPageRoute(builder: (context)=> HomeScreen()), (route) => false);
-                              }, child: Text('Yes',
+                               if(admin){
+                               //  setState(() {
+                                   deleteGroup(widget.groupId);
+                                   Navigator.pushAndRemoveUntil(context,
+                                       MaterialPageRoute(
+                                           builder: (context) => HomeScreen()), (
+                                           route) => false);
+                             //    });
+                               } else {
+                               //  setState(() {
+                                   exitGroup(widget.groupId, memberId);
+                                   Navigator.pushAndRemoveUntil(context,
+                                       MaterialPageRoute(
+                                           builder: (context) => HomeScreen()), (
+                                           route) => false);
+                               //  });
+                               }  }, child: Text('Yes',
                                 style: TextStyle(
                                     color: Colors.grey[300],
                                     fontSize: 16

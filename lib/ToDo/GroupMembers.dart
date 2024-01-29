@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:untitled/ToDo/homescreen.dart';
+import 'package:flutter/services.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
@@ -211,11 +212,25 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
           children:[
         Padding(
           padding: EdgeInsets.only(top: 12, bottom: 8, left: 16, right: 6),
-          child: Text('Group code: $groupToken',
-            style: TextStyle(
-                color: Colors.white,
-                fontSize: 17
-            ),),
+          child: Row(
+            children: [
+              Text('Group code: $groupToken',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17
+                ),),
+              SizedBox(width: 4,),
+              GestureDetector(
+                  onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: groupToken));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Copied'),
+                      duration: Duration(seconds: 2))
+                    );
+                  },
+                  child: Icon(Icons.copy))
+            ],
+          ),
         ),
             FutureBuilder(
             future: Future.wait([

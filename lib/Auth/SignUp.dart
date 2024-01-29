@@ -71,7 +71,7 @@ class _SignUpState extends State<SignUp> {
                       return null;
                     },
                     controller: nameController,
-                    maxLength: 16,
+                    maxLength: 15,
                     decoration: InputDecoration(hintText: 'Name',
                       counterText: '',
                       hintStyle: TextStyle(

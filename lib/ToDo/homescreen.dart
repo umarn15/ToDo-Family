@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:collection';
+import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -10,6 +11,11 @@ import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key,});
@@ -27,6 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController = TextEditingController();
   final textFieldController = TextEditingController();
+  StreamSubscription<DatabaseEvent>? subscription;
 
   String token = generateToken();
   List<String> GroupIds = [];
@@ -45,20 +52,31 @@ class _HomeScreenState extends State<HomeScreen> {
   bool NotAdmin = true;
   bool firstTime = false;
 
+  final imagePicker= myImagePicker();
+  File? pickedImage;
+  profileImage? userData;
+
   @override
   void initState() {
     super.initState();
     fetchTodos();
     fetchGroupDetails();
     fetchUserName();
+    getImages();
     // fetchGoogleUserName();
+  }
+
+  @override
+  void dispose() {
+    subscription!.cancel();
+    super.dispose();
   }
 
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: Colors.white10,
       appBar: AppBar(
         backgroundColor: Colors.cyan[900],
         title: Text('Todo List'),
@@ -329,16 +347,122 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.cyan[900],
         child: SingleChildScrollView(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              DrawerHeader(child: Center(child: Text(MemberName != null? MemberName : 'ToDo Family',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 22
-                ),))),
+              DrawerHeader(child: Center(child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(children: [
+              GestureDetector(
+                  onTap: () {
+              showDialog(context: context, builder: (context){
+              return Material(
+              child: Container(
+              decoration: BoxDecoration(
+              color: Colors.black
+              ),
+              child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 10),
+              child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+              Row(
+              children: [
+              IconButton(onPressed: (){
+              setState(() {
+              Navigator.pop(context);
+              });
+              }, icon:Icon(Icons.arrow_back_ios_new,
+              color: Colors.grey[200],)),
+              SizedBox(width: 12),
+              Text('Profile photo',
+              style: TextStyle(
+              color: Colors.white,
+              fontSize: 20
+              ),),
+              SizedBox(width: 172),
+              GestureDetector(
+              onTap:() async {
+              final file = await imagePicker.pickNewImage();
+              if (file!= null){
+              setState(() {
+              pickedImage = file;
+              uploadImage(pickedImage);
+              });
+              }
+              },
+              child: Icon(Icons.edit,
+              size: 25,
+              color: Colors.white,),
+              )
+              ],
+              ),
+              Padding(
+              padding: EdgeInsets.symmetric(vertical: 220, horizontal: 110),
+              child: userData!.imageLink != null? CachedNetworkImage(imageUrl: userData!.imageLink,
+              placeholder: (context, url) => CircularProgressIndicator(
+              color: Colors.blueGrey[900],
+              ),) : Icon(Icons.person,
+              size: 120,
+              color: Colors.white,),
+              ),
+              ],
+              ),
+              )
+              ),
+              );
+              });
+              },
+                child: Stack(
+                  alignment: AlignmentDirectional.bottomEnd,
+                  children: [
+                    Container(
+                      clipBehavior: Clip.antiAliasWithSaveLayer,
+                      height: 90,
+                      width: 90,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.blueGrey
+                      ),
+                      child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
+                        placeholder: (context, url) => CircularProgressIndicator(
+                          color: Colors.blueGrey[900],
+                        ),) : Icon(Icons.person,
+                        size: 80,),
+                    ),
+                    GestureDetector(
+                      onTap:() async {
+                        final file = await imagePicker.pickNewImage();
+                        if (file!= null){
+                          setState(() {
+                            pickedImage = file;
+                            uploadImage(pickedImage);
+                          });
+                        }
+                      },
+                      child: Container(
+                        height: 28,
+                        width: 28,
+                        decoration:   BoxDecoration(
+                            color: Colors.blueGrey[100],
+                            shape: BoxShape.circle
+                        ),
+                        child: Icon(Icons.edit,
+                          size: 16,),),
+                    ),
+                  ], ),
+              ),
+                    Text(MemberName != null? MemberName : 'ToDo Family',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22
+                    ),)]),
+                ],
+              ),),),
 
               // log out function
 
-              ListTile(
+               ListTile(
                 onTap: () {
                   showDialog(context: context, builder: (context) {
                     return AlertDialog(
@@ -1169,7 +1293,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           backgroundColor: Colors.blueGrey[800],
           title: Text(
-            groupDetails.values.isNotEmpty &&  isMember? 'Your Groups:' : 'No Groups',
+            groupDetails.values.isNotEmpty? 'Your Groups:' : 'No Groups',
             style: TextStyle(
               color: Colors.white,
             ),
@@ -1220,8 +1344,43 @@ class _HomeScreenState extends State<HomeScreen> {
     } return widgets;
   }
 
-}
+  Future<void> uploadImage(File? pickedImage) async {
+    if(pickedImage== null) return;
 
+    final storage= FirebaseStorage.instance;
+    final fileName = DateTime.now().millisecondsSinceEpoch.toString();
+    final storageRef= storage.ref().child('ProfileImage/$fileName');
+    final uploadedTask= storageRef.putFile(pickedImage);
+
+    await uploadedTask.whenComplete(() async {
+      final url= await storageRef.getDownloadURL();
+      await usersRef.child(FirebaseAuth.instance.currentUser!.uid).update({
+        'imageLink': url,
+      });
+    });
+  }
+  Future<void> getImages()async{
+   try{
+      subscription= usersRef.child(FirebaseAuth.instance.currentUser!.uid).onValue.listen((data)
+     {
+       if (data.snapshot.value != null) {
+         Map<dynamic, dynamic> imageMap = data.snapshot.value as LinkedHashMap;
+         profileImage image = profileImage(
+             imageLink: imageMap ['imageLink'], userName: imageMap['userName'], userEmail: imageMap['userEmail']);
+          setState(() {
+            userData = image;
+          });
+
+        }
+       else{
+
+        }
+      });
+    }  catch(error){
+      print(error);
+    }
+  }
+   }
 
 
 class Todo {
@@ -1256,6 +1415,30 @@ class Member {
       memberName: snapshot.value.toString(),
     );
   }
+}
+
+class myImagePicker{
+  Future<File?> pickNewImage({
+    double x= 1,
+    double y= 1,
+    ImageSource imageSource= ImageSource.gallery,
+  }) async {
+    XFile? file= await ImagePicker().pickImage(source: imageSource);
+    if(file== null) return null;
+
+    final CroppedFile? croppedFile = await ImageCropper().cropImage(sourcePath: file.path,
+        aspectRatio: CropAspectRatio(ratioX: x, ratioY: y));
+
+    return croppedFile != null ? File(croppedFile.path) : null;
+  }
+}
+
+class profileImage{
+  final String imageLink;
+  final String userName;
+  final String userEmail;
+
+  profileImage({required this.userName, required this.userEmail,required this.imageLink});
 }
 
 

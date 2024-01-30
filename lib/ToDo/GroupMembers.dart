@@ -219,7 +219,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                     color: Colors.white,
                     fontSize: 17
                 ),),
-              SizedBox(width: 4,),
+              SizedBox(width: 2,),
               GestureDetector(
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: groupToken));
@@ -228,7 +228,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                       duration: Duration(seconds: 2))
                     );
                   },
-                  child: Icon(Icons.copy))
+                  child: Icon(Icons.copy, color : Colors.white))
             ],
           ),
         ),

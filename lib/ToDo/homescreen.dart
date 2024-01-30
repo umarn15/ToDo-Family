@@ -350,113 +350,121 @@ class _HomeScreenState extends State<HomeScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               DrawerHeader(child: Center(child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(children: [
-              GestureDetector(
-                  onTap: () {
-              showDialog(context: context, builder: (context){
-              return Material(
-              child: Container(
-              decoration: BoxDecoration(
-              color: Colors.black
-              ),
-              child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-              Row(
-              children: [
-              IconButton(onPressed: (){
-              setState(() {
-              Navigator.pop(context);
-              });
-              }, icon:Icon(Icons.arrow_back_ios_new,
-              color: Colors.grey[200],)),
-              SizedBox(width: 12),
-              Text('Profile photo',
-              style: TextStyle(
-              color: Colors.white,
-              fontSize: 20
-              ),),
-              SizedBox(width: 172),
-              GestureDetector(
-              onTap:() async {
-              final file = await imagePicker.pickNewImage();
-              if (file!= null){
-              setState(() {
-              pickedImage = file;
-              uploadImage(pickedImage);
-              });
-              }
-              },
-              child: Icon(Icons.edit,
-              size: 25,
-              color: Colors.white,),
-              )
-              ],
-              ),
-              Padding(
-              padding: EdgeInsets.symmetric(vertical: 220, horizontal: 110),
-              child: userData!.imageLink != null? CachedNetworkImage(imageUrl: userData!.imageLink,
-              placeholder: (context, url) => CircularProgressIndicator(
-              color: Colors.blueGrey[900],
-              ),) : Icon(Icons.person,
-              size: 120,
-              color: Colors.white,),
-              ),
-              ],
-              ),
-              )
-              ),
-              );
-              });
-              },
-                child: Stack(
-                  alignment: AlignmentDirectional.bottomEnd,
-                  children: [
-                    Container(
-                      clipBehavior: Clip.antiAliasWithSaveLayer,
-                      height: 90,
-                      width: 90,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.blueGrey
-                      ),
-                      child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
-                        placeholder: (context, url) => CircularProgressIndicator(
-                          color: Colors.blueGrey[900],
-                        ),) : Icon(Icons.person,
-                        size: 80,),
-                    ),
-                    GestureDetector(
-                      onTap:() async {
-                        final file = await imagePicker.pickNewImage();
-                        if (file!= null){
-                          setState(() {
-                            pickedImage = file;
-                            uploadImage(pickedImage);
-                          });
-                        }
-                      },
-                      child: Container(
-                        height: 28,
-                        width: 28,
-                        decoration:   BoxDecoration(
-                            color: Colors.blueGrey[100],
-                            shape: BoxShape.circle
+                  GestureDetector(
+                      onTap: () {
+                        userData!.imageLink != null? showDialog(context: context, builder: (context){
+                     return SafeArea(
+                       child: Material(
+                        child: Container(
+                        decoration: BoxDecoration(
+                         color: Colors.black
+                           ),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      IconButton(onPressed: (){
+                                        setState(() {
+                                          Navigator.pop(context);
+                                        });
+                                      }, icon:Icon(Icons.arrow_back_ios_new,
+                                        color: Colors.grey[200],)),
+                                      SizedBox(width: 12),
+                                      Text('Profile photo',
+                                        style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 20
+                                        ),),
+                                      SizedBox(width: 172),
+                                      GestureDetector(
+                                        onTap:() async {
+                                          final file = await imagePicker.pickNewImage();
+                                          if (file!= null){
+                                            setState(() {
+                                              pickedImage = file;
+                                              uploadImage(pickedImage);
+                                            });
+                                          }
+                                        },
+                                        child: Icon(Icons.edit,
+                                          size: 25,
+                                          color: Colors.white,),
+                                      )
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 220, horizontal: 110),
+                                    child: userData!.imageLink != null?
+                                    CachedNetworkImage(imageUrl: userData!.imageLink,
+                                      placeholder: (context, url) => CircularProgressIndicator(
+                                        color: Colors.blueGrey[900],
+                                      ),) : Icon(Icons.person,
+                                      size: 120,
+                                      color: Colors.white,),
+                                  ),
+                                ],
+                              ),
+                            )
                         ),
-                        child: Icon(Icons.edit,
-                          size: 16,),),
+                       ),
+                     );
+                  }) :  null;
+                      },
+                    child: Stack(
+                      alignment: AlignmentDirectional.bottomEnd,
+                      children: [
+                        Container(
+                          clipBehavior: Clip.antiAliasWithSaveLayer,
+                          height: 90,
+                          width: 90,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.blueGrey
+                          ),
+                          child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
+                            placeholder: (context, url) => CircularProgressIndicator(
+                              color: Colors.blueGrey[900],
+                            ),) : Icon(Icons.person,
+                            size: 80,),
+                        ),
+                        GestureDetector(
+                          onTap:() async {
+                            final file = await imagePicker.pickNewImage();
+                            if (file!= null){
+                              setState(() {
+                                pickedImage = file;
+                                uploadImage(pickedImage);
+                              });
+                            }
+                          },
+                          child: Container(
+                            height: 28,
+                            width: 28,
+                            decoration:   BoxDecoration(
+                                color: Colors.blueGrey[100],
+                                shape: BoxShape.circle
+                            ),
+                            child: Icon(Icons.edit,
+                              size: 16,),),
+                        ),
+                      ], ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.only(top: 7),
+                    child: Wrap(
+                      children: [
+                        Text( MemberName != null? MemberName : 'ToDo Family',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22
+                          ),)
+                      ],
                     ),
-                  ], ),
-              ),
-                    Text(MemberName != null? MemberName : 'ToDo Family',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 22
-                    ),)]),
+                  )
                 ],
               ),),),
 
@@ -1366,7 +1374,7 @@ class _HomeScreenState extends State<HomeScreen> {
        if (data.snapshot.value != null) {
          Map<dynamic, dynamic> imageMap = data.snapshot.value as LinkedHashMap;
          profileImage image = profileImage(
-             imageLink: imageMap ['imageLink'], userName: imageMap['userName'], userEmail: imageMap['userEmail']);
+             imageLink: imageMap ['imageLink'],);
           setState(() {
             userData = image;
           });
@@ -1435,10 +1443,8 @@ class myImagePicker{
 
 class profileImage{
   final String imageLink;
-  final String userName;
-  final String userEmail;
 
-  profileImage({required this.userName, required this.userEmail,required this.imageLink});
+  profileImage({required this.imageLink});
 }
 
 

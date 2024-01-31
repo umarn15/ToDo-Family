@@ -658,22 +658,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: TextStyle(color: Colors.white),
                       ),
                     ),
-                    trailing: Checkbox(
-                      value: todo.completed,
-                      onChanged: (bool? value) async {
-                        if (await _isAssignedUser(todo.assignedUserId)) {
-                          setState(() {
-                            todo.completed = value ?? false;
-                          });
-                          _todoService.updateTodo(
-                            _auth.getCurrentUser().uid,
-                            todo.taskId,
-                            value!,
-                          );
-                        } else {
-                          notAllowed();
-                        }
-                      },
+                    trailing: Theme(
+                      data: this.mounted? Theme.of(context).copyWith(
+                        unselectedWidgetColor: Colors.grey[300],
+                      ): null!,
+                      child: Checkbox(
+                        value: todo.completed,
+                        onChanged: (bool? value) async {
+                          if (await _isAssignedUser(todo.assignedUserId)) {
+                            setState(() {
+                              todo.completed = value ?? false;
+                            });
+                            _todoService.updateTodo(
+                              _auth.getCurrentUser().uid,
+                              todo.taskId,
+                              value!,
+                            );
+                          } else {
+                            notAllowed();
+                          }
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -909,8 +914,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
+
   Future<void> _addTodoDialog(BuildContext context) async {
-    bool isMember = await isUserMember(selectedGroupId);
+    bool isAdminuser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
 
     try {
@@ -1031,21 +1037,33 @@ class _HomeScreenState extends State<HomeScreen> {
                                       physics: NeverScrollableScrollPhysics(),
                                       itemCount: memberNames.length,
                                       itemBuilder: (BuildContext context, index) {
-                                        return GestureDetector(
-                                          onTap: () async {
-                                            bool isAdminUser = await isAdmin(GroupId);
-                                            if(isAdminUser) {
-                                              setState(() {
-                                                selectedMemberId = memberIds[index];
-                                                selectedMemberName = memberNames[index];
-                                                selected = true;
-                                                firstTime = true;
-                                                NotAdmin = false;
-                                              });
-                                            } else {
-                                              notAdmin();
-                                            } },
-                                          child: buildMemberTile(memberNames[index]),
+                                    bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
+                                        String MemberName = memberNames[index];
+                                        return buildMemberTile(
+                                       selectedMemberName == memberNames[index] && selected,
+                                    isCurrentUser?  '$MemberName (You)' : MemberName,
+                                          memberIds[index],
+                                            () async {
+                                              bool isAdminUser = await isAdmin(GroupId);
+                                              if(isAdminUser) {
+                                                setState(() {
+                                                  selectedMemberId = memberIds[index];
+                                                  selectedMemberName = memberNames[index];
+                                                  selected = true;
+                                                  firstTime = true;
+                                                  NotAdmin = false;
+                                                });
+                                              } else {
+                                                notAdmin();
+                                              }
+                                            },
+                                                () {
+                                                  setState(() {
+                                                    selectedMemberId = '';
+                                                    selectedMemberName = '';
+                                                    selected = false;
+                                                  });
+                                                }
                                         );
                                       },
                                     );
@@ -1135,29 +1153,49 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-  Widget buildMemberTile(String memberName) {
+  Widget buildMemberTile(bool isChecked, String memberName, String memberId, VoidCallback tapped,
+      VoidCallback notTapped) {
     return Padding(
       padding: EdgeInsets.only(left: 18.0, right: 8),
-      child: Container(
-        padding: EdgeInsets.only(left: 12),
-        margin: EdgeInsets.all(3),
-        width: 320,
-        decoration: BoxDecoration(
-          color: selectedMemberName == memberName && selected == true? Colors.grey[200] : Colors.cyan[800],
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 18),
-          child: Text(
-            memberName,
-            style: TextStyle(
-              color: selectedMemberName == memberName && selected?  Colors.black : Colors.white,
+      child: Row(
+        children: [
+          Theme(
+            data: this.mounted? Theme.of(context).copyWith(
+              unselectedWidgetColor: Colors.grey[300],
+            ): null!,
+            child: Checkbox(
+              value: isChecked,
+              onChanged: (bool? value) {
+            //   setState(() {
+                 if (!isChecked) {
+                   tapped(); }
+                 else{ notTapped(); }
+             //  });
+              },
             ),
           ),
-        ),
+          Container(
+            padding: EdgeInsets.only(left: 12),
+            margin: EdgeInsets.all(3),
+            width: 320,
+            decoration: BoxDecoration(
+              color: Colors.cyan[800],
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 18),
+              child: Text(
+                memberName,
+                style: TextStyle(
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
-    );}
+    );
+  }
 
 
   Future<void> fetchUserName() async {
@@ -1446,61 +1484,3 @@ class profileImage{
 
   profileImage({required this.imageLink});
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -219,8 +219,8 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                     color: Colors.white,
                     fontSize: 17
                 ),),
-              SizedBox(width: 2,),
-              GestureDetector(
+              SizedBox(width: 6,),
+              InkWell(
                   onTap: () async {
                     await Clipboard.setData(ClipboardData(text: groupToken));
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -350,8 +350,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                   String username = dataSnapshot.value.toString();
                          bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
 
-
-                                  if (isAdmin && isCurrentUser) {
+                         if (isAdmin && isCurrentUser) {
                                     return Text(
                                       '$username (Admin) (You)',
                                       style: TextStyle(color: Colors.white),

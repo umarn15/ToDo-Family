@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(milliseconds: 1500),(){
+    Future.delayed(Duration(milliseconds: 1600),(){
       setState(() {
         initLoading = false;
       });
@@ -197,7 +197,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 },
                                               );
                                             }
-                                            else if(groupController.text.isNotEmpty){
+                                            else if(groupController.text.isNotEmpty && !groupExists){
                                               setState(() {
                                                 createGroup(groupController.text,
                                                     FirebaseAuth.instance.currentUser!.uid);
@@ -313,6 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     duration: Duration(seconds: 2), // Adjust the duration as needed
                                                   ),
                                                 );
+                                                fetchTodos();
                                               } // else if(token != code){
                                               //  Navigator.pop(context);
                                               //   ScaffoldMessenger.of(context).showSnackBar(
@@ -1399,7 +1400,8 @@ class _HomeScreenState extends State<HomeScreen> {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => GroupMembersScreen(entry.key),
+                  builder: (context) => GroupMembersScreen(entry.key,
+                  fetchTodos()),
                 ),
               );
             },

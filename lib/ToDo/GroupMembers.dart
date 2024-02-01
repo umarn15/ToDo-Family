@@ -6,8 +6,9 @@ import 'package:flutter/services.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
+  final Future<void> fetchTodos;
 
-  GroupMembersScreen(this.groupId,);
+  GroupMembersScreen(this.groupId, this.fetchTodos);
 
   @override
   State<GroupMembersScreen> createState() => _GroupMembersScreenState();
@@ -130,12 +131,14 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                        MaterialPageRoute(
                                            builder: (context) => HomeScreen()), (
                                            route) => false);
+                                   widget.fetchTodos;
                                } else {
                                    exitGroup(widget.groupId, memberId);
                                    Navigator.pushAndRemoveUntil(context,
                                        MaterialPageRoute(
                                            builder: (context) => HomeScreen()), (
                                            route) => false);
+                                   widget.fetchTodos;
                                }  }, child: Text('Yes',
                                 style: TextStyle(
                                     color: Colors.grey[300],
@@ -176,6 +179,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                             MaterialPageRoute(
                                 builder: (context) => HomeScreen()), (
                                 route) => false);
+                        widget.fetchTodos;
                       } else {
                         Navigator.pop(context);
                         showDialog(context: context, builder: (context){
@@ -296,10 +300,11 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                                   MaterialPageRoute(
                                                       builder: (context) =>
                                                           GroupMembersScreen(
-                                                              widget
-                                                                  .groupId)), (
+                                                              widget.groupId,
+                                                          widget.fetchTodos)), (
                                                   route) => false);
                                               reload = true;
+                                              widget.fetchTodos;
                                             } else {
                                               Navigator.pop(context);
                                               showDialog(context: context, builder: (context){

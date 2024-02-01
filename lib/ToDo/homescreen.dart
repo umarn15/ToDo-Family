@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:smooth_highlight/smooth_highlight.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
@@ -52,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String MemberName = '';
   bool NotAdmin = true;
   bool firstTime = false;
+  bool highlight = false;
 
   final imagePicker= myImagePicker();
   File? pickedImage;
@@ -61,6 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     Future.delayed(Duration(milliseconds: 1600),(){
+     // if (!mounted) return;
       setState(() {
         initLoading = false;
       });
@@ -618,70 +621,74 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ); },
                   );
+                    highlight = !highlight;
                 },
-                child: Container(
-                  padding: EdgeInsets.all(4),
-                  margin: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                      color: Colors.blueGrey[700],
-                      borderRadius: BorderRadius.circular(10)),
-                  child: ListTile(
-                    leading: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.blueGrey[900],
-                        borderRadius: BorderRadius.circular(8),
+                child: SmoothHighlight(
+                  color: highlight? Colors.indigoAccent : Colors.transparent,
+                  child: Container(
+                    padding: EdgeInsets.all(4),
+                    margin: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                        color: Colors.blueGrey[700],
+                        borderRadius: BorderRadius.circular(10)),
+                    child: ListTile(
+                      leading: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey[900],
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            todo.assignedMemberName,
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.all(8.0),
+                      title: Wrap(
+                        children: [
+                          Text(
+                            todo.task,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              decoration:
+                              todo.completed
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                        ],
+                      ),
+                      subtitle: Padding(
+                        padding: EdgeInsets.only(left: 4.0),
                         child: Text(
-                          todo.assignedMemberName,
+                          todo.createdAt,
                           style: TextStyle(color: Colors.white),
                         ),
                       ),
-                    ),
-                    title: Wrap(
-                      children: [
-                        Text(
-                          todo.task,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                            decoration:
-                            todo.completed
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                          ),
+                      trailing: Theme(
+                        data: this.mounted? Theme.of(context).copyWith(
+                          unselectedWidgetColor: Colors.grey[300],
+                        ): null!,
+                        child: Checkbox(
+                          value: todo.completed,
+                          onChanged: (bool? value) async {
+                            if (await _isAssignedUser(todo.assignedUserId)) {
+                              setState(() {
+                                todo.completed = value ?? false;
+                              });
+                              _todoService.updateTodo(
+                                _auth.getCurrentUser().uid,
+                                todo.taskId,
+                                value!,
+                              );
+                            } else {
+                              notAllowed();
+                            }
+                          },
                         ),
-                      ],
-                    ),
-                    subtitle: Padding(
-                      padding: EdgeInsets.only(left: 4.0),
-                      child: Text(
-                        todo.createdAt,
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                    trailing: Theme(
-                      data: this.mounted? Theme.of(context).copyWith(
-                        unselectedWidgetColor: Colors.grey[300],
-                      ): null!,
-                      child: Checkbox(
-                        value: todo.completed,
-                        onChanged: (bool? value) async {
-                          if (await _isAssignedUser(todo.assignedUserId)) {
-                            setState(() {
-                              todo.completed = value ?? false;
-                            });
-                            _todoService.updateTodo(
-                              _auth.getCurrentUser().uid,
-                              todo.taskId,
-                              value!,
-                            );
-                          } else {
-                            notAllowed();
-                          }
-                        },
                       ),
                     ),
                   ),
@@ -1401,7 +1408,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => GroupMembersScreen(entry.key,
-                  fetchTodos()),
+                  fetchTodos),
                 ),
               );
             },

@@ -42,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
+  bool initLoading = true;
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
@@ -59,11 +60,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    Future.delayed(Duration(milliseconds: 1500),(){
+      setState(() {
+        initLoading = false;
+      });
+    });
     fetchTodos();
     fetchGroupDetails();
     fetchUserName();
     getImages();
-    // fetchGoogleUserName();
   }
 
   @override
@@ -524,11 +529,9 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      body: loading
-          ? Center(child: CircularProgressIndicator(color: Colors.white,))
-          : _todos.isEmpty
-          ? Center(
-
+      body: loading || initLoading
+          ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
+      Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -717,27 +720,33 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       DatabaseReference reference = _database.child('todos');
-      reference.onValue.listen((event) {
+      reference.onValue.listen((event) async {
         if (event.snapshot.value != null) {
           Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
           List<Todo> temp = [];
-          todosMap.forEach((key, value) {
-            Todo todo = Todo(
-                taskId: key,
-                task: value['task'],
-                completed: value['completed'],
-                assignedUserId: value['assignedUserId'],
-                createdAt: value['created_at'],
-                assignedMemberName: value['assignedMemberName'],
-                groupId: value['groupId']
-            );
-            temp.add(todo);
-          });
+
+          for (var entry in groupDetails.entries) {
+            bool isMember = await isUserMember(entry.key);
+            if (isMember) {
+              todosMap.forEach((key, value) {
+                if (value['groupId'] == entry.key) {
+                  Todo todo = Todo(
+                      taskId: key,
+                      task: value['task'],
+                      completed: value['completed'],
+                      assignedUserId: value['assignedUserId'],
+                      createdAt: value['created_at'],
+                      assignedMemberName: value['assignedMemberName'],
+                      groupId: value['groupId']
+                  );
+                  temp.add(todo);
+                }
+              });
+            }
+          }
 
           temp.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
           if (!mounted) return;
-
           setState(() {
             loading = false;
             _todos = temp;
@@ -751,14 +760,13 @@ class _HomeScreenState extends State<HomeScreen> {
         }
       });
     } catch (error) {
-      if (!mounted) return;
-
       setState(() {
         loading = false;
       });
       print(error);
     }
   }
+
 
 
   void createGroup(String groupName, String adminId) {
@@ -820,10 +828,34 @@ class _HomeScreenState extends State<HomeScreen> {
         groupsData.forEach((key, value) {
           groupDetails[key.toString()] = value['groupName'].toString();
           GroupId = key.toString();
+          isUsermember(GroupId);
         });
       }
     } catch (error) {
       print('Error fetching groups: $error');
+    }
+  }
+
+  Future<bool> isUsermember(String groupId) async {
+    try {
+      String currentUserId = _auth.getCurrentUser().uid;
+      DatabaseReference groupRef = groupsRef.child(groupId);
+      DataSnapshot groupSnapshot = await groupRef.get();
+
+      Map<Object?, Object?> groupData = groupSnapshot.value as Map<Object?, Object?>;
+      if (groupData != null && groupData['members'] != null) {
+        Map<Object?, Object?> adminsMap = groupData['members'] as Map<Object?, Object?>;
+        bool isMember = adminsMap[currentUserId] as bool? ?? false;
+        if (isMember) {
+          fetchTodos();
+        }
+        return isMember;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      print('Error checking user status: $error');
+      return false;
     }
   }
 
@@ -836,6 +868,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return false;
     }
   }
+
 
   Future<bool> isAdmin(String groupid) async {
     try {

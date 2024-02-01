@@ -53,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String MemberName = '';
   bool NotAdmin = true;
   bool firstTime = false;
-//
   final imagePicker= myImagePicker();
   File? pickedImage;
   profileImage? userData;
@@ -61,13 +60,13 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    fetchTodos();
     Future.delayed(Duration(milliseconds: 1400),(){
      // if (!mounted) return;
       setState(() {
         initLoading = false;
       });
     });
-    fetchTodos();
     fetchGroupDetails();
     fetchUserName();
     getImages();
@@ -308,12 +307,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                             groupsData.forEach((key, value) async {
                                               String token = value['token'];
                                               if (token == joinController.text) {
-                                                tokenFound = true;
-                                                String groupId = key.toString();
-                                                String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                                joinGroup(groupId, memberId, joinController.text);
+                                                setState(() {
+                                                  tokenFound = true;
+                                                  String groupId = key.toString();
+                                                  String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                                  joinGroup(groupId, memberId, joinController.text);
+                                                  fetchGroupDetails();
+                                               //   fetchTodos();
+                                                  joinController.clear();
+                                                });
                                                 Navigator.pop(context);
-                                                joinController.clear();
 
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(
@@ -321,7 +324,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     duration: Duration(seconds: 2),
                                                   ),
                                                 );
-                                                fetchTodos();
                                               }
                                             });
                                             if (!tokenFound) {

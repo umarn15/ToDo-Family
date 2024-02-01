@@ -39,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Form(
       key: authKey,
       child: Scaffold(
-        backgroundColor: Colors.blueGrey[900],
+        backgroundColor: Colors.white10,
         body: SingleChildScrollView(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

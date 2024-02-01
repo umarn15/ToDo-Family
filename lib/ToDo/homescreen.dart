@@ -53,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
   String MemberName = '';
   bool NotAdmin = true;
   bool firstTime = false;
-  bool highlight = false;
 
   final imagePicker= myImagePicker();
   File? pickedImage;
@@ -62,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(Duration(milliseconds: 1600),(){
+    Future.delayed(Duration(milliseconds: 1400),(){
      // if (!mounted) return;
       setState(() {
         initLoading = false;
@@ -121,6 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.blueGrey[800],
                             onPressed: () {
                               showDialog(
+                                barrierDismissible: false,
                                 context: context,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
@@ -211,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               ScaffoldMessenger.of(context).showSnackBar(
                                                 SnackBar(
                                                   content: Text('Group created'),
-                                                  duration: Duration(seconds: 2), // Adjust the duration as needed
+                                                  duration: Duration(seconds: 2),
                                                 ),
                                               );
                                             }
@@ -247,6 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Colors.blueGrey[800],
                             onPressed: () {
                               showDialog(
+                                barrierDismissible: false,
                                 context: context,
                                 builder: (BuildContext context) {
                                   return AlertDialog(
@@ -300,35 +301,43 @@ class _HomeScreenState extends State<HomeScreen> {
                                         onPressed: () async {
                                           DataSnapshot snapshot = await groupsRef.get();
                                           Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+
                                           if (groupsData != null && joinController.text.isNotEmpty) {
-                                            groupsData.forEach((key, value) async {
+                                            bool tokenFound = false;
+
+                                            groupsData.forEach((key, value) {
                                               String token = value['token'];
                                               if (token == joinController.text) {
+                                                tokenFound = true;
                                                 String groupId = key.toString();
                                                 String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                                await joinGroup(groupId, memberId, joinController.text);
+                                                joinGroup(groupId, memberId, joinController.text);
                                                 Navigator.pop(context);
                                                 joinController.clear();
 
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(
                                                     content: Text('Successfully joined group'),
-                                                    duration: Duration(seconds: 2), // Adjust the duration as needed
+                                                    duration: Duration(seconds: 2),
                                                   ),
                                                 );
                                                 fetchTodos();
-                                              } // else if(token != code){
-                                              //  Navigator.pop(context);
-                                              //   ScaffoldMessenger.of(context).showSnackBar(
-                                              //    SnackBar(
-                                              //      content: Text('Error joining group'),
-                                              //      duration: Duration(seconds: 2),
-                                              //   ),
-                                              //       ); }
+                                              }
                                             });
+                                            if (!tokenFound) {
+                                              Navigator.pop(context);
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                SnackBar(
+                                                  content: Text('Error joining group: Invalid token'),
+                                                  duration: Duration(seconds: 2),
+                                                ),
+                                              );
+                                              joinController.clear();
+                                            }
                                           }
                                         },
                                       ),
+
 
                                     ],
                                   );
@@ -555,6 +564,7 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: _todos.length,
           itemBuilder: (BuildContext context, int index) {
             var todo = _todos[index];
+            String assignedmembername = todo.assignedMemberName;
             //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
             return Slidable(
               endActionPane: ActionPane(
@@ -621,74 +631,71 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ); },
                   );
-                    highlight = !highlight;
                 },
-                child: SmoothHighlight(
-                  color: highlight? Colors.indigoAccent : Colors.transparent,
-                  child: Container(
-                    padding: EdgeInsets.all(4),
-                    margin: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                        color: Colors.blueGrey[700],
-                        borderRadius: BorderRadius.circular(10)),
-                    child: ListTile(
-                      leading: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.blueGrey[900],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Text(
-                            todo.assignedMemberName,
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
+                child: Container(
+                  padding: EdgeInsets.all(4),
+                  margin: EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: Colors.blueGrey[700],
+                      borderRadius: BorderRadius.circular(10)),
+                  child: ListTile(
+                    leading: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.blueGrey[900],
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      title: Wrap(
-                        children: [
-                          Text(
-                            todo.task,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                              decoration:
-                              todo.completed
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
-                            ),
-                          ),
-                        ],
-                      ),
-                      subtitle: Padding(
-                        padding: EdgeInsets.only(left: 4.0),
+                      child: Padding(
+                        padding: EdgeInsets.all(8.0),
                         child: Text(
-                          todo.createdAt,
+              FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
+              todo.assignedMemberName,
                           style: TextStyle(color: Colors.white),
                         ),
                       ),
-                      trailing: Theme(
-                        data: this.mounted? Theme.of(context).copyWith(
-                          unselectedWidgetColor: Colors.grey[300],
-                        ): null!,
-                        child: Checkbox(
-                          value: todo.completed,
-                          onChanged: (bool? value) async {
-                            if (await _isAssignedUser(todo.assignedUserId)) {
-                              setState(() {
-                                todo.completed = value ?? false;
-                              });
-                              _todoService.updateTodo(
-                                _auth.getCurrentUser().uid,
-                                todo.taskId,
-                                value!,
-                              );
-                            } else {
-                              notAllowed();
-                            }
-                          },
+                    ),
+                    title: Wrap(
+                      children: [
+                        Text(
+                          todo.task,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            decoration:
+                            todo.completed
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
                         ),
+                      ],
+                    ),
+                    subtitle: Padding(
+                      padding: EdgeInsets.only(left: 4.0),
+                      child: Text(
+                        todo.createdAt,
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    trailing: Theme(
+                      data: this.mounted? Theme.of(context).copyWith(
+                        unselectedWidgetColor: Colors.grey[300],
+                      ): null!,
+                      child: Checkbox(
+                        value: todo.completed,
+                        onChanged: (bool? value) async {
+                          if (await _isAssignedUser(todo.assignedUserId)) {
+                            setState(() {
+                              todo.completed = value ?? false;
+                            });
+                            _todoService.updateTodo(
+                              _auth.getCurrentUser().uid,
+                              todo.taskId,
+                              value!,
+                            );
+                          } else {
+                            notAllowed();
+                          }
+                        },
                       ),
                     ),
                   ),

@@ -22,7 +22,6 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
    String groupToken = '';
    String groupName = '';
    bool reload = false;
-   bool highlight = false;
 
   @override
   void initState() {
@@ -335,63 +334,59 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                         ],
                                       );
                                     });
-                                      highlight = !highlight;
                                   },
-                  child: SmoothHighlight(
-                    color: highlight? Colors.indigoAccent : Colors.transparent,
-                    child: Container(
-                            margin: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: ListTile(
-                              title: FutureBuilder(
-                                future: FirebaseDatabase.instance
-                                    .ref('users').child(stringMemberIds[index]).child('username').get(),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                  child: Container(
+                          margin: EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: ListTile(
+                            title: FutureBuilder(
+                              future: FirebaseDatabase.instance
+                                  .ref('users').child(stringMemberIds[index]).child('username').get(),
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return Text(
+                                    'Loading...',
+                                    style: TextStyle(color: Colors.white),
+                                  );
+                                } else if (snapshot.hasData) {
+                                  final dataSnapshot = snapshot.data! as DataSnapshot;
+                                  String username = dataSnapshot.value.toString();
+                         bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
+
+                         if (isAdmin && isCurrentUser) {
                                     return Text(
-                                      'Loading...',
+                                      '$username (Admin) (You)',
                                       style: TextStyle(color: Colors.white),
                                     );
-                                  } else if (snapshot.hasData) {
-                                    final dataSnapshot = snapshot.data! as DataSnapshot;
-                                    String username = dataSnapshot.value.toString();
-                           bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
-
-                           if (isAdmin && isCurrentUser) {
-                                      return Text(
-                                        '$username (Admin) (You)',
-                                        style: TextStyle(color: Colors.white),
-                                      );
-                                    } else if (isAdmin) {
-                                      return Text(
-                                        '$username (Admin)',
-                                        style: TextStyle(color: Colors.white),
-                                      );
-                                    } else if (isCurrentUser) {
-                                      return Text(
-                                        '$username (You)',
-                                        style: TextStyle(color: Colors.white),
-                                      );
-                                    } else {
-                                      return Text(
-                                        username,
-                                        style: TextStyle(color: Colors.white),
-                                      );
-                                    }
+                                  } else if (isAdmin) {
+                                    return Text(
+                                      '$username (Admin)',
+                                      style: TextStyle(color: Colors.white),
+                                    );
+                                  } else if (isCurrentUser) {
+                                    return Text(
+                                      '$username (You)',
+                                      style: TextStyle(color: Colors.white),
+                                    );
                                   } else {
                                     return Text(
-                                      'No member',
+                                      username,
                                       style: TextStyle(color: Colors.white),
                                     );
                                   }
-                                },
-                              ),
+                                } else {
+                                  return Text(
+                                    'No member',
+                                    style: TextStyle(color: Colors.white),
+                                  );
+                                }
+                              },
                             ),
                           ),
-                  ),
+                        ),
                       );
                     },
                   ),

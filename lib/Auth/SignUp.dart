@@ -41,7 +41,7 @@ class _SignUpState extends State<SignUp> {
     return Form(
       key: keyPass,
       child: Scaffold(
-        backgroundColor: Colors.blueGrey[900],
+        backgroundColor: Colors.white10,
         body: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 174, horizontal: 0),

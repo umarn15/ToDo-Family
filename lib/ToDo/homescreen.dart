@@ -305,7 +305,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           if (groupsData != null && joinController.text.isNotEmpty) {
                                             bool tokenFound = false;
 
-                                            groupsData.forEach((key, value) {
+                                            groupsData.forEach((key, value) async {
                                               String token = value['token'];
                                               if (token == joinController.text) {
                                                 tokenFound = true;
@@ -337,8 +337,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                           }
                                         },
                                       ),
-
-
                                     ],
                                   );
                                 },
@@ -376,55 +374,61 @@ class _HomeScreenState extends State<HomeScreen> {
                        child: Material(
                         child: Container(
                         decoration: BoxDecoration(
-                         color: Colors.black
+                         color: Colors.black87
                            ),
                             child: Padding(
                               padding: EdgeInsets.symmetric(vertical: 10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      IconButton(onPressed: (){
-                                        setState(() {
-                                          Navigator.pop(context);
-                                        });
-                                      }, icon:Icon(Icons.arrow_back_ios_new,
-                                        color: Colors.grey[200],)),
-                                      SizedBox(width: 12),
-                                      Text('Profile photo',
-                                        style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 20
-                                        ),),
-                                      SizedBox(width: 172),
-                                      GestureDetector(
-                                        onTap:() async {
-                                          final file = await imagePicker.pickNewImage();
-                                          if (file!= null){
-                                            setState(() {
-                                              pickedImage = file;
-                                              uploadImage(pickedImage);
-                                            });
-                                          }
-                                        },
-                                        child: Icon(Icons.edit,
-                                          size: 25,
-                                          color: Colors.white,),
-                                      )
-                                    ],
-                                  ),
-                                  Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 220, horizontal: 110),
-                                    child: userData!.imageLink != null?
-                                    CachedNetworkImage(imageUrl: userData!.imageLink,
-                                      placeholder: (context, url) => CircularProgressIndicator(
-                                        color: Colors.blueGrey[900],
-                                      ),) : Icon(Icons.person,
-                                      size: 120,
-                                      color: Colors.white,),
-                                  ),
-                                ],
+                              child: SingleChildScrollView(
+                                physics: NeverScrollableScrollPhysics(),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        IconButton(onPressed: (){
+                                          setState(() {
+                                            Navigator.pop(context);
+                                          });
+                                        }, icon:Icon(Icons.arrow_back_ios_new,
+                                          color: Colors.grey[200],)),
+                                        SizedBox(width: 12),
+                                        Text('Profile photo',
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 20
+                                          ),),
+                                        SizedBox(width: 172),
+                                        GestureDetector(
+                                          onTap:() async {
+                                            final file = await imagePicker.pickNewImage();
+                                            if (file!= null){
+                                              setState(() {
+                                                pickedImage = file;
+                                                uploadImage(pickedImage);
+                                              });
+                                            }
+                                          },
+                                          child: Icon(Icons.edit,
+                                            size: 25,
+                                            color: Colors.white,),
+                                        )
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 174, horizontal: 6),
+                                      child: userData!.imageLink != null?
+                                      ClipRRect(
+                                        borderRadius: BorderRadius.circular(6),
+                                        child: CachedNetworkImage(imageUrl: userData!.imageLink,
+                                          placeholder: (context, url) => CircularProgressIndicator(
+                                            color: Colors.blueGrey[900],
+                                          ),),
+                                      ) : Icon(Icons.person,
+                                        size: 120,
+                                        color: Colors.white,),
+                                    ),
+                                  ],
+                                ),
                               ),
                             )
                         ),
@@ -682,23 +686,22 @@ class _HomeScreenState extends State<HomeScreen> {
                       ): null!,
                       child: Checkbox(
                         value: todo.completed,
-                        onChanged: (bool? value) async {
-                          if (await _isAssignedUser(todo.assignedUserId)) {
-                            setState(() {
+                        onChanged: (bool? value) {
+                          String currentUserId = _auth.getCurrentUser().uid;
+                          if (currentUserId == todo.assignedUserId) {
                               todo.completed = value ?? false;
-                            });
-                            _todoService.updateTodo(
-                              _auth.getCurrentUser().uid,
-                              todo.taskId,
-                              value!,
-                            );
+                              _todoService.updateTodo(
+                                _auth.getCurrentUser().uid,
+                                todo.taskId,
+                                value!,
+                              );
                           } else {
                             notAllowed();
                           }
                         },
                       ),
                     ),
-                  ),
+              ),
                 ),
               ),
             );
@@ -717,7 +720,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // Functions
 
 
-//////// not working /////////////////
+
   Future<bool> CheckIfGroupExists(String groupName) async {
     DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
 
@@ -725,7 +728,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return snapshot.value != null;
   }
-  ////////////
+
 
   Future<void> fetchTodos() async {
     if (!mounted) return;
@@ -781,7 +784,6 @@ class _HomeScreenState extends State<HomeScreen> {
       print(error);
     }
   }
-
 
 
   void createGroup(String groupName, String adminId) {
@@ -1268,24 +1270,6 @@ class _HomeScreenState extends State<HomeScreen> {
   //  }
   // }
 
-////////////////// not working //////////////
-  Future<bool> checkGroupExists(String groupName) async {
-    DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
-
-    try {
-      DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
-
-      if (snapshot.value != null) {
-        return true;
-      } else {
-        return false;
-      }
-    } catch (error) {
-      print('Error checking group existence: $error');
-      return false;
-    }
-  }
-/////////////////////
 
   void notAllowed() {
     showDialog(

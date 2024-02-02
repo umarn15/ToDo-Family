@@ -6,7 +6,6 @@ import 'Login.dart';
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Check authentication state
   handleAuth() {
     return StreamBuilder<User?>(
       stream: _auth.authStateChanges(),
@@ -27,12 +26,10 @@ class AuthService {
     );
   }
 
-  // Sign out
   signOut() {
     _auth.signOut();
   }
 
-  // Get current user
   getCurrentUser() {
     return _auth.currentUser;
   }

@@ -53,6 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
   String MemberName = '';
   bool NotAdmin = true;
   bool firstTime = false;
+  bool admin = false;
+
   final imagePicker= myImagePicker();
   File? pickedImage;
   profileImage? userData;
@@ -878,15 +880,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<bool> _isAssignedUser(String assignedUserId) async {
-    String currentUserId = _auth.getCurrentUser().uid;
+ // Future<bool> _isAssignedUser(String assignedUserId) async {
+ //   String currentUserId = _auth.getCurrentUser().uid;
 
-    if (currentUserId == assignedUserId) {
-      return true;
-    }  else {
-      return false;
-    }
-  }
+ //   if (currentUserId == assignedUserId) {
+ //     return true;
+  //  }  else {
+  //    return false;
+  //  }
+  // }
 
 
   Future<bool> isAdmin(String groupid) async {
@@ -968,7 +970,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
-    bool isAdminuser = await isAdmin(GroupId);
+    bool isAdminUser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
 
     try {
@@ -1043,7 +1045,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Padding(
                                   padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
                                   child: Text(
-                                 groupName,
+                                    groupName ,
                                     style: TextStyle(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
@@ -1052,13 +1054,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                   ),
                                 ),
                                 IconButton(
-                                  onPressed: () {
+                                  onPressed: () async {
                                     setState(() {
                                       selectedGroupName = groupName;
                                       selectedGroupId = groupId;
                                       GroupId = selectedGroupId;
                                       isGroupVisible = !isGroupVisible;
                                       selected = false;
+                                    });
+                                    bool ISAdminUser = await isAdmin(GroupId);
+                                    if(ISAdminUser) setState(() {
+                                      admin = true;
                                     });
                                     print(selectedGroupId);
                                   },
@@ -1093,7 +1099,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                         String MemberName = memberNames[index];
                                         return buildMemberTile(
                                        selectedMemberName == memberNames[index] && selected,
-                                    isCurrentUser?  '$MemberName (You)' : MemberName,
+                                    isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
+                                    '$MemberName (You)' // : admin? '$MemberName (Admin)'
+                                    : MemberName,
                                           memberIds[index],
                                             () async {
                                               bool isAdminUser = await isAdmin(GroupId);
@@ -1203,7 +1211,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
-  }
+    }
 
   Widget buildMemberTile(bool isChecked, String memberName, String memberId, VoidCallback tapped,
       VoidCallback notTapped) {

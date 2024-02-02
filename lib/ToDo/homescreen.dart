@@ -5,19 +5,16 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:smooth_highlight/smooth_highlight.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/Description.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:intl/intl.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key,});
@@ -90,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white10,
         appBar: AppBar(
           backgroundColor: Colors.cyan[900],
-          title: Text('Todo List'),
+          title: Text('To Do List'),
           actions: [
 
             // group list and members list screen
@@ -504,6 +501,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 // log out function
 
                  ListTile(
+                  onTap: (){
+               Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
+                  },
+                  leading: Icon(Icons.question_mark,
+                    color: Colors.white,
+                    size: 25,),
+                  title: Text('How to Use',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18
+                    ),),
+                ),
+                ListTile(
                   onTap: () {
                     showDialog(context: context, builder: (context) {
                       return AlertDialog(
@@ -548,19 +558,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: Colors.white,
                     size: 25,),
                   title: Text('Log Out',
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18
-                    ),),
-                ),
-                ListTile(
-                  onTap: (){
-               Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
-                  },
-                  leading: Icon(Icons.question_mark,
-                    color: Colors.white,
-                    size: 25,),
-                  title: Text('How to Use',
                     style: TextStyle(
                         color: Colors.white,
                         fontSize: 18
@@ -811,7 +808,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-  void createGroup(String groupName, String adminId) {
+  Future<void> createGroup(String groupName, String adminId) async {
     if (!mounted) return;
     setState(() {
       showDialog(
@@ -829,18 +826,23 @@ class _HomeScreenState extends State<HomeScreen> {
       adminId: true,
     };
 
-    groupsRef.child(groupId!).set({
-      'groupName': groupName,
-      'token': token,
-      'admins': {
-        adminId: true,
-      },
-      'members': members,
-    });
-    GroupIds.add(groupId);
-    print('Group IDs: $GroupIds');
-    print('Generated token: $token');
-    print(groupId);
+    try {
+      await groupsRef.child(groupId!).set({
+        'groupName': groupName,
+        'token': token,
+        'admins': {
+          adminId: true,
+        },
+        'members': members,
+      });
+
+    //  setState(() {
+        GroupIds.add(groupId);
+      // });
+    } catch (e) {
+      print('Error creating group: $e');
+    }
+
     if (!mounted) return;
     Navigator.pop(context);
   }
@@ -990,7 +992,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
-    bool isAdminUser = await isAdmin(GroupId);
+   // bool isAdminUser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
     Map<String, String> userGroupData = {};
 
@@ -1429,10 +1431,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<List<Widget>> _buildGroupWidgets() async {
     List<Widget> widgets = [];
+   // fetchGroupDetails();
 
     for (var entry in groupDetails.entries) {
       bool isMember = await isUserMember(entry.key);
-      if (isMember) {
+      if (isMember ) {
         widgets.add(
           GestureDetector(
             onTap: () async {

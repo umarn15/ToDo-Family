@@ -46,7 +46,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                        padding: EdgeInsets.fromLTRB(134, 128, 86, 40),
+                        padding: EdgeInsets.fromLTRB(134, 118, 86, 40),
                         child: Image.asset('lib/Assets/user.png',
                             height: 142)
                     ),

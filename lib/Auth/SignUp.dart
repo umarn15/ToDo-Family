@@ -45,7 +45,7 @@ class _SignUpState extends State<SignUp> {
           backgroundColor: Colors.white10,
           body: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 174, horizontal: 0),
+              padding: EdgeInsets.symmetric(vertical: 166, horizontal: 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

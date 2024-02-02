@@ -968,20 +968,20 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
 
-
   Future<void> _addTodoDialog(BuildContext context) async {
     bool isAdminUser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
+    Map<String, String> userGroupData = {};
 
     try {
       DataSnapshot snapshot = await groupsRef.get();
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
       if (groupsData != null) {
-        groupsData.forEach((key, value){
-          String groupId = key.toString();
-          String groupName = value['groupName'].toString();
-          groupData[groupId] = groupName;
+        groupData.forEach((groupId, groupName) async {
+          if (await isUserMember(GroupId)) {
+            userGroupData[groupId] = groupName;
+          }
         });
       }
     } catch (error) {
@@ -1034,7 +1034,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 8),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: groupData.entries.map((entry) {
+                      children: userGroupData.entries.map((entry) {
                         String groupId = entry.key;
                         String groupName = entry.value;
                         return Column(

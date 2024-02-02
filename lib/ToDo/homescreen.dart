@@ -54,6 +54,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool NotAdmin = true;
   bool firstTime = false;
   bool admin = false;
+  bool noData = false;
 
   final imagePicker= myImagePicker();
   File? pickedImage;
@@ -63,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     fetchTodos();
-    Future.delayed(Duration(milliseconds: 1400),(){
+    Future.delayed(Duration(milliseconds: 1200),(){
      // if (!mounted) return;
       setState(() {
         initLoading = false;
@@ -206,6 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 createGroup(groupController.text,
                                                     FirebaseAuth.instance.currentUser!.uid);
                                                 fetchGroupDetails();
+                                                noData = false;
                                                 groupController.clear();
                                               });
                                               Navigator.pop(context);
@@ -315,6 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                   joinGroup(groupId, memberId, joinController.text);
                                                   fetchGroupDetails();
+                                                  noData = false;
                                                //   fetchTodos();
                                                   joinController.clear();
                                                 });
@@ -985,6 +988,9 @@ class _HomeScreenState extends State<HomeScreen> {
           bool isMember = await isUsermember(groupId);
           if (isMember) {
             userGroupData[groupId] = groupName;
+            noData = true;
+          } else {
+            noData = false;
           }
         });
       }
@@ -1031,7 +1037,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: 136),
                       child: Text(
-                        groupDetails.values.isNotEmpty? 'Select member:' : 'Create a group to select member.',
+                        noData? 'Select member:' : !noData? 'Create a group to select member.' :
+                        '',
                         style: TextStyle(color: Colors.white, fontSize: 17),
                       ),
                     ),

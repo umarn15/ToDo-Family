@@ -1035,7 +1035,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 136),
+                      padding: EdgeInsets.symmetric(horizontal: noData? 136 : 56),
                       child: Text(
                         noData? 'Select member:' : !noData? 'Create a group to select member.' :
                         '',

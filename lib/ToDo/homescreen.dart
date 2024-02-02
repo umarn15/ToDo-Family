@@ -978,8 +978,12 @@ class _HomeScreenState extends State<HomeScreen> {
       Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
       if (groupsData != null) {
-        groupData.forEach((groupId, groupName) async {
-          if (await isUserMember(GroupId)) {
+        await Future.forEach(groupsData.entries, (entry) async {
+          String groupId = entry.key.toString();
+          String groupName = entry.value['groupName'].toString();
+
+          bool isMember = await isUsermember(groupId);
+          if (isMember) {
             userGroupData[groupId] = groupName;
           }
         });

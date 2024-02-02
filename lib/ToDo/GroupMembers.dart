@@ -87,319 +87,321 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        leading: reload? SizedBox() : GestureDetector(
-            onTap: (){
-              Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
-              => HomeScreen()), (route) => false);
-            },
-            child: Icon(Icons.arrow_back,
-              color: Colors.white,)),
-        backgroundColor: Colors.blueGrey[900],
-        title:
-            Text(groupName),
-          actions: [
-            IconButton(onPressed: (){
-                        showDialog(context: context, builder: (context){
-                          return AlertDialog(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(18)
-                            ),
-                            backgroundColor: Colors.blueGrey[900],
-                            content: Text('Exit group?',
-                              style: TextStyle(
-                                  fontSize: 20,
-                                  color: Colors.white
-                              ),),
-                            actions: [
-                              TextButton(onPressed: (){
-                                Navigator.pop(context);
-                              }, child: Text('No',
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(
+          leading: reload? SizedBox() : GestureDetector(
+              onTap: (){
+                Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
+                => HomeScreen()), (route) => false);
+              },
+              child: Icon(Icons.arrow_back,
+                color: Colors.white,)),
+          backgroundColor: Colors.blueGrey[900],
+          title:
+              Text(groupName),
+            actions: [
+              IconButton(onPressed: (){
+                          showDialog(context: context, builder: (context){
+                            return AlertDialog(
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18)
+                              ),
+                              backgroundColor: Colors.blueGrey[900],
+                              content: Text('Exit group?',
                                 style: TextStyle(
-                                    color: Colors.grey[300],
-                                    fontSize: 16
-                                ),)),
-                              TextButton(onPressed: () async {
-                                DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
-                                DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
-                                bool admin = snapshot.value != null && snapshot.value == true;
-                                String memberId = FirebaseAuth.instance.currentUser!.uid;
-                               if(admin){
-                                   deleteGroup(widget.groupId);
-                                   Navigator.pushAndRemoveUntil(context,
-                                       MaterialPageRoute(
-                                           builder: (context) => HomeScreen()), (
-                                           route) => false);
-                                   widget.fetchtodos;
-                               } else {
-                                   exitGroup(widget.groupId, memberId);
-                                   Navigator.pushAndRemoveUntil(context,
-                                       MaterialPageRoute(
-                                           builder: (context) => HomeScreen()), (
-                                           route) => false);
-                                   widget.fetchtodos;
-                               }  }, child: Text('Yes',
-                                style: TextStyle(
-                                    color: Colors.grey[300],
-                                    fontSize: 16
-                                ),))
-                            ],
-                          );
-                        });
-                      }, icon: Icon(Icons.exit_to_app_rounded)),
-            IconButton(onPressed: (){
-              showDialog(context: context, builder: (context){
-                return AlertDialog(
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18)
-                  ),
-                  backgroundColor: Colors.blueGrey[900],
-                  content: Text('Are you sure you want delete this group?',
-                    style: TextStyle(
-                        fontSize: 20,
-                        color: Colors.white
-                    ),),
-                  actions: [
-                    TextButton(onPressed: (){
-                      Navigator.pop(context);
-                    }, child: Text('No',
+                                    fontSize: 20,
+                                    color: Colors.white
+                                ),),
+                              actions: [
+                                TextButton(onPressed: (){
+                                  Navigator.pop(context);
+                                }, child: Text('No',
+                                  style: TextStyle(
+                                      color: Colors.grey[300],
+                                      fontSize: 16
+                                  ),)),
+                                TextButton(onPressed: () async {
+                                  DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                                  DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                                  bool admin = snapshot.value != null && snapshot.value == true;
+                                  String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                 if(admin){
+                                     deleteGroup(widget.groupId);
+                                     Navigator.pushAndRemoveUntil(context,
+                                         MaterialPageRoute(
+                                             builder: (context) => HomeScreen()), (
+                                             route) => false);
+                                     widget.fetchtodos;
+                                 } else {
+                                     exitGroup(widget.groupId, memberId);
+                                     Navigator.pushAndRemoveUntil(context,
+                                         MaterialPageRoute(
+                                             builder: (context) => HomeScreen()), (
+                                             route) => false);
+                                     widget.fetchtodos;
+                                 }  }, child: Text('Yes',
+                                  style: TextStyle(
+                                      color: Colors.grey[300],
+                                      fontSize: 16
+                                  ),))
+                              ],
+                            );
+                          });
+                        }, icon: Icon(Icons.exit_to_app_rounded)),
+              IconButton(onPressed: (){
+                showDialog(context: context, builder: (context){
+                  return AlertDialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)
+                    ),
+                    backgroundColor: Colors.blueGrey[900],
+                    content: Text('Are you sure you want delete this group?',
                       style: TextStyle(
-                          color: Colors.grey[300],
-                          fontSize: 16
-                      ),)),
-                    TextButton(onPressed: () async {
-                   DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
-                      DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
-                      bool admin = snapshot.value != null && snapshot.value == true;
-                      bool noAdmin = snapshot.value == null && snapshot.value == false;
-                      if(admin || noAdmin) {
-                        deleteGroup(widget.groupId);
-                        Navigator.pushAndRemoveUntil(context,
-                            MaterialPageRoute(
-                                builder: (context) => HomeScreen()), (
-                                route) => false);
-                        widget.fetchtodos;
-                      } else {
+                          fontSize: 20,
+                          color: Colors.white
+                      ),),
+                    actions: [
+                      TextButton(onPressed: (){
                         Navigator.pop(context);
-                        showDialog(context: context, builder: (context){
-                          return AlertDialog(
-                            backgroundColor: Colors.blueGrey[800],
-                            content: Text('You are not authorized to perform this task',
-                              style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            actions: [
-                              TextButton(onPressed: (){
-                                Navigator.pop(context);
-                              }, child: Text('Ok',
+                      }, child: Text('No',
+                        style: TextStyle(
+                            color: Colors.grey[300],
+                            fontSize: 16
+                        ),)),
+                      TextButton(onPressed: () async {
+                     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                        DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                        bool admin = snapshot.value != null && snapshot.value == true;
+                        bool noAdmin = snapshot.value == null && snapshot.value == false;
+                        if(admin || noAdmin) {
+                          deleteGroup(widget.groupId);
+                          Navigator.pushAndRemoveUntil(context,
+                              MaterialPageRoute(
+                                  builder: (context) => HomeScreen()), (
+                                  route) => false);
+                          widget.fetchtodos;
+                        } else {
+                          Navigator.pop(context);
+                          showDialog(context: context, builder: (context){
+                            return AlertDialog(
+                              backgroundColor: Colors.blueGrey[800],
+                              content: Text('You are not authorized to perform this task',
                                 style: TextStyle(
                                     color: Colors.white
-                                ),))
-                            ],
-                          );
-                        });
-                      } }, child: Text('Yes',
-                      style: TextStyle(
-                          color: Colors.grey[300],
-                          fontSize: 16
-                      ),))
-                  ],
-                );
-              });
-            }, icon: Icon(Icons.delete))
-        ],
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children:[
-        Padding(
-          padding: EdgeInsets.only(top: 12, bottom: 8, left: 16, right: 6),
-          child: Row(
-            children: [
-              Text('Group code: $groupToken',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 17
-                ),),
-              SizedBox(width: 6,),
-              InkWell(
-                  onTap: () async {
-                    await Clipboard.setData(ClipboardData(text: groupToken));
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Copied'),
-                      duration: Duration(seconds: 2))
-                    );
-                  },
-                  child: Icon(Icons.copy, color : Colors.white))
-            ],
-          ),
+                                ),),
+                              actions: [
+                                TextButton(onPressed: (){
+                                  Navigator.pop(context);
+                                }, child: Text('Ok',
+                                  style: TextStyle(
+                                      color: Colors.white
+                                  ),))
+                              ],
+                            );
+                          });
+                        } }, child: Text('Yes',
+                        style: TextStyle(
+                            color: Colors.grey[300],
+                            fontSize: 16
+                        ),))
+                    ],
+                  );
+                });
+              }, icon: Icon(Icons.delete))
+          ],
         ),
-            FutureBuilder(
-            future: Future.wait([
-              FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('members').get(),
-              FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('admins').get(),
-            ]),
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return Center(child: CircularProgressIndicator(
-                  color: Colors.white,
-                ));
-              } else if (snapshot.hasData) {
-                final membersSnapshot = snapshot.data![0] as DataSnapshot;
-                final adminsSnapshot = snapshot.data![1] as DataSnapshot;
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children:[
+          Padding(
+            padding: EdgeInsets.only(top: 12, bottom: 8, left: 16, right: 6),
+            child: Row(
+              children: [
+                Text('Group code: $groupToken',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 17
+                  ),),
+                SizedBox(width: 6,),
+                InkWell(
+                    onTap: () async {
+                      await Clipboard.setData(ClipboardData(text: groupToken));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Copied'),
+                        duration: Duration(seconds: 2))
+                      );
+                    },
+                    child: Icon(Icons.copy, color : Colors.white))
+              ],
+            ),
+          ),
+              FutureBuilder(
+              future: Future.wait([
+                FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('members').get(),
+                FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('admins').get(),
+              ]),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator(
+                    color: Colors.white,
+                  ));
+                } else if (snapshot.hasData) {
+                  final membersSnapshot = snapshot.data![0] as DataSnapshot;
+                  final adminsSnapshot = snapshot.data![1] as DataSnapshot;
 
-                Map<dynamic, dynamic> membersData =
-                membersSnapshot.value as Map<dynamic, dynamic>;
-                Map<dynamic, dynamic> adminsData =
-                adminsSnapshot.value as Map<dynamic, dynamic>;
-                List<dynamic> memberIds = membersData.keys.toList();
-                List<String> stringMemberIds = memberIds.cast<String>();
+                  Map<dynamic, dynamic> membersData =
+                  membersSnapshot.value as Map<dynamic, dynamic>;
+                  Map<dynamic, dynamic> adminsData =
+                  adminsSnapshot.value as Map<dynamic, dynamic>;
+                  List<dynamic> memberIds = membersData.keys.toList();
+                  List<String> stringMemberIds = memberIds.cast<String>();
 
-                return Padding(
-                  padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: stringMemberIds.length,
-                    itemBuilder: (context, index) {
-                      bool isAdmin = adminsData.containsKey(stringMemberIds[index]);
-                return GestureDetector(
-                        onLongPress: () {
-                                    showDialog(context: context, builder: (context){
-                                      return AlertDialog(
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(18)
-                                        ),
-                                        backgroundColor: Colors.blueGrey[900],
-                                        content: Text('Remove member?',
-                                          style: TextStyle(
-                                              fontSize: 20,
-                                              color: Colors.white
-                                          ),),
-                                        actions: [
-                                          TextButton(onPressed: (){
-                                            Navigator.pop(context);
-                                          }, child: Text('No',
+                  return Padding(
+                    padding: EdgeInsets.fromLTRB(12, 14, 12, 12),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: stringMemberIds.length,
+                      itemBuilder: (context, index) {
+                        bool isAdmin = adminsData.containsKey(stringMemberIds[index]);
+                  return GestureDetector(
+                          onLongPress: () {
+                                      showDialog(context: context, builder: (context){
+                                        return AlertDialog(
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(18)
+                                          ),
+                                          backgroundColor: Colors.blueGrey[900],
+                                          content: Text('Remove member?',
                                             style: TextStyle(
-                                                color: Colors.grey[300],
-                                                fontSize: 16
-                                            ),)),
-                                          TextButton(onPressed: () async {
-                          DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
-                          DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
-                                            bool admin = snapshot.value != null && snapshot.value == true;
-                                            if(admin) {
-                                              String memberId = stringMemberIds[index];
-                                              removeMember(
-                                                  widget.groupId, memberId,
-                                                  currentUserId);
-                                              Navigator.pushAndRemoveUntil(
-                                                  context,
-                                                  MaterialPageRoute(
-                                                      builder: (context) =>
-                                                          GroupMembersScreen(
-                                                              widget.groupId,
-                                                          widget.fetchtodos)), (
-                                                  route) => false);
-                                              reload = true;
-                                              widget.fetchtodos;
-                                            } else {
+                                                fontSize: 20,
+                                                color: Colors.white
+                                            ),),
+                                          actions: [
+                                            TextButton(onPressed: (){
                                               Navigator.pop(context);
-                                              showDialog(context: context, builder: (context){
-                                                return AlertDialog(
-                                                  backgroundColor: Colors.blueGrey[800],
-                                                  content: Text('You are not authorized to remove members',
-                                                  style: TextStyle(
-                                                    color: Colors.white
-                                                  ),),
-                                                  actions: [
-                                                    TextButton(onPressed: (){
-                                                      Navigator.pop(context);
-                                                    }, child: Text('Ok',
+                                            }, child: Text('No',
+                                              style: TextStyle(
+                                                  color: Colors.grey[300],
+                                                  fontSize: 16
+                                              ),)),
+                                            TextButton(onPressed: () async {
+                            DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
+                            DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
+                                              bool admin = snapshot.value != null && snapshot.value == true;
+                                              if(admin) {
+                                                String memberId = stringMemberIds[index];
+                                                removeMember(
+                                                    widget.groupId, memberId,
+                                                    currentUserId);
+                                                Navigator.pushAndRemoveUntil(
+                                                    context,
+                                                    MaterialPageRoute(
+                                                        builder: (context) =>
+                                                            GroupMembersScreen(
+                                                                widget.groupId,
+                                                            widget.fetchtodos)), (
+                                                    route) => false);
+                                                reload = true;
+                                                widget.fetchtodos;
+                                              } else {
+                                                Navigator.pop(context);
+                                                showDialog(context: context, builder: (context){
+                                                  return AlertDialog(
+                                                    backgroundColor: Colors.blueGrey[800],
+                                                    content: Text('You are not authorized to remove members',
                                                     style: TextStyle(
                                                       color: Colors.white
-                                                    ),))
-                                                  ],
-                                                );
-                                              });
-                                            }
-                                            }, child: Text('Yes',
-                                            style: TextStyle(
-                                                color: Colors.grey[300],
-                                                fontSize: 16
-                                            ),))
-                                        ],
-                                      );
-                                    });
-                                  },
-                  child: Container(
-                          margin: EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: ListTile(
-                            title: FutureBuilder(
-                              future: FirebaseDatabase.instance
-                                  .ref('users').child(stringMemberIds[index]).child('username').get(),
-                              builder: (context, snapshot) {
-                                if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return Text(
-                                    'Loading...',
-                                    style: TextStyle(color: Colors.white),
-                                  );
-                                } else if (snapshot.hasData) {
-                                  final dataSnapshot = snapshot.data! as DataSnapshot;
-                                  String username = dataSnapshot.value.toString();
-                         bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
+                                                    ),),
+                                                    actions: [
+                                                      TextButton(onPressed: (){
+                                                        Navigator.pop(context);
+                                                      }, child: Text('Ok',
+                                                      style: TextStyle(
+                                                        color: Colors.white
+                                                      ),))
+                                                    ],
+                                                  );
+                                                });
+                                              }
+                                              }, child: Text('Yes',
+                                              style: TextStyle(
+                                                  color: Colors.grey[300],
+                                                  fontSize: 16
+                                              ),))
+                                          ],
+                                        );
+                                      });
+                                    },
+                    child: Container(
+                            margin: EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: ListTile(
+                              title: FutureBuilder(
+                                future: FirebaseDatabase.instance
+                                    .ref('users').child(stringMemberIds[index]).child('username').get(),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState == ConnectionState.waiting) {
+                                    return Text(
+                                      'Loading...',
+                                      style: TextStyle(color: Colors.white),
+                                    );
+                                  } else if (snapshot.hasData) {
+                                    final dataSnapshot = snapshot.data! as DataSnapshot;
+                                    String username = dataSnapshot.value.toString();
+                           bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == stringMemberIds[index];
 
-                         if (isAdmin && isCurrentUser) {
-                                    return Text(
-                                      '$username (Admin) (You)',
-                                      style: TextStyle(color: Colors.white),
-                                    );
-                                  } else if (isAdmin) {
-                                    return Text(
-                                      '$username (Admin)',
-                                      style: TextStyle(color: Colors.white),
-                                    );
-                                  } else if (isCurrentUser) {
-                                    return Text(
-                                      '$username (You)',
-                                      style: TextStyle(color: Colors.white),
-                                    );
+                           if (isAdmin && isCurrentUser) {
+                                      return Text(
+                                        '$username (Admin) (You)',
+                                        style: TextStyle(color: Colors.white),
+                                      );
+                                    } else if (isAdmin) {
+                                      return Text(
+                                        '$username (Admin)',
+                                        style: TextStyle(color: Colors.white),
+                                      );
+                                    } else if (isCurrentUser) {
+                                      return Text(
+                                        '$username (You)',
+                                        style: TextStyle(color: Colors.white),
+                                      );
+                                    } else {
+                                      return Text(
+                                        username,
+                                        style: TextStyle(color: Colors.white),
+                                      );
+                                    }
                                   } else {
                                     return Text(
-                                      username,
+                                      'No member',
                                       style: TextStyle(color: Colors.white),
                                     );
                                   }
-                                } else {
-                                  return Text(
-                                    'No member',
-                                    style: TextStyle(color: Colors.white),
-                                  );
-                                }
-                              },
+                                },
+                              ),
                             ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-                );
-              } else {
-                return Center(child: Text('No members',
-                style: TextStyle(
-                  color: Colors.white
-                ),));
-              }
-            },
-          ),
-     ] ),
+                        );
+                      },
+                    ),
+                  );
+                } else {
+                  return Center(child: Text('No members',
+                  style: TextStyle(
+                    color: Colors.white
+                  ),));
+                }
+              },
+            ),
+       ] ),
+        ),
       ),
     );
   }

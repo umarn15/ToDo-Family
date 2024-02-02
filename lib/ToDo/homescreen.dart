@@ -8,6 +8,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:smooth_highlight/smooth_highlight.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
+import 'package:untitled/Description.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/ToDoService.dart';
 import 'package:untitled/ToDo/Token.dart';
@@ -84,642 +85,659 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white10,
-      appBar: AppBar(
-        backgroundColor: Colors.cyan[900],
-        title: Text('Todo List'),
-        actions: [
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.white10,
+        appBar: AppBar(
+          backgroundColor: Colors.cyan[900],
+          title: Text('Todo List'),
+          actions: [
 
-          // group list and members list screen
+            // group list and members list screen
 
-          IconButton(
-            onPressed: () async {
-              await _showGroupDialog();},
-            icon: Icon(Icons.group),),
+            IconButton(
+              onPressed: () async {
+                await _showGroupDialog();},
+              icon: Icon(Icons.group),),
 
 
-          // create/join groups screen
+            // create/join groups screen
 
-          IconButton(onPressed: () async {
-            showDialog(context: context, builder: (context) {
-              return Scaffold(
-                backgroundColor: Colors.black,
-                appBar: AppBar(
-                  backgroundColor: Colors.blueGrey[900],
-                  title: Text('Join Groups'),
-                ),
-                body: Center(
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 96.0),
-                      child: Column(
-                        children: [
-                          MaterialButton(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6)
-                            ),
-                            color: Colors.blueGrey[800],
-                            onPressed: () {
-                              showDialog(
-                                barrierDismissible: false,
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    backgroundColor: Colors.blueGrey[800],
-                                    title: Text('Create Group',
-                                      style: TextStyle(
-                                          color: Colors.white
-                                      ),),
-                                    content: TextField(
-                                      cursorColor: Colors.white,
-                                      style: TextStyle(
-                                          color: Colors.white
-                                      ),
-                                      controller: groupController,
-                                      decoration: InputDecoration(
-                                        hintText: "Enter group name",
-                                        hintStyle: TextStyle(
-                                          color: Colors.grey[200],
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                12),
-                                            borderSide: BorderSide(
-                                                color: Colors.blueGrey)
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                12),
-                                            borderSide: BorderSide(
-                                                color: Colors.blueGrey)
-                                        ),),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        child: Text('CANCEL',
+            IconButton(onPressed: () async {
+              showDialog(context: context, builder: (context) {
+                return SafeArea(
+                  child: Scaffold(
+                    backgroundColor: Colors.black,
+                    appBar: AppBar(
+                      backgroundColor: Colors.blueGrey[900],
+                      title: Text('Join Groups'),
+                    ),
+                    body: Center(
+                      child: SingleChildScrollView(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 96.0),
+                          child: Column(
+                            children: [
+                              MaterialButton(
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6)
+                                ),
+                                color: Colors.blueGrey[800],
+                                onPressed: () {
+                                  showDialog(
+                                    barrierDismissible: false,
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: Colors.blueGrey[800],
+                                        title: Text('Create Group',
                                           style: TextStyle(
                                               color: Colors.white
                                           ),),
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          groupController.clear();
-                                        },
-                                      ),
-                                      TextButton(
-                                          child: Text('CREATE',
-                                            style: TextStyle(
-                                                color: Colors.white
+                                        content: TextField(
+                                          cursorColor: Colors.white,
+                                          style: TextStyle(
+                                              color: Colors.white
+                                          ),
+                                          controller: groupController,
+                                          decoration: InputDecoration(
+                                            hintText: "Enter group name",
+                                            hintStyle: TextStyle(
+                                              color: Colors.grey[200],
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(
+                                                    12),
+                                                borderSide: BorderSide(
+                                                    color: Colors.blueGrey)
+                                            ),
+                                            focusedBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(
+                                                    12),
+                                                borderSide: BorderSide(
+                                                    color: Colors.blueGrey)
                                             ),),
-                                          onPressed: () async {
-                                            bool groupExists = await CheckIfGroupExists(groupController.text);
-                                            if (groupExists && groupController.text.isNotEmpty) {
-                                              showDialog(
-                                                context: context,
-                                                builder: (BuildContext context) {
-                                                  return AlertDialog(
-                                                    backgroundColor: Colors.blueGrey[800],
-                                                    title: Text(
-                                                      'Error',
-                                                      style: TextStyle(color: Colors.white),
-                                                    ),
-                                                    content: Text(
-                                                      'Group name already exists. Please choose a different name.',
-                                                      style: TextStyle(color: Colors.white),
-                                                    ),
-                                                    actions: [
-                                                      TextButton(
-                                                        child: Text(
-                                                          'OK',
+                                        ),
+                                        actions: [
+                                          TextButton(
+                                            child: Text('CANCEL',
+                                              style: TextStyle(
+                                                  color: Colors.white
+                                              ),),
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                              groupController.clear();
+                                            },
+                                          ),
+                                          TextButton(
+                                              child: Text('CREATE',
+                                                style: TextStyle(
+                                                    color: Colors.white
+                                                ),),
+                                              onPressed: () async {
+                                                bool groupExists = await CheckIfGroupExists(groupController.text);
+                                                if (groupExists && groupController.text.isNotEmpty) {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (BuildContext context) {
+                                                      return AlertDialog(
+                                                        backgroundColor: Colors.blueGrey[800],
+                                                        title: Text(
+                                                          'Error',
                                                           style: TextStyle(color: Colors.white),
                                                         ),
-                                                        onPressed: () {
-                                                          Navigator.pop(context);
-                                                        },
-                                                      ),
-                                                    ],
+                                                        content: Text(
+                                                          'Group name already exists. Please choose a different name.',
+                                                          style: TextStyle(color: Colors.white),
+                                                        ),
+                                                        actions: [
+                                                          TextButton(
+                                                            child: Text(
+                                                              'OK',
+                                                              style: TextStyle(color: Colors.white),
+                                                            ),
+                                                            onPressed: () {
+                                                              Navigator.pop(context);
+                                                            },
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
                                                   );
-                                                },
-                                              );
-                                            }
-                                            else if(groupController.text.isNotEmpty && !groupExists){
-                                              setState(() {
-                                                createGroup(groupController.text,
-                                                    FirebaseAuth.instance.currentUser!.uid);
-                                                fetchGroupDetails();
-                                                noData = false;
-                                                groupController.clear();
-                                              });
-                                              Navigator.pop(context);
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text('Group created'),
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                            }
-                                            else if(groupController.text.isEmpty){
-                                              Navigator.pop(context);
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text('Group name can\'t be empty'),
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                            }
-                                          }
-                                      ),
-                                    ],
+                                                }
+                                                else if(groupController.text.isNotEmpty && !groupExists){
+                                                  setState(() {
+                                                    createGroup(groupController.text,
+                                                        FirebaseAuth.instance.currentUser!.uid);
+                                                    fetchGroupDetails();
+                                                    noData = false;
+                                                    groupController.clear();
+                                                  });
+                                                  Navigator.pop(context);
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('Group created'),
+                                                      duration: Duration(seconds: 2),
+                                                    ),
+                                                  );
+                                                }
+                                                else if(groupController.text.isEmpty){
+                                                  Navigator.pop(context);
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('Group name can\'t be empty'),
+                                                      duration: Duration(seconds: 2),
+                                                    ),
+                                                  );
+                                                }
+                                              }
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   );
                                 },
-                              );
-                            },
-                            child: Center(
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 12),
-                                child: Text('Create Group',
-                                  style: TextStyle(color: Colors.white),),
-                              ),
-                            ),),
-                          SizedBox(height: 14,),
-                          MaterialButton(
-                            shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(6)
-                            ),
-                            color: Colors.blueGrey[800],
-                            onPressed: () {
-                              showDialog(
-                                barrierDismissible: false,
-                                context: context,
-                                builder: (BuildContext context) {
-                                  return AlertDialog(
-                                    backgroundColor: Colors.blueGrey[800],
-                                    title: Text('Join Group',
-                                      style: TextStyle(
-                                          color: Colors.white
-                                      ),),
-                                    content: TextField(
-                                      cursorColor: Colors.white,
-                                      style: TextStyle(
-                                          color: Colors.white
-                                      ),
-                                      controller: joinController,
-                                      decoration: InputDecoration(
-                                        hintText: "Enter code",
-                                        hintStyle: TextStyle(
-                                          color: Colors.grey[200],
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                12),
-                                            borderSide: BorderSide(
-                                                color: Colors.blueGrey)
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                12),
-                                            borderSide: BorderSide(
-                                                color: Colors.blueGrey)
-                                        ),),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        child: Text('CANCEL',
+                                child: Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 12),
+                                    child: Text('Create Group',
+                                      style: TextStyle(color: Colors.white),),
+                                  ),
+                                ),),
+                              SizedBox(height: 14,),
+                              MaterialButton(
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(6)
+                                ),
+                                color: Colors.blueGrey[800],
+                                onPressed: () {
+                                  showDialog(
+                                    barrierDismissible: false,
+                                    context: context,
+                                    builder: (BuildContext context) {
+                                      return AlertDialog(
+                                        backgroundColor: Colors.blueGrey[800],
+                                        title: Text('Join Group',
                                           style: TextStyle(
                                               color: Colors.white
                                           ),),
-                                        onPressed: () {
-                                          Navigator.pop(context);
-                                          joinController.clear();
-                                        },
-                                      ),
-                                      TextButton(
-                                        child: Text(
-                                          'JOIN',
+                                        content: TextField(
+                                          cursorColor: Colors.white,
                                           style: TextStyle(
-                                            color: Colors.white,
+                                              color: Colors.white
                                           ),
+                                          controller: joinController,
+                                          decoration: InputDecoration(
+                                            hintText: "Enter code",
+                                            hintStyle: TextStyle(
+                                              color: Colors.grey[200],
+                                            ),
+                                            enabledBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(
+                                                    12),
+                                                borderSide: BorderSide(
+                                                    color: Colors.blueGrey)
+                                            ),
+                                            focusedBorder: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(
+                                                    12),
+                                                borderSide: BorderSide(
+                                                    color: Colors.blueGrey)
+                                            ),),
                                         ),
-                                        onPressed: () async {
-                                          DataSnapshot snapshot = await groupsRef.get();
-                                          Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
-
-                                          if (groupsData != null && joinController.text.isNotEmpty) {
-                                            bool tokenFound = false;
-
-                                            groupsData.forEach((key, value) async {
-                                              String token = value['token'];
-                                              if (token == joinController.text) {
-                                                setState(() {
-                                                  tokenFound = true;
-                                                  String groupId = key.toString();
-                                                  String memberId = FirebaseAuth.instance.currentUser!.uid;
-                                                  joinGroup(groupId, memberId, joinController.text);
-                                                  fetchGroupDetails();
-                                                  noData = false;
-                                               //   fetchTodos();
-                                                  joinController.clear();
-                                                });
-                                                Navigator.pop(context);
-
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  SnackBar(
-                                                    content: Text('Successfully joined group'),
-                                                    duration: Duration(seconds: 2),
-                                                  ),
-                                                );
-                                              }
-                                            });
-                                            if (!tokenFound) {
+                                        actions: [
+                                          TextButton(
+                                            child: Text('CANCEL',
+                                              style: TextStyle(
+                                                  color: Colors.white
+                                              ),),
+                                            onPressed: () {
                                               Navigator.pop(context);
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                SnackBar(
-                                                  content: Text('Error joining group: Invalid token'),
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
                                               joinController.clear();
-                                            }
-                                          }
-                                        },
-                                      ),
-                                    ],
+                                            },
+                                          ),
+                                          TextButton(
+                                            child: Text(
+                                              'JOIN',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                            onPressed: () async {
+                                              DataSnapshot snapshot = await groupsRef.get();
+                                              Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+
+                                              if (groupsData != null && joinController.text.isNotEmpty) {
+                                                bool tokenFound = false;
+
+                                                groupsData.forEach((key, value) async {
+                                                  String token = value['token'];
+                                                  if (token == joinController.text) {
+                                                    setState(() {
+                                                      tokenFound = true;
+                                                      String groupId = key.toString();
+                                                      String memberId = FirebaseAuth.instance.currentUser!.uid;
+                                                      joinGroup(groupId, memberId, joinController.text);
+                                                      fetchGroupDetails();
+                                                      noData = false;
+                                                   //   fetchTodos();
+                                                      joinController.clear();
+                                                    });
+                                                    Navigator.pop(context);
+
+                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                      SnackBar(
+                                                        content: Text('Successfully joined group'),
+                                                        duration: Duration(seconds: 2),
+                                                      ),
+                                                    );
+                                                  }
+                                                });
+                                                if (!tokenFound) {
+                                                  Navigator.pop(context);
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text('Error joining group: Invalid token'),
+                                                      duration: Duration(seconds: 2),
+                                                    ),
+                                                  );
+                                                  joinController.clear();
+                                                }
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      );
+                                    },
                                   );
                                 },
-                              );
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 12),
+                                  child: Center(
+                                    child: Text('Join Group',
+                                      style: TextStyle(color: Colors.white),),
+                                  ),
+                                ),),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              });
+            }, icon: Icon(Icons.group_add))
+          ],),
+        drawer: Drawer(
+          backgroundColor: Colors.cyan[900],
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DrawerHeader(child: Center(child: Column(
+                  children: [
+                    GestureDetector(
+                        onTap: () {
+                          userData!.imageLink != null? showDialog(context: context, builder: (context){
+                       return SafeArea(
+                         child: Material(
+                          child: Container(
+                          decoration: BoxDecoration(
+                           color: Colors.black87
+                             ),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                child: SingleChildScrollView(
+                                  physics: NeverScrollableScrollPhysics(),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          IconButton(onPressed: (){
+                                            setState(() {
+                                              Navigator.pop(context);
+                                            });
+                                          }, icon:Icon(Icons.arrow_back_ios_new,
+                                            color: Colors.grey[200],)),
+                                          SizedBox(width: 12),
+                                          Text('Profile photo',
+                                            style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 20
+                                            ),),
+                                          SizedBox(width: 172),
+                                          GestureDetector(
+                                            onTap:() async {
+                                              final file = await imagePicker.pickNewImage();
+                                              if (file!= null){
+                                                setState(() {
+                                                  pickedImage = file;
+                                                  uploadImage(pickedImage);
+                                                });
+                                              }
+                                            },
+                                            child: Icon(Icons.edit,
+                                              size: 25,
+                                              color: Colors.white,),
+                                          )
+                                        ],
+                                      ),
+                                      Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 174, horizontal: 6),
+                                        child: userData!.imageLink != null?
+                                        ClipRRect(
+                                          borderRadius: BorderRadius.circular(6),
+                                          child: CachedNetworkImage(imageUrl: userData!.imageLink,
+                                            placeholder: (context, url) => CircularProgressIndicator(
+                                              color: Colors.blueGrey[900],
+                                            ),),
+                                        ) : Icon(Icons.person,
+                                          size: 120,
+                                          color: Colors.white,),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )
+                          ),
+                         ),
+                       );
+                    }) :  null;
+                        },
+                      child: Stack(
+                        alignment: AlignmentDirectional.bottomEnd,
+                        children: [
+                          Container(
+                            clipBehavior: Clip.antiAliasWithSaveLayer,
+                            height: 90,
+                            width: 90,
+                            decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: Colors.blueGrey
+                            ),
+                            child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
+                              placeholder: (context, url) => CircularProgressIndicator(
+                                color: Colors.blueGrey[900],
+                              ),) : Icon(Icons.person,
+                              size: 80,),
+                          ),
+                          GestureDetector(
+                            onTap:() async {
+                              final file = await imagePicker.pickNewImage();
+                              if (file!= null){
+                                setState(() {
+                                  pickedImage = file;
+                                  uploadImage(pickedImage);
+                                });
+                              }
                             },
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 12),
-                              child: Center(
-                                child: Text('Join Group',
-                                  style: TextStyle(color: Colors.white),),
+                            child: Container(
+                              height: 28,
+                              width: 28,
+                              decoration:   BoxDecoration(
+                                  color: Colors.blueGrey[100],
+                                  shape: BoxShape.circle
                               ),
-                            ),),
+                              child: Icon(Icons.edit,
+                                size: 16,),),
+                          ),
+                        ], ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(top: 7),
+                      child: Wrap(
+                        children: [
+                          Text( MemberName != null? MemberName : 'ToDo Family',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 22
+                            ),)
                         ],
                       ),
-                    ),
-                  ),
-                ),
-              );
-            });
-          }, icon: Icon(Icons.group_add))
-        ],),
-      drawer: Drawer(
-        backgroundColor: Colors.cyan[900],
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              DrawerHeader(child: Center(child: Column(
-                children: [
-                  GestureDetector(
-                      onTap: () {
-                        userData!.imageLink != null? showDialog(context: context, builder: (context){
-                     return SafeArea(
-                       child: Material(
-                        child: Container(
-                        decoration: BoxDecoration(
-                         color: Colors.black87
-                           ),
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              child: SingleChildScrollView(
-                                physics: NeverScrollableScrollPhysics(),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        IconButton(onPressed: (){
-                                          setState(() {
-                                            Navigator.pop(context);
-                                          });
-                                        }, icon:Icon(Icons.arrow_back_ios_new,
-                                          color: Colors.grey[200],)),
-                                        SizedBox(width: 12),
-                                        Text('Profile photo',
-                                          style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 20
-                                          ),),
-                                        SizedBox(width: 172),
-                                        GestureDetector(
-                                          onTap:() async {
-                                            final file = await imagePicker.pickNewImage();
-                                            if (file!= null){
-                                              setState(() {
-                                                pickedImage = file;
-                                                uploadImage(pickedImage);
-                                              });
-                                            }
-                                          },
-                                          child: Icon(Icons.edit,
-                                            size: 25,
-                                            color: Colors.white,),
-                                        )
-                                      ],
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 174, horizontal: 6),
-                                      child: userData!.imageLink != null?
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(6),
-                                        child: CachedNetworkImage(imageUrl: userData!.imageLink,
-                                          placeholder: (context, url) => CircularProgressIndicator(
-                                            color: Colors.blueGrey[900],
-                                          ),),
-                                      ) : Icon(Icons.person,
-                                        size: 120,
-                                        color: Colors.white,),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
+                    )
+                  ],
+                ),),),
+
+                // log out function
+
+                 ListTile(
+                  onTap: () {
+                    showDialog(context: context, builder: (context) {
+                      return AlertDialog(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18)
                         ),
-                       ),
-                     );
-                  }) :  null;
-                      },
-                    child: Stack(
-                      alignment: AlignmentDirectional.bottomEnd,
-                      children: [
-                        Container(
-                          clipBehavior: Clip.antiAliasWithSaveLayer,
-                          height: 90,
-                          width: 90,
-                          decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.blueGrey
+                        backgroundColor: Colors.blueGrey[900],
+                        title: Text('Log Out',
+                          style: TextStyle(
+                            color: Colors.white,
                           ),
-                          child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
-                            placeholder: (context, url) => CircularProgressIndicator(
-                              color: Colors.blueGrey[900],
-                            ),) : Icon(Icons.person,
-                            size: 80,),
                         ),
-                        GestureDetector(
-                          onTap:() async {
-                            final file = await imagePicker.pickNewImage();
-                            if (file!= null){
-                              setState(() {
-                                pickedImage = file;
-                                uploadImage(pickedImage);
-                              });
-                            }
-                          },
-                          child: Container(
-                            height: 28,
-                            width: 28,
-                            decoration:   BoxDecoration(
-                                color: Colors.blueGrey[100],
-                                shape: BoxShape.circle
-                            ),
-                            child: Icon(Icons.edit,
-                              size: 16,),),
-                        ),
-                      ], ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: 7),
-                    child: Wrap(
-                      children: [
-                        Text( MemberName != null? MemberName : 'ToDo Family',
+                        content: Text('Are you sure you want to log out?',
                           style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 22
-                          ),)
-                      ],
-                    ),
-                  )
-                ],
-              ),),),
-
-              // log out function
-
-               ListTile(
-                onTap: () {
-                  showDialog(context: context, builder: (context) {
-                    return AlertDialog(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18)
-                      ),
-                      backgroundColor: Colors.blueGrey[900],
-                      title: Text('Log Out',
-                        style: TextStyle(
-                          color: Colors.white,
-                        ),
-                      ),
-                      content: Text('Are you sure you want to log out?',
-                        style: TextStyle(
-                            fontSize: 20,
-                            color: Colors.white
-                        ),),
-                      actions: [
-                        TextButton(onPressed: () {
-                          Navigator.pop(context);
-                        }, child: Text('No',
-                          style: TextStyle(
-                              color: Colors.grey[300],
-                              fontSize: 16
-                          ),)),
-                        TextButton(onPressed: () {
-                          _auth.signOut();
-                          Navigator.pushAndRemoveUntil(context,
-                              MaterialPageRoute(
-                                  builder: (context) => LoginScreen()), (
-                                  route) => false);
-                        }, child: Text('Yes',
-                          style: TextStyle(
-                              color: Colors.grey[300],
-                              fontSize: 16
-                          ),))
-                      ],
-                    );
-                  });
-                },
-                leading: Icon(Icons.exit_to_app,
-                  color: Colors.white,
-                  size: 25,),
-                title: Text('Log Out',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18
-                  ),),
-              )
-            ],
+                              fontSize: 20,
+                              color: Colors.white
+                          ),),
+                        actions: [
+                          TextButton(onPressed: () {
+                            Navigator.pop(context);
+                          }, child: Text('No',
+                            style: TextStyle(
+                                color: Colors.grey[300],
+                                fontSize: 16
+                            ),)),
+                          TextButton(onPressed: () {
+                            _auth.signOut();
+                            Navigator.pushAndRemoveUntil(context,
+                                MaterialPageRoute(
+                                    builder: (context) => LoginScreen()), (
+                                    route) => false);
+                          }, child: Text('Yes',
+                            style: TextStyle(
+                                color: Colors.grey[300],
+                                fontSize: 16
+                            ),))
+                        ],
+                      );
+                    });
+                  },
+                  leading: Icon(Icons.exit_to_app,
+                    color: Colors.white,
+                    size: 25,),
+                  title: Text('Log Out',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18
+                    ),),
+                ),
+                ListTile(
+                  onTap: (){
+               Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
+                  },
+                  leading: Icon(Icons.question_mark,
+                    color: Colors.white,
+                    size: 25,),
+                  title: Text('How to Use',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18
+                    ),),
+                )
+              ],
+            ),
           ),
         ),
-      ),
-      body: loading || initLoading
-          ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
-      Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('lib/Assets/idea.png',
-              height: 100,
-              width: 100,),
-            SizedBox(height: 12),
-            Text('No Tasks',
-              style: TextStyle(
-                  color: Colors.white
-              ),),
-          ],
-        ),
-      ) : Padding(
-        padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
-        child: ListView.builder(
-          itemCount: _todos.length,
-          itemBuilder: (BuildContext context, int index) {
-            var todo = _todos[index];
-            String assignedmembername = todo.assignedMemberName;
-            //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
-            return Slidable(
-              endActionPane: ActionPane(
-                motion: StretchMotion(),
-                children: [
-                  SlidableAction(
-                    onPressed: (BuildContext context) async {
-                      String taskId = todo.taskId;
-                      DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
-                      String groupId = taskSnapshot.value.toString();
-                      if(await isAdmin(todo.groupId)) {
-                        _todoService.deleteTodo(
-                          _auth.getCurrentUser().uid,
-                          todo.taskId,
-                        );
-                        fetchTodos();
-                      } else {
-                        print(taskId);
-                        print(groupId);
-                        notAllowed();
-                      }
-                    },
-                    icon: Icons.delete,
-                    backgroundColor: Colors.red.shade300,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ],
-              ),
-              child: GestureDetector(
-                onLongPress: () async {
-                  showDialog(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        backgroundColor: Colors.transparent,
-                        content: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            IconButton(
-                              onPressed: () async {
-                                String taskId = todo.taskId;
-                                DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
-                                String groupId = taskSnapshot.value.toString();
-                                if(await isAdmin(todo.groupId))
-                                {
-                                  _todoService.deleteTodo(
-                                    _auth.getCurrentUser().uid,
-                                    todo.taskId,
-                                  );
-                                  fetchTodos();
-                                  Navigator.pop(context);
-                                }
-                                else {
-                                  notAllowed();
-                                }
-                              },
-                              icon: Icon(
-                                Icons.delete,
-                                color: Colors.white,
-                                size: 34,
+        body: loading || initLoading
+            ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset('lib/Assets/idea.png',
+                height: 100,
+                width: 100,),
+              SizedBox(height: 12),
+              Text('No Tasks',
+                style: TextStyle(
+                    color: Colors.white
+                ),),
+            ],
+          ),
+        ) : Padding(
+          padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
+          child: ListView.builder(
+            itemCount: _todos.length,
+            itemBuilder: (BuildContext context, int index) {
+              var todo = _todos[index];
+              String assignedmembername = todo.assignedMemberName;
+              //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
+              return Slidable(
+                endActionPane: ActionPane(
+                  motion: StretchMotion(),
+                  children: [
+                    SlidableAction(
+                      onPressed: (BuildContext context) async {
+                        String taskId = todo.taskId;
+                        DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
+                        String groupId = taskSnapshot.value.toString();
+                        if(await isAdmin(todo.groupId)) {
+                          _todoService.deleteTodo(
+                            _auth.getCurrentUser().uid,
+                            todo.taskId,
+                          );
+                          fetchTodos();
+                        } else {
+                          print(taskId);
+                          print(groupId);
+                          notAllowed();
+                        }
+                      },
+                      icon: Icons.delete,
+                      backgroundColor: Colors.red.shade300,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ],
+                ),
+                child: GestureDetector(
+                  onLongPress: () async {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                          backgroundColor: Colors.transparent,
+                          content: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconButton(
+                                onPressed: () async {
+                                  String taskId = todo.taskId;
+                                  DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
+                                  String groupId = taskSnapshot.value.toString();
+                                  if(await isAdmin(todo.groupId))
+                                  {
+                                    _todoService.deleteTodo(
+                                      _auth.getCurrentUser().uid,
+                                      todo.taskId,
+                                    );
+                                    fetchTodos();
+                                    Navigator.pop(context);
+                                  }
+                                  else {
+                                    notAllowed();
+                                  }
+                                },
+                                icon: Icon(
+                                  Icons.delete,
+                                  color: Colors.white,
+                                  size: 34,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        ); },
+                    );
+                  },
+                  child: Container(
+                    padding: EdgeInsets.all(4),
+                    margin: EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                        color: Colors.blueGrey[700],
+                        borderRadius: BorderRadius.circular(10)),
+                    child: ListTile(
+                      leading: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.blueGrey[900],
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                      ); },
-                  );
-                },
-                child: Container(
-                  padding: EdgeInsets.all(4),
-                  margin: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                      color: Colors.blueGrey[700],
-                      borderRadius: BorderRadius.circular(10)),
-                  child: ListTile(
-                    leading: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.blueGrey[900],
-                        borderRadius: BorderRadius.circular(8),
+                        child: Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
+                todo.assignedMemberName,
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
                       ),
-                      child: Padding(
-                        padding: EdgeInsets.all(8.0),
+                      title: Wrap(
+                        children: [
+                          Text(
+                            todo.task,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                              decoration:
+                              todo.completed
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                        ],
+                      ),
+                      subtitle: Padding(
+                        padding: EdgeInsets.only(left: 4.0),
                         child: Text(
-              FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
-              todo.assignedMemberName,
+                          todo.createdAt,
                           style: TextStyle(color: Colors.white),
                         ),
                       ),
-                    ),
-                    title: Wrap(
-                      children: [
-                        Text(
-                          todo.task,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                            decoration:
-                            todo.completed
-                                ? TextDecoration.lineThrough
-                                : TextDecoration.none,
-                          ),
+                      trailing: Theme(
+                        data: this.mounted? Theme.of(context).copyWith(
+                          unselectedWidgetColor: Colors.grey[300],
+                        ): null!,
+                        child: Checkbox(
+                          value: todo.completed,
+                          onChanged: (bool? value) {
+                            String currentUserId = _auth.getCurrentUser().uid;
+                            if (currentUserId == todo.assignedUserId) {
+                                todo.completed = value ?? false;
+                                _todoService.updateTodo(
+                                  _auth.getCurrentUser().uid,
+                                  todo.taskId,
+                                  value!,
+                                );
+                            } else {
+                              notAllowed();
+                            }
+                          },
                         ),
-                      ],
-                    ),
-                    subtitle: Padding(
-                      padding: EdgeInsets.only(left: 4.0),
-                      child: Text(
-                        todo.createdAt,
-                        style: TextStyle(color: Colors.white),
                       ),
-                    ),
-                    trailing: Theme(
-                      data: this.mounted? Theme.of(context).copyWith(
-                        unselectedWidgetColor: Colors.grey[300],
-                      ): null!,
-                      child: Checkbox(
-                        value: todo.completed,
-                        onChanged: (bool? value) {
-                          String currentUserId = _auth.getCurrentUser().uid;
-                          if (currentUserId == todo.assignedUserId) {
-                              todo.completed = value ?? false;
-                              _todoService.updateTodo(
-                                _auth.getCurrentUser().uid,
-                                todo.taskId,
-                                value!,
-                              );
-                          } else {
-                            notAllowed();
-                          }
-                        },
-                      ),
-                    ),
-              ),
                 ),
-              ),
-            );
-          },
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.cyan[800],
-        onPressed: () async {
-          _addTodoDialog(context);},
-        child: Icon(Icons.add),
+        floatingActionButton: FloatingActionButton(
+          backgroundColor: Colors.cyan[800],
+          onPressed: () async {
+            _addTodoDialog(context);},
+          child: Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -1002,223 +1020,225 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (BuildContext context) {
         bool isGroupVisible = false;
-        return StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) {
-            return Scaffold(
-              backgroundColor: Colors.black,
-              appBar: AppBar(
-                backgroundColor: Colors.blueGrey[900],
-                title: Text('Add Task'),
-              ),
-              body: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
-                      child: TextField(
-                        cursorColor: Colors.white,
-                        style: TextStyle(color: Colors.white),
-                        controller: textFieldController,
-                        decoration: InputDecoration(
-                          hintText: "Enter task",
-                          hintStyle: TextStyle(color: Colors.grey[200]),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey),
+        return SafeArea(
+          child: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              return Scaffold(
+                backgroundColor: Colors.black,
+                appBar: AppBar(
+                  backgroundColor: Colors.blueGrey[900],
+                  title: Text('Add Task'),
+                ),
+                body: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
+                        child: TextField(
+                          cursorColor: Colors.white,
+                          style: TextStyle(color: Colors.white),
+                          controller: textFieldController,
+                          decoration: InputDecoration(
+                            hintText: "Enter task",
+                            hintStyle: TextStyle(color: Colors.grey[200]),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.blueGrey),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(color: Colors.blueGrey),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: noData? 136 : 56),
-                      child: Text(
-                        noData? 'Select member:' : !noData? 'Create a group to select member.' :
-                        '',
-                        style: TextStyle(color: Colors.white, fontSize: 17),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: noData? 136 : 56),
+                        child: Text(
+                          noData? 'Select member:' : !noData? 'Create a group to select member.' :
+                          '',
+                          style: TextStyle(color: Colors.white, fontSize: 17),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 8),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: userGroupData.entries.map((entry) {
-                        String groupId = entry.key;
-                        String groupName = entry.value;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          Wrap(
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
-                                  child: Text(
-                                    groupName ,
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 18,
+                      SizedBox(height: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: userGroupData.entries.map((entry) {
+                          String groupId = entry.key;
+                          String groupName = entry.value;
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                            Wrap(
+                                children: [
+                                  Padding(
+                                    padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
+                                    child: Text(
+                                      groupName ,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                IconButton(
-                                  onPressed: () async {
-                                    setState(() {
-                                      selectedGroupName = groupName;
-                                      selectedGroupId = groupId;
-                                      GroupId = selectedGroupId;
-                                      isGroupVisible = !isGroupVisible;
-                                      selected = false;
-                                    });
-                                    bool ISAdminUser = await isAdmin(GroupId);
-                                    if(ISAdminUser) setState(() {
-                                      admin = true;
-                                    });
-                                    print(selectedGroupId);
-                                  },
-                                  icon: Icon(
-                                    isGroupVisible && selectedGroupName == groupName ? Icons.arrow_drop_up
-                                        : Icons.arrow_drop_down,
-                                    color: Colors.white,
+                                  IconButton(
+                                    onPressed: () async {
+                                      setState(() {
+                                        selectedGroupName = groupName;
+                                        selectedGroupId = groupId;
+                                        GroupId = selectedGroupId;
+                                        isGroupVisible = !isGroupVisible;
+                                        selected = false;
+                                      });
+                                      bool ISAdminUser = await isAdmin(GroupId);
+                                      if(ISAdminUser) setState(() {
+                                        admin = true;
+                                      });
+                                      print(selectedGroupId);
+                                    },
+                                    icon: Icon(
+                                      isGroupVisible && selectedGroupName == groupName ? Icons.arrow_drop_up
+                                          : Icons.arrow_drop_down,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            if (isGroupVisible && selectedGroupId == groupId) ...[
-                              FutureBuilder<List<String>>(
-                                future: _fetchMembersForGroup(selectedGroupName),
-                                builder: (context, snapshot) {
-                                  if (snapshot.connectionState == ConnectionState.waiting && !firstTime) {
-                                    return Center(
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeAlign: BorderSide.strokeAlignInside,
-                                        strokeWidth: 3,
-                                      ),
-                                    );
-                                  } else if (snapshot.hasData) {
-                                    List<String> memberNames = snapshot.data!;
-                                    return ListView.builder(
-                                      shrinkWrap: true,
-                                      physics: NeverScrollableScrollPhysics(),
-                                      itemCount: memberNames.length,
-                                      itemBuilder: (BuildContext context, index) {
-                                    bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
-                                        String MemberName = memberNames[index];
-                                        return buildMemberTile(
-                                       selectedMemberName == memberNames[index] && selected,
-                                    isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
-                                    '$MemberName (You)' // : admin? '$MemberName (Admin)'
-                                    : MemberName,
-                                          memberIds[index],
-                                            () async {
-                                              bool isAdminUser = await isAdmin(GroupId);
-                                              if(isAdminUser) {
-                                                setState(() {
-                                                  selectedMemberId = memberIds[index];
-                                                  selectedMemberName = memberNames[index];
-                                                  selected = true;
-                                                  firstTime = true;
-                                                  NotAdmin = false;
-                                                });
-                                              } else {
-                                                notAdmin();
-                                              }
-                                            },
-                                                () {
-                                                  setState(() {
-                                                    selectedMemberId = '';
-                                                    selectedMemberName = '';
-                                                    selected = false;
-                                                  });
-                                                }
-                                        );
-                                      },
-                                    );
-                                  } else if(firstTime){
-                                    return Center(
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeAlign: BorderSide.strokeAlignInside,
-                                        strokeWidth: 3,
-                                      ),
-                                    );
-                                  }  else if(!firstTime){
-                                    return Padding(
-                                      padding: EdgeInsets.all(18.0),
-                                      child: Text(
-                                        'Error fetching member names.',
-                                        style: TextStyle(color: Colors.white),
-                                      ),
-                                    );
-                                  } else {
-                                    return SizedBox();
-                                  }
-                                },
+                                ],
                               ),
-                            ]
-                          ],
-                        );
-                      }).toList(),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 18.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          MaterialButton(
-                            color: Colors.blueGrey[900],
-                            child: Text('CANCEL', style: TextStyle(color: Colors.white)),
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                          ),
-                          SizedBox(width: 36),
-                          MaterialButton(
-                            color: Colors.blueGrey[900],
-                            child: Text('ADD', style: TextStyle(color: Colors.white)),
-                            onPressed: () {
-                              if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
-                                  selected) {
-                                _todoService.addTodo(
-                                  selectedMemberId,
-                                  textFieldController.text.trim(),
-                                  selectedGroupId,
-                                );
-                                fetchTodos();
-                                Navigator.pop(context);
-                                textFieldController.clear();
-                              } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
-                                notAdmin();
-                              }
-                              else if(textFieldController.text.isEmpty){
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Task can\'t be empty'),
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                              } else if(selectedMemberId.isEmpty || !selected){
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('a member must be selected before adding task'),
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                              }
-                            },
-                          ),
-                        ],
+                              if (isGroupVisible && selectedGroupId == groupId) ...[
+                                FutureBuilder<List<String>>(
+                                  future: _fetchMembersForGroup(selectedGroupName),
+                                  builder: (context, snapshot) {
+                                    if (snapshot.connectionState == ConnectionState.waiting && !firstTime) {
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeAlign: BorderSide.strokeAlignInside,
+                                          strokeWidth: 3,
+                                        ),
+                                      );
+                                    } else if (snapshot.hasData) {
+                                      List<String> memberNames = snapshot.data!;
+                                      return ListView.builder(
+                                        shrinkWrap: true,
+                                        physics: NeverScrollableScrollPhysics(),
+                                        itemCount: memberNames.length,
+                                        itemBuilder: (BuildContext context, index) {
+                                      bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
+                                          String MemberName = memberNames[index];
+                                          return buildMemberTile(
+                                         selectedMemberName == memberNames[index] && selected,
+                                      isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
+                                      '$MemberName (You)' // : admin? '$MemberName (Admin)'
+                                      : MemberName,
+                                            memberIds[index],
+                                              () async {
+                                                bool isAdminUser = await isAdmin(GroupId);
+                                                if(isAdminUser) {
+                                                  setState(() {
+                                                    selectedMemberId = memberIds[index];
+                                                    selectedMemberName = memberNames[index];
+                                                    selected = true;
+                                                    firstTime = true;
+                                                    NotAdmin = false;
+                                                  });
+                                                } else {
+                                                  notAdmin();
+                                                }
+                                              },
+                                                  () {
+                                                    setState(() {
+                                                      selectedMemberId = '';
+                                                      selectedMemberName = '';
+                                                      selected = false;
+                                                    });
+                                                  }
+                                          );
+                                        },
+                                      );
+                                    } else if(firstTime){
+                                      return Center(
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeAlign: BorderSide.strokeAlignInside,
+                                          strokeWidth: 3,
+                                        ),
+                                      );
+                                    }  else if(!firstTime){
+                                      return Padding(
+                                        padding: EdgeInsets.all(18.0),
+                                        child: Text(
+                                          'Error fetching member names.',
+                                          style: TextStyle(color: Colors.white),
+                                        ),
+                                      );
+                                    } else {
+                                      return SizedBox();
+                                    }
+                                  },
+                                ),
+                              ]
+                            ],
+                          );
+                        }).toList(),
                       ),
-                    ),
-                  ],
+                      Padding(
+                        padding: EdgeInsets.only(top: 18.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            MaterialButton(
+                              color: Colors.blueGrey[900],
+                              child: Text('CANCEL', style: TextStyle(color: Colors.white)),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
+                            SizedBox(width: 36),
+                            MaterialButton(
+                              color: Colors.blueGrey[900],
+                              child: Text('ADD', style: TextStyle(color: Colors.white)),
+                              onPressed: () {
+                                if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
+                                    selected) {
+                                  _todoService.addTodo(
+                                    selectedMemberId,
+                                    textFieldController.text.trim(),
+                                    selectedGroupId,
+                                  );
+                                  fetchTodos();
+                                  Navigator.pop(context);
+                                  textFieldController.clear();
+                                } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
+                                  notAdmin();
+                                }
+                                else if(textFieldController.text.isEmpty){
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Task can\'t be empty'),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                } else if(selectedMemberId.isEmpty || !selected){
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('a member must be selected before adding task'),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         );
       },
     );

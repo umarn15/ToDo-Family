@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
@@ -62,11 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     fetchTodos();
-    Future.delayed(Duration(milliseconds: 1200),(){
-     // if (!mounted) return;
+    Future.delayed(Duration(milliseconds: 800),(){
+     if (!mounted) return;
       setState(() {
         initLoading = false;
-      });
+    });
     });
     fetchGroupDetails();
     fetchUserName();
@@ -172,37 +173,39 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     color: Colors.white
                                                 ),),
                                               onPressed: () async {
-                                                bool groupExists = await CheckIfGroupExists(groupController.text);
-                                                if (groupExists && groupController.text.isNotEmpty) {
-                                                  showDialog(
-                                                    context: context,
-                                                    builder: (BuildContext context) {
-                                                      return AlertDialog(
-                                                        backgroundColor: Colors.blueGrey[800],
-                                                        title: Text(
-                                                          'Error',
-                                                          style: TextStyle(color: Colors.white),
-                                                        ),
-                                                        content: Text(
-                                                          'Group name already exists. Please choose a different name.',
-                                                          style: TextStyle(color: Colors.white),
-                                                        ),
-                                                        actions: [
-                                                          TextButton(
-                                                            child: Text(
-                                                              'OK',
-                                                              style: TextStyle(color: Colors.white),
-                                                            ),
-                                                            onPressed: () {
-                                                              Navigator.pop(context);
-                                                            },
-                                                          ),
-                                                        ],
-                                                      );
-                                                    },
-                                                  );
-                                                }
-                                                else if(groupController.text.isNotEmpty && !groupExists){
+                                                // bool groupExists = await CheckIfGroupExists(groupController.text);
+                                                // if (groupExists && groupController.text.isNotEmpty) {
+                                                //   showDialog(
+                                                //     context: context,
+                                                //     builder: (BuildContext context) {
+                                                //       return AlertDialog(
+                                                //         backgroundColor: Colors.blueGrey[800],
+                                                //         title: Text(
+                                                //           'Error',
+                                                //           style: TextStyle(color: Colors.white),
+                                                //         ),
+                                                //         content: Text(
+                                                //           'Group name already exists. Please choose a different name.',
+                                                //           style: TextStyle(color: Colors.white),
+                                                //         ),
+                                                //         actions: [
+                                                //           TextButton(
+                                                //             child: Text(
+                                                //               'OK',
+                                                //               style: TextStyle(color: Colors.white),
+                                                //             ),
+                                                //             onPressed: () {
+                                                //               Navigator.pop(context);
+                                                //             },
+                                                //           ),
+                                                //         ],
+                                                //       );
+                                                //     },
+                                                //   );
+                                                // }
+                                                // else
+                                                  if(groupController.text.isNotEmpty){
+                                                    Navigator.pop(context);
                                                   setState(() {
                                                     createGroup(groupController.text,
                                                         FirebaseAuth.instance.currentUser!.uid);
@@ -211,6 +214,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     groupController.clear();
                                                   });
                                                   Navigator.pop(context);
+                                                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (BuildContext context) => HomeScreen()));
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     SnackBar(
                                                       content: Text('Group created'),
@@ -227,7 +231,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     ),
                                                   );
                                                 }
-                                              }
+                                                 }
                                           ),
                                         ],
                                       );
@@ -554,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     });
                   },
-                  leading: Icon(Icons.exit_to_app,
+                  leading: Icon(Icons.logout,
                     color: Colors.white,
                     size: 25,),
                   title: Text('Log Out',
@@ -562,12 +566,23 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.white,
                         fontSize: 18
                     ),),
+                ),
+                ListTile(
+                  onTap: (){
+                    SystemNavigator.pop();
+                  },
+                  leading: Icon(Icons.exit_to_app_rounded,color: Colors.white,
+                  size: 25,),
+                  title: Text('Exit App',style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 18
+                  )),
                 )
               ],
             ),
           ),
         ),
-        body: loading || initLoading
+        body: loading  || initLoading
             ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
         Center(
           child: Column(
@@ -826,26 +841,23 @@ class _HomeScreenState extends State<HomeScreen> {
       adminId: true,
     };
 
-    try {
       await groupsRef.child(groupId!).set({
-        'groupName': groupName,
-        'token': token,
-        'admins': {
-          adminId: true,
-        },
-        'members': members,
+          'groupName': groupName,
+          'token': token,
+          'admins': {
+            adminId: true,
+          },
+          'members': members,
+        });
+
+      setState(() {
+        GroupIds.add(groupId);
       });
 
-    //  setState(() {
-        GroupIds.add(groupId);
-      // });
-    } catch (e) {
-      print('Error creating group: $e');
-    }
-
-    if (!mounted) return;
-    Navigator.pop(context);
+   // if (!mounted) return;
+   // Navigator.pop(context);
   }
+
 
   Future joinGroup(String groupId, String memberId, String enteredToken) async {
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
@@ -860,6 +872,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
   }
+
 
   Map<String, String> groupDetails = {};
   Future<void> fetchGroupDetails() async {

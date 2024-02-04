@@ -7,7 +7,6 @@ import 'package:untitled/Auth/Login.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:untitled/ToDo/GroupMembers.dart';
 import 'package:untitled/ToDo/homescreen.dart';
-import 'package:untitled/splashScreen.dart';
 
 void main () async {
   WidgetsFlutterBinding.ensureInitialized();

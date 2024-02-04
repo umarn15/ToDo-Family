@@ -205,7 +205,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 // }
                                                 // else
                                                   if(groupController.text.isNotEmpty){
-                                                    Navigator.pop(context);
                                                   setState(() {
                                                     createGroup(groupController.text,
                                                         FirebaseAuth.instance.currentUser!.uid);
@@ -213,8 +212,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     noData = false;
                                                     groupController.clear();
                                                   });
-                                                  Navigator.pop(context);
-                                                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (BuildContext context) => HomeScreen()));
+                                                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
+                                                   HomeScreen()), (route) => false);
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     SnackBar(
                                                       content: Text('Group created'),
@@ -427,7 +426,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                         ],
                                       ),
                                       Padding(
-                                        padding: EdgeInsets.symmetric(vertical: 174, horizontal: 6),
+                                        padding: EdgeInsets.symmetric(vertical: 154, horizontal: 12),
                                         child: userData!.imageLink != null?
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(6),
@@ -758,13 +757,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
 
-  Future<bool> CheckIfGroupExists(String groupName) async {
-    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
 
-    DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
-
-    return snapshot.value != null;
-  }
 
 
   Future<void> fetchTodos() async {
@@ -850,6 +843,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'members': members,
         });
 
+    if (!mounted) return;
       setState(() {
         GroupIds.add(groupId);
       });
@@ -1478,6 +1472,14 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     } return widgets;
+  }
+
+  Future<bool> CheckIfGroupExists(String groupName) async {
+    DatabaseReference groupsRef = FirebaseDatabase.instance.ref().child('groups');
+
+    DataSnapshot snapshot = await groupsRef.orderByChild('groupName').equalTo(groupName).get();
+
+    return snapshot.value != null;
   }
 
   Future<void> uploadImage(File? pickedImage) async {

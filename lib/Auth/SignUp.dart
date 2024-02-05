@@ -32,6 +32,11 @@ class _SignUpState extends State<SignUp> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    Future.delayed(Duration(milliseconds: 250), () {
+      setState(() {
+        loading = false;
+      });
+    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -43,7 +48,9 @@ class _SignUpState extends State<SignUp> {
         key: keyPass,
         child: Scaffold(
           backgroundColor: Colors.white10,
-          body: SingleChildScrollView(
+          body: loading ? Center(child: CircularProgressIndicator(
+            color: Colors.white,
+          )) : SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 166, horizontal: 0),
               child: Column(
@@ -72,7 +79,7 @@ class _SignUpState extends State<SignUp> {
                         return null;
                       },
                       controller: nameController,
-                      maxLength: 15,
+                      maxLength: 20,
                       decoration: InputDecoration(hintText: 'Name',
                         counterText: '',
                         hintStyle: TextStyle(

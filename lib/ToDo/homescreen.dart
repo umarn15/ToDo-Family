@@ -678,20 +678,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: Colors.blueGrey[700],
                         borderRadius: BorderRadius.circular(10)),
                     child: ListTile(
-                      leading: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.blueGrey[900],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(8.0),
-                          child: Text(
-                FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
-                todo.assignedMemberName,
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      ),
                       title: Wrap(
                         children: [
                           Text(
@@ -708,12 +694,34 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ],
                       ),
-                      subtitle: Padding(
-                        padding: EdgeInsets.only(left: 4.0),
-                        child: Text(
-                          todo.createdAt,
-                          style: TextStyle(color: Colors.white),
-                        ),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 6, bottom: 6),
+                            child: Padding(
+                              padding: EdgeInsets.only(left: 4.0),
+                              child: Text(
+                                todo.createdAt,
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              color: Colors.blueGrey[900],
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.all(8.0),
+                              child: Text(
+                                FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
+                                todo.assignedMemberName,
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       trailing: Theme(
                         data: this.mounted? Theme.of(context).copyWith(

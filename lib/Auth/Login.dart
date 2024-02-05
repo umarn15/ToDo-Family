@@ -30,6 +30,11 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    Future.delayed(Duration(milliseconds: 250), () {
+      setState(() {
+        loading = false;
+      });
+    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -41,7 +46,9 @@ class _LoginScreenState extends State<LoginScreen> {
         key: authKey,
         child: Scaffold(
           backgroundColor: Colors.white10,
-          body: SingleChildScrollView(
+          body: loading ? Center(child: CircularProgressIndicator(
+            color: Colors.white,
+          )) : SingleChildScrollView(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

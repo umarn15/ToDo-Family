@@ -6,9 +6,11 @@ import 'package:flutter/services.dart';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
+  final String changeName;
   final Future<void> Function() fetchtodos;
+  final Future<void> Function() fetchGroupDetails;
 
-  GroupMembersScreen(this.groupId, this.fetchtodos);
+  GroupMembersScreen(this.groupId, this.fetchtodos, this.changeName, this.fetchGroupDetails);
 
   @override
   State<GroupMembersScreen> createState() => _GroupMembersScreenState();
@@ -17,16 +19,19 @@ class GroupMembersScreen extends StatefulWidget {
 class _GroupMembersScreenState extends State<GroupMembersScreen> {
   String currentUserId = FirebaseAuth.instance.currentUser!.uid;
   final DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
+  late TextEditingController editController;
 
    String groupToken = '';
    String groupName = '';
    bool reload = false;
+   bool loading = false;
 
   @override
   void initState() {
     super.initState();
     getGroupToken();
     getGroupName();
+    editController = TextEditingController(text: widget.changeName);
   }
 
   Future<void> getGroupName() async {
@@ -98,9 +103,61 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
               child: Icon(Icons.arrow_back,
                 color: Colors.white,)),
           backgroundColor: Colors.blueGrey[900],
-          title:
-              Text(groupName),
+          title: Text(groupName),
             actions: [
+              IconButton(onPressed: (){
+                showDialog(context: context, builder: (context){
+                  return AlertDialog(
+                    backgroundColor: Colors.blueGrey[800],
+                    title: Text('Edit group name',
+                    style: TextStyle(
+                      color: Colors.white
+                    ),),
+                    content: // loading? Center(child: CircularProgressIndicator(
+                   //   color: Colors.white,
+                  //  )) :
+                    Padding(
+                      padding: const EdgeInsets.all(6.0),
+                      child: TextField(
+                        cursorColor: Colors.white,
+                        style: TextStyle(
+                            color: Colors.white
+                        ),
+                        controller: editController,
+                        decoration: InputDecoration(
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                  12),
+                              borderSide: BorderSide(
+                                  color: Colors.blueGrey)
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                  12),
+                              borderSide: BorderSide(
+                                  color: Colors.blueGrey)
+                          ),),
+                      ),
+                    ),
+                    actions: [
+                      TextButton(onPressed: (){
+                        Navigator.pop(context);
+                      }, child: Text('Cancel',style: TextStyle(
+                        color: Colors.white
+                      ),)),
+                      TextButton(onPressed: (){
+                        editName();
+                        setState(() {
+                          getGroupName();
+                          widget.fetchGroupDetails;
+                        });
+                        Navigator.pop(context);
+                      }, child: Text('Done',
+                      style: TextStyle(color: Colors.white),))
+                    ],
+                  );
+                });
+              }, icon: Icon(Icons.edit)),
               IconButton(onPressed: (){
                           showDialog(context: context, builder: (context){
                             return AlertDialog(
@@ -173,8 +230,8 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId);
                         DataSnapshot snapshot = await groupRef.child('admins').child(currentUserId).get();
                         bool admin = snapshot.value != null && snapshot.value == true;
-                        bool noAdmin = snapshot.value == null && snapshot.value == false;
-                        if(admin || noAdmin) {
+                     //   bool noAdmin = snapshot.value == null && snapshot.value == false;
+                        if(admin) {
                           deleteGroup(widget.groupId);
                           Navigator.pushAndRemoveUntil(context,
                               MaterialPageRoute(
@@ -302,7 +359,9 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                                         builder: (context) =>
                                                             GroupMembersScreen(
                                                                 widget.groupId,
-                                                            widget.fetchtodos)), (
+                                                            widget.fetchtodos,
+                                                            widget.changeName,
+                                                            widget.fetchGroupDetails)), (
                                                     route) => false);
                                                 reload = true;
                                                 ScaffoldMessenger.of(context).showSnackBar(
@@ -410,5 +469,25 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       ),
     );
   }
+
+  Future editName() async {
+    if(editController.text.isNotEmpty){
+      setState(() {
+        loading = true;
+      });
+      try{
+        await groupsRef.child(widget.groupId).update({
+          'groupName': editController.text,
+        });
+
+        setState(() {
+         loading = false;
+        });
+
+      } catch(error, stacktrace){
+        print('Error $error $stacktrace');}
+    }
+  }
+
 }
 

@@ -94,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             IconButton(
               onPressed: () async {
-                await _showGroupDialog();},
+          await  _showGroupDialog();},
               icon: Icon(Icons.group),),
 
 
@@ -1416,11 +1416,11 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showGroupDialog() async {
-    bool isMember = await isUserMember(GroupId);
+   // bool isMember = await isUserMember(GroupId);
     List<Widget> widgets = await _buildGroupWidgets();
     showDialog(
       context: context,
-      builder: (context) {
+      builder: (context){
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(8),
@@ -1456,7 +1456,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => GroupMembersScreen(entry.key,
-                      fetchTodos),
+                      fetchTodos,
+                  entry.value,
+                  _buildGroupWidgets),
                 ),
               );
             },

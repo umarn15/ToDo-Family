@@ -149,7 +149,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         editName();
                         setState(() {
                           getGroupName();
-                          widget.fetchGroupDetails;
+                       // group name with phone back button not updating in real time   widget.fetchGroupDetails;
                         });
                         Navigator.pop(context);
                       }, child: Text('Done',

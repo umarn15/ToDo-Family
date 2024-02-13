@@ -62,15 +62,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    fetchGroupDetails();
     fetchTodos();
+    fetchUserName();
+    getImages();
      Future.delayed(Duration(milliseconds: 700),(){
      if (!mounted) return;
       setState(() {
         initLoading = false;  });
      });
-    fetchGroupDetails();
-    fetchUserName();
-    getImages();
   }
 
   @override
@@ -1458,7 +1458,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   builder: (context) => GroupMembersScreen(entry.key,
                       fetchTodos,
                   entry.value,
-                  _buildGroupWidgets),
+                  fetchGroupDetails),
                 ),
               );
             },

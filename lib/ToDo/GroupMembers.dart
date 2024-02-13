@@ -305,6 +305,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                                             widget.fetchtodos)), (
                                                     route) => false);
                                                 reload = true;
+                                                ScaffoldMessenger.of(context).showSnackBar(
+                                                  SnackBar(content: Text('Member removed successfully'),
+                                                  duration: Duration(
+                                                    seconds: 2
+                                                  ),)
+                                                );
                                                 widget.fetchtodos;
                                               } else {
                                                 Navigator.pop(context);

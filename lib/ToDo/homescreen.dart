@@ -66,9 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
      Future.delayed(Duration(milliseconds: 700),(){
      if (!mounted) return;
       setState(() {
-        initLoading = false;
-    });
-    });
+        initLoading = false;  });
+     });
     fetchGroupDetails();
     fetchUserName();
     getImages();
@@ -763,8 +762,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   // Functions
-
-
 
 
 

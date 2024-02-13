@@ -63,12 +63,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     fetchTodos();
-   // Future.delayed(Duration(milliseconds: 800),(){
-   //  if (!mounted) return;
-   //   setState(() {
-   //     initLoading = false;
-   // });
-  //  });
+     Future.delayed(Duration(milliseconds: 700),(){
+     if (!mounted) return;
+      setState(() {
+        initLoading = false;
+    });
+    });
     fetchGroupDetails();
     fetchUserName();
     getImages();
@@ -204,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 //   );
                                                 // }
                                                 // else
-                                                  if(groupController.text.isNotEmpty){
+                                                if(groupController.text.isNotEmpty){
                                                   setState(() {
                                                     createGroup(groupController.text,
                                                         FirebaseAuth.instance.currentUser!.uid);
@@ -212,8 +212,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     noData = false;
                                                     groupController.clear();
                                                   });
-                                                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
-                                                   HomeScreen()), (route) => false);
+                                                  Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
+                                                      HomeScreen()), (route) => false);
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     SnackBar(
                                                       content: Text('Group created'),
@@ -230,7 +230,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     ),
                                                   );
                                                 }
-                                                 }
+                                              }
                                           ),
                                         ],
                                       );
@@ -379,75 +379,75 @@ class _HomeScreenState extends State<HomeScreen> {
                 DrawerHeader(child: Center(child: Column(
                   children: [
                     GestureDetector(
-                        onTap: () {
-                          userData!.imageLink != null? showDialog(context: context, builder: (context){
-                       return SafeArea(
-                         child: Material(
-                          child: Container(
-                          decoration: BoxDecoration(
-                           color: Colors.black87
-                             ),
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 10),
-                                child: SingleChildScrollView(
-                                  physics: NeverScrollableScrollPhysics(),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
+                      onTap: () {
+                        userData!.imageLink != null? showDialog(context: context, builder: (context){
+                          return SafeArea(
+                            child: Material(
+                              child: Container(
+                                  decoration: BoxDecoration(
+                                      color: Colors.black87
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    child: SingleChildScrollView(
+                                      physics: NeverScrollableScrollPhysics(),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          IconButton(onPressed: (){
-                                            setState(() {
-                                              Navigator.pop(context);
-                                            });
-                                          }, icon:Icon(Icons.arrow_back_ios_new,
-                                            color: Colors.grey[200],)),
-                                          SizedBox(width: 12),
-                                          Text('Profile photo',
-                                            style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 20
-                                            ),),
-                                          SizedBox(width: 172),
-                                          GestureDetector(
-                                            onTap:() async {
-                                              final file = await imagePicker.pickNewImage();
-                                              if (file!= null){
+                                          Row(
+                                            children: [
+                                              IconButton(onPressed: (){
                                                 setState(() {
-                                                  pickedImage = file;
-                                                  uploadImage(pickedImage);
+                                                  Navigator.pop(context);
                                                 });
-                                                Navigator.pop(context);
-                                              }
-                                            },
-                                            child: Icon(Icons.edit,
-                                              size: 25,
+                                              }, icon:Icon(Icons.arrow_back_ios_new,
+                                                color: Colors.grey[200],)),
+                                              SizedBox(width: 12),
+                                              Text('Profile photo',
+                                                style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 20
+                                                ),),
+                                              SizedBox(width: 172),
+                                              GestureDetector(
+                                                onTap:() async {
+                                                  final file = await imagePicker.pickNewImage();
+                                                  if (file!= null){
+                                                    setState(() {
+                                                      pickedImage = file;
+                                                      uploadImage(pickedImage);
+                                                    });
+                                                    Navigator.pop(context);
+                                                  }
+                                                },
+                                                child: Icon(Icons.edit,
+                                                  size: 25,
+                                                  color: Colors.white,),
+                                              )
+                                            ],
+                                          ),
+                                          Padding(
+                                            padding: EdgeInsets.symmetric(vertical: 154, horizontal: 12),
+                                            child: userData!.imageLink != null?
+                                            ClipRRect(
+                                              borderRadius: BorderRadius.circular(6),
+                                              child: CachedNetworkImage(imageUrl: userData!.imageLink,
+                                                placeholder: (context, url) => CircularProgressIndicator(
+                                                  color: Colors.white,
+                                                ),),
+                                            ) :  Icon(Icons.person,
+                                              size: 120,
                                               color: Colors.white,),
-                                          )
+                                          ),
                                         ],
                                       ),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(vertical: 154, horizontal: 12),
-                                        child: userData!.imageLink != null?
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(6),
-                                          child: CachedNetworkImage(imageUrl: userData!.imageLink,
-                                            placeholder: (context, url) => CircularProgressIndicator(
-                                              color: Colors.white,
-                                            ),),
-                                        ) : Icon(Icons.person,
-                                          size: 120,
-                                          color: Colors.white,),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                          ),
-                         ),
-                       );
-                    }) :  null;
-                        },
+                                    ),
+                                  )
+                              ),
+                            ),
+                          );
+                        }) :  null;
+                      },
                       child: Stack(
                         alignment: AlignmentDirectional.bottomEnd,
                         children: [
@@ -504,9 +504,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 // log out function
 
-                 ListTile(
+                ListTile(
                   onTap: (){
-               Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
+                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
                   },
                   leading: Icon(Icons.question_mark,
                     color: Colors.white,
@@ -572,10 +572,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     SystemNavigator.pop();
                   },
                   leading: Icon(Icons.exit_to_app_rounded,color: Colors.white,
-                  size: 25,),
+                    size: 25,),
                   title: Text('Exit App',style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18
+                      color: Colors.white,
+                      fontSize: 18
                   )),
                 )
               ],
@@ -733,19 +733,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           onChanged: (bool? value) {
                             String currentUserId = _auth.getCurrentUser().uid;
                             if (currentUserId == todo.assignedUserId) {
-                                todo.completed = value ?? false;
-                                _todoService.updateTodo(
-                                  _auth.getCurrentUser().uid,
-                                  todo.taskId,
-                                  value!,
-                                );
+                              todo.completed = value ?? false;
+                              _todoService.updateTodo(
+                                _auth.getCurrentUser().uid,
+                                todo.taskId,
+                                value!,
+                              );
                             } else {
                               notAllowed();
                             }
                           },
                         ),
                       ),
-                ),
+                    ),
                   ),
                 ),
               );
@@ -805,8 +805,8 @@ class _HomeScreenState extends State<HomeScreen> {
           temp.sort((a, b) => b.createdAt.compareTo(a.createdAt));
           if (!mounted) return;
           setState(() {
-            loading = false;
             _todos = temp;
+            loading = false;
           });
         } else {
           if (!mounted) return;
@@ -843,22 +843,22 @@ class _HomeScreenState extends State<HomeScreen> {
       adminId: true,
     };
 
-      await groupsRef.child(groupId!).set({
-          'groupName': groupName,
-          'token': token,
-          'admins': {
-            adminId: true,
-          },
-          'members': members,
-        });
+    await groupsRef.child(groupId!).set({
+      'groupName': groupName,
+      'token': token,
+      'admins': {
+        adminId: true,
+      },
+      'members': members,
+    });
 
     if (!mounted) return;
-      setState(() {
-        GroupIds.add(groupId);
-      });
+    setState(() {
+      GroupIds.add(groupId);
+    });
 
-   // if (!mounted) return;
-   // Navigator.pop(context);
+    // if (!mounted) return;
+    // Navigator.pop(context);
   }
 
 
@@ -919,11 +919,11 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
- // Future<bool> _isAssignedUser(String assignedUserId) async {
- //   String currentUserId = _auth.getCurrentUser().uid;
+  // Future<bool> _isAssignedUser(String assignedUserId) async {
+  //   String currentUserId = _auth.getCurrentUser().uid;
 
- //   if (currentUserId == assignedUserId) {
- //     return true;
+  //   if (currentUserId == assignedUserId) {
+  //     return true;
   //  }  else {
   //    return false;
   //  }
@@ -1008,7 +1008,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
-   // bool isAdminUser = await isAdmin(GroupId);
+    // bool isAdminUser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
     Map<String, String> userGroupData = {};
 
@@ -1088,7 +1088,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                            Wrap(
+                              Wrap(
                                 children: [
                                   Padding(
                                     padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
@@ -1143,15 +1143,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                         physics: NeverScrollableScrollPhysics(),
                                         itemCount: memberNames.length,
                                         itemBuilder: (BuildContext context, index) {
-                                      bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
+                                          bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
                                           String MemberName = memberNames[index];
                                           return buildMemberTile(
-                                         selectedMemberName == memberNames[index] && selected,
-                                      isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
-                                      '$MemberName (You)' // : admin? '$MemberName (Admin)'
-                                      : MemberName,
-                                            memberIds[index],
-                                              () async {
+                                              selectedMemberName == memberNames[index] && selected,
+                                              isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
+                                              '$MemberName (You)' // : admin? '$MemberName (Admin)'
+                                                  : MemberName,
+                                              memberIds[index],
+                                                  () async {
                                                 bool isAdminUser = await isAdmin(GroupId);
                                                 if(isAdminUser) {
                                                   setState(() {
@@ -1166,12 +1166,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 }
                                               },
                                                   () {
-                                                    setState(() {
-                                                      selectedMemberId = '';
-                                                      selectedMemberName = '';
-                                                      selected = false;
-                                                    });
-                                                  }
+                                                setState(() {
+                                                  selectedMemberId = '';
+                                                  selectedMemberName = '';
+                                                  selected = false;
+                                                });
+                                              }
                                           );
                                         },
                                       );
@@ -1260,7 +1260,7 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       },
     );
-    }
+  }
 
   Widget buildMemberTile(bool isChecked, String memberName, String memberId, VoidCallback tapped,
       VoidCallback notTapped) {
@@ -1275,11 +1275,11 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Checkbox(
               value: isChecked,
               onChanged: (bool? value) {
-            //   setState(() {
-                 if (!isChecked) {
-                   tapped(); }
-                 else{ notTapped(); }
-             //  });
+                //   setState(() {
+                if (!isChecked) {
+                  tapped(); }
+                else{ notTapped(); }
+                //  });
               },
             ),
           ),
@@ -1447,7 +1447,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<List<Widget>> _buildGroupWidgets() async {
     List<Widget> widgets = [];
-   // fetchGroupDetails();
+    // fetchGroupDetails();
 
     for (var entry in groupDetails.entries) {
       bool isMember = await isUserMember(entry.key);
@@ -1459,7 +1459,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (context) => GroupMembersScreen(entry.key,
-                  fetchTodos),
+                      fetchTodos),
                 ),
               );
             },
@@ -1507,19 +1507,19 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
   Future<void> getImages()async{
-   try{
+    try{
       subscription= usersRef.child(FirebaseAuth.instance.currentUser!.uid).onValue.listen((data)
-     {
-       if (data.snapshot.value != null) {
-         Map<dynamic, dynamic> imageMap = data.snapshot.value as LinkedHashMap;
-         profileImage image = profileImage(
-             imageLink: imageMap ['imageLink'],);
+      {
+        if (data.snapshot.value != null) {
+          Map<dynamic, dynamic> imageMap = data.snapshot.value as LinkedHashMap;
+          profileImage image = profileImage(
+            imageLink: imageMap ['imageLink'],);
           setState(() {
             userData = image;
           });
 
         }
-       else{
+        else{
 
         }
       });
@@ -1527,7 +1527,7 @@ class _HomeScreenState extends State<HomeScreen> {
       print(error);
     }
   }
-   }
+}
 
 
 class Todo {

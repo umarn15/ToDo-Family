@@ -33,6 +33,7 @@ class _SignUpState extends State<SignUp> {
     // TODO: implement initState
     super.initState();
     Future.delayed(Duration(milliseconds: 350), () {
+      if (!mounted) return;
       setState(() {
         loading = false;
       });

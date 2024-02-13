@@ -31,6 +31,7 @@ class _LoginScreenState extends State<LoginScreen> {
     // TODO: implement initState
     super.initState();
     Future.delayed(Duration(milliseconds: 350), () {
+      if (!mounted) return;
       setState(() {
         loading = false;
       });

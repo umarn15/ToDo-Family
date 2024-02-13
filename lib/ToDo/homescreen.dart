@@ -63,12 +63,12 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     fetchTodos();
-    Future.delayed(Duration(milliseconds: 800),(){
-     if (!mounted) return;
-      setState(() {
-        initLoading = false;
-    });
-    });
+   // Future.delayed(Duration(milliseconds: 800),(){
+   //  if (!mounted) return;
+   //   setState(() {
+   //     initLoading = false;
+   // });
+  //  });
     fetchGroupDetails();
     fetchUserName();
     getImages();
@@ -320,8 +320,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                       joinGroup(groupId, memberId, joinController.text);
                                                       fetchGroupDetails();
+                                                      fetchTodos();
                                                       noData = false;
-                                                   //   fetchTodos();
                                                       joinController.clear();
                                                     });
                                                     Navigator.pop(context);
@@ -417,6 +417,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   pickedImage = file;
                                                   uploadImage(pickedImage);
                                                 });
+                                                Navigator.pop(context);
                                               }
                                             },
                                             child: Icon(Icons.edit,
@@ -432,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           borderRadius: BorderRadius.circular(6),
                                           child: CachedNetworkImage(imageUrl: userData!.imageLink,
                                             placeholder: (context, url) => CircularProgressIndicator(
-                                              color: Colors.blueGrey[900],
+                                              color: Colors.white,
                                             ),),
                                         ) : Icon(Icons.person,
                                           size: 120,

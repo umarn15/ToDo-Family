@@ -36,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<DatabaseEvent>? subscription;
   StreamSubscription<DatabaseEvent>? groupSubscription;
   StreamSubscription<DatabaseEvent>? todoSubscription;
+  StreamSubscription<DatabaseEvent>? dialogSubscription;
 
   String token = generateToken();
   List<String> GroupIds = [];
@@ -80,6 +81,7 @@ class _HomeScreenState extends State<HomeScreen> {
     subscription!.cancel();
     groupSubscription!.cancel();
     todoSubscription!.cancel();
+    dialogSubscription!.cancel();
     super.dispose();
   }
 
@@ -925,16 +927,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  // Future<bool> _isAssignedUser(String assignedUserId) async {
-  //   String currentUserId = _auth.getCurrentUser().uid;
-
-  //   if (currentUserId == assignedUserId) {
-  //     return true;
-  //  }  else {
-  //    return false;
-  //  }
-  // }
-
 
   Future<bool> isAdmin(String groupid) async {
     try {
@@ -1019,23 +1011,26 @@ class _HomeScreenState extends State<HomeScreen> {
     Map<String, String> userGroupData = {};
 
     try {
-      DataSnapshot snapshot = await groupsRef.get();
-      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+      dialogSubscription = groupsRef.onValue.listen((event) async {
+        DataSnapshot snapshot = event.snapshot;
+        Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-      if (groupsData != null) {
-        await Future.forEach(groupsData.entries, (entry) async {
-          String groupId = entry.key.toString();
-          String groupName = entry.value['groupName'].toString();
+        if (groupsData != null) {
+          userGroupData.clear();
+          await Future.forEach(groupsData.entries, (entry) async {
+            String groupId = entry.key.toString();
+            String groupName = entry.value['groupName'].toString();
 
-          bool isMember = await isUsermember(groupId);
-          if (isMember) {
-            userGroupData[groupId] = groupName;
-            noData = true;
-          } else {
-            noData = false;
-          }
-        });
-      }
+            bool isMember = await isUsermember(groupId);
+            if (isMember) {
+              userGroupData[groupId] = groupName;
+              noData = true;
+            } else {
+              noData = false;
+            }
+          });
+        }
+      });
     } catch (error) {
       print('Error fetching group data: $error');
     }

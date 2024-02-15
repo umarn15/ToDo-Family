@@ -25,7 +25,6 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
    String groupToken = '';
    String groupName = '';
-   bool reload = false;
    bool loading = false;
 
   @override
@@ -44,10 +43,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> getGroupName() async {
     try {
-      DataSnapshot nameSnapshot = await FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('groupName').get();
+      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('groupName');
 
-      setState(() {
-        groupName = nameSnapshot.value.toString();
+      subscription = groupRef.onValue.listen((event) {
+        setState(() {
+          groupName = event.snapshot.value.toString();
+        });
       });
     } catch (error) {
       print('Error getting group name: $error');
@@ -56,10 +57,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> getGroupToken() async {
     try {
-      DataSnapshot tokenSnapshot = await FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('token').get();
+      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(widget.groupId).child('token');
 
-      setState(() {
-        groupToken = tokenSnapshot.value.toString();
+      subscription = groupRef.onValue.listen((event) {
+        setState(() {
+          groupToken = event.snapshot.value.toString();
+        });
       });
     } catch (error) {
       print('Error getting group token: $error');
@@ -85,16 +88,23 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
   }
 
   Future<void> exitGroup(String groupId, String memberId) async {
-    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
-
-    await groupRef.child('members').child(memberId).remove();
+    try {
+      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+      await groupRef.child('members').child(memberId).remove();
+    } catch (error) {
+      print('Error exiting group: $error');
+    }
   }
 
   Future<void> deleteGroup(String groupId) async {
-    DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
-
-    await groupRef.remove();
+    try {
+      DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
+      await groupRef.remove();
+    } catch (error) {
+      print('Error deleting group: $error');
+    }
   }
+
 
   Future<void> editName() async {
     if (editController.text.isNotEmpty) {
@@ -131,7 +141,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       child: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
-          leading: reload? SizedBox() : GestureDetector(
+          leading: GestureDetector(
               onTap: (){
                 Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)
                 => HomeScreen()), (route) => false);
@@ -185,7 +195,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         editName();
                         setState(() {
                           getGroupName();
-                       // group name with phone back button not updating in real time   widget.fetchGroupDetails;
+                         widget.fetchGroupDetails;
                         });
                         Navigator.pop(context);
                       }, child: Text('Done',
@@ -389,24 +399,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                                 removeMember(
                                                     widget.groupId, memberId,
                                                     currentUserId);
-                                                Navigator.pushAndRemoveUntil(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                        builder: (context) =>
-                                                            GroupMembersScreen(
-                                                                widget.groupId,
-                                                            widget.fetchtodos,
-                                                            widget.changeName,
-                                                            widget.fetchGroupDetails)), (
-                                                    route) => false);
-                                                reload = true;
                                                 ScaffoldMessenger.of(context).showSnackBar(
                                                   SnackBar(content: Text('Member removed successfully'),
                                                   duration: Duration(
                                                     seconds: 2
                                                   ),)
                                                 );
-                                                widget.fetchtodos;
                                               } else {
                                                 Navigator.pop(context);
                                                 showDialog(context: context, builder: (context){

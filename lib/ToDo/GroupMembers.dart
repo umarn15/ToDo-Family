@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 import 'package:flutter/services.dart';
+import 'dart:async';
 
 class GroupMembersScreen extends StatefulWidget {
   final String groupId;
@@ -20,6 +21,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
   String currentUserId = FirebaseAuth.instance.currentUser!.uid;
   final DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
   late TextEditingController editController;
+  StreamSubscription<DatabaseEvent>? subscription;
 
    String groupToken = '';
    String groupName = '';
@@ -32,6 +34,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     getGroupToken();
     getGroupName();
     editController = TextEditingController(text: widget.changeName);
+  }
+
+  @override
+  void dispose() {
+    subscription!.cancel();
+    super.dispose();
   }
 
   Future<void> getGroupName() async {
@@ -86,6 +94,34 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
     DatabaseReference groupRef = FirebaseDatabase.instance.ref('groups').child(groupId);
 
     await groupRef.remove();
+  }
+
+  Future<void> editName() async {
+    if (editController.text.isNotEmpty) {
+      setState(() {
+        loading = true;
+      });
+      try {
+        DatabaseReference groupReference = groupsRef.child(widget.groupId);
+
+        subscription = groupReference.onValue.listen((event) async {
+          if (event.snapshot.exists) {
+            await groupReference.update({
+              'groupName': editController.text,
+            });
+
+            setState(() {
+              loading = false;
+            });
+
+          } else {
+
+          }
+        });
+      } catch (error, stacktrace) {
+        print('Error $error $stacktrace');
+      }
+    }
   }
 
 
@@ -469,25 +505,5 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       ),
     );
   }
-
-  Future editName() async {
-    if(editController.text.isNotEmpty){
-      setState(() {
-        loading = true;
-      });
-      try{
-        await groupsRef.child(widget.groupId).update({
-          'groupName': editController.text,
-        });
-
-        setState(() {
-         loading = false;
-        });
-
-      } catch(error, stacktrace){
-        print('Error $error $stacktrace');}
-    }
-  }
-
 }
 

@@ -34,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen> {
   final joinController = TextEditingController();
   final textFieldController = TextEditingController();
   StreamSubscription<DatabaseEvent>? subscription;
+  StreamSubscription<DatabaseEvent>? groupSubscription;
+  StreamSubscription<DatabaseEvent>? todoSubscription;
 
   String token = generateToken();
   List<String> GroupIds = [];
@@ -42,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
-  bool initLoading = true;
+ // bool initLoading = true;
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
@@ -66,16 +68,18 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchTodos();
     fetchUserName();
     getImages();
-     Future.delayed(Duration(milliseconds: 700),(){
-     if (!mounted) return;
-      setState(() {
-        initLoading = false;  });
-     });
+  //   Future.delayed(Duration(milliseconds: 700),(){
+  //   if (!mounted) return;
+  //    setState(() {
+  //      initLoading = false;  });
+  //   });
   }
 
   @override
   void dispose() {
     subscription!.cancel();
+    groupSubscription!.cancel();
+    todoSubscription!.cancel();
     super.dispose();
   }
 
@@ -319,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                       joinGroup(groupId, memberId, joinController.text);
                                                       fetchGroupDetails();
-                                                      fetchTodos();
+                                                 //     fetchTodos();
                                                       noData = false;
                                                       joinController.clear();
                                                     });
@@ -581,8 +585,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        body: loading  || initLoading
-            ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
+        body: loading ? Center(child: CircularProgressIndicator(color: Colors.white,)) : _todos.isEmpty?
         Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -619,7 +622,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _auth.getCurrentUser().uid,
                             todo.taskId,
                           );
-                          fetchTodos();
+                       //   fetchTodos();
                         } else {
                           print(taskId);
                           print(groupId);
@@ -653,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       _auth.getCurrentUser().uid,
                                       todo.taskId,
                                     );
-                                    fetchTodos();
+                                   // fetchTodos();
                                     Navigator.pop(context);
                                   }
                                   else {
@@ -774,7 +777,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       DatabaseReference reference = _database.child('todos');
-      reference.onValue.listen((event) async {
+
+      todoSubscription = reference.onValue.listen((event) async {
         if (event.snapshot.value != null) {
           Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
           List<Todo> temp = [];
@@ -877,17 +881,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Map<String, String> groupDetails = {};
   Future<void> fetchGroupDetails() async {
     try {
-      DataSnapshot snapshot = await groupsRef.get();
-      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+      groupSubscription = groupsRef.onValue.listen((event) {
+        if (event.snapshot.exists) {
+          Map<dynamic, dynamic>? groupsData = event.snapshot.value as Map<dynamic, dynamic>?;
 
-      if (groupsData != null) {
-        groupDetails.clear();
-        groupsData.forEach((key, value) {
-          groupDetails[key.toString()] = value['groupName'].toString();
-          GroupId = key.toString();
-          isUsermember(GroupId);
-        });
-      }
+          if (groupsData != null) {
+            groupDetails.clear();
+            groupsData.forEach((key, value) {
+              groupDetails[key.toString()] = value['groupName'].toString();
+              GroupId = key.toString();
+              isUsermember(GroupId);
+            });
+          }
+        } else {
+
+        }
+      });
     } catch (error) {
       print('Error fetching groups: $error');
     }
@@ -1416,7 +1425,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _showGroupDialog() async {
-   // bool isMember = await isUserMember(GroupId);
     List<Widget> widgets = await _buildGroupWidgets();
     showDialog(
       context: context,
@@ -1490,6 +1498,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return snapshot.value != null;
   }
 
+
   Future<void> uploadImage(File? pickedImage) async {
     if(pickedImage== null) return;
 
@@ -1505,6 +1514,8 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     });
   }
+
+
   Future<void> getImages()async{
     try{
       subscription= usersRef.child(FirebaseAuth.instance.currentUser!.uid).onValue.listen((data)

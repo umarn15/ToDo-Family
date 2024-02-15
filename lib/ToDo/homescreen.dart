@@ -36,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<DatabaseEvent>? subscription;
   StreamSubscription<DatabaseEvent>? groupSubscription;
   StreamSubscription<DatabaseEvent>? todoSubscription;
-  StreamSubscription<DatabaseEvent>? dialogSubscription;
 
   String token = generateToken();
   List<String> GroupIds = [];
@@ -45,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
- // bool initLoading = true;
+  // bool initLoading = true;
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
@@ -69,11 +68,11 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchTodos();
     fetchUserName();
     getImages();
-  //   Future.delayed(Duration(milliseconds: 700),(){
-  //   if (!mounted) return;
-  //    setState(() {
-  //      initLoading = false;  });
-  //   });
+    //   Future.delayed(Duration(milliseconds: 700),(){
+    //   if (!mounted) return;
+    //    setState(() {
+    //      initLoading = false;  });
+    //   });
   }
 
   @override
@@ -81,7 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
     subscription!.cancel();
     groupSubscription!.cancel();
     todoSubscription!.cancel();
-    dialogSubscription!.cancel();
     super.dispose();
   }
 
@@ -100,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             IconButton(
               onPressed: () async {
-          await  _showGroupDialog();},
+                await  _showGroupDialog();},
               icon: Icon(Icons.group),),
 
 
@@ -325,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                       joinGroup(groupId, memberId, joinController.text);
                                                       fetchGroupDetails();
-                                                 //     fetchTodos();
+                                                      //     fetchTodos();
                                                       noData = false;
                                                       joinController.clear();
                                                     });
@@ -624,7 +622,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             _auth.getCurrentUser().uid,
                             todo.taskId,
                           );
-                       //   fetchTodos();
+                          //   fetchTodos();
                         } else {
                           print(taskId);
                           print(groupId);
@@ -658,7 +656,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       _auth.getCurrentUser().uid,
                                       todo.taskId,
                                     );
-                                   // fetchTodos();
+                                    // fetchTodos();
                                     Navigator.pop(context);
                                   }
                                   else {
@@ -927,6 +925,16 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Future<bool> _isAssignedUser(String assignedUserId) async {
+  //   String currentUserId = _auth.getCurrentUser().uid;
+
+  //   if (currentUserId == assignedUserId) {
+  //     return true;
+  //  }  else {
+  //    return false;
+  //  }
+  // }
+
 
   Future<bool> isAdmin(String groupid) async {
     try {
@@ -1011,26 +1019,23 @@ class _HomeScreenState extends State<HomeScreen> {
     Map<String, String> userGroupData = {};
 
     try {
-      dialogSubscription = groupsRef.onValue.listen((event) async {
-        DataSnapshot snapshot = event.snapshot;
-        Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
+      DataSnapshot snapshot = await groupsRef.get();
+      Map<dynamic, dynamic>? groupsData = snapshot.value as Map<dynamic, dynamic>?;
 
-        if (groupsData != null) {
-          userGroupData.clear();
-          await Future.forEach(groupsData.entries, (entry) async {
-            String groupId = entry.key.toString();
-            String groupName = entry.value['groupName'].toString();
+      if (groupsData != null) {
+        await Future.forEach(groupsData.entries, (entry) async {
+          String groupId = entry.key.toString();
+          String groupName = entry.value['groupName'].toString();
 
-            bool isMember = await isUsermember(groupId);
-            if (isMember) {
-              userGroupData[groupId] = groupName;
-              noData = true;
-            } else {
-              noData = false;
-            }
-          });
-        }
-      });
+          bool isMember = await isUsermember(groupId);
+          if (isMember) {
+            userGroupData[groupId] = groupName;
+            noData = true;
+          } else {
+            noData = false;
+          }
+        });
+      }
     } catch (error) {
       print('Error fetching group data: $error');
     }
@@ -1226,9 +1231,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                     textFieldController.text.trim(),
                                     selectedGroupId,
                                   );
-                                  fetchTodos();
+                                //  fetchTodos();
                                   Navigator.pop(context);
                                   textFieldController.clear();
+                                  selected = false;
                                 } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
                                   notAdmin();
                                 }
@@ -1455,13 +1461,14 @@ class _HomeScreenState extends State<HomeScreen> {
         widgets.add(
           GestureDetector(
             onTap: () async {
+              Navigator.pop(context);
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => GroupMembersScreen(entry.key,
                       fetchTodos,
-                  entry.value,
-                  fetchGroupDetails),
+                      entry.value,
+                      fetchGroupDetails),
                 ),
               );
             },

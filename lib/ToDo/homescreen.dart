@@ -710,20 +710,32 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                           ),
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.blueGrey[900],
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Text(
-                                FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
-                                todo.assignedMemberName,
-                                style: TextStyle(color: Colors.white),
+                          Wrap(
+                            children : [
+                              Container(
+                              decoration: BoxDecoration(
+                                color: Colors.blueGrey[900],
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.all(8.0),
+                                child: Text(
+                                  FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
+                                  todo.assignedMemberName,
+                                  style: TextStyle(color: Colors.white),
+                                ),
                               ),
                             ),
-                          ),
+                              Padding(
+                                padding: EdgeInsets.only(top: 6, left: 28),
+                                child: Text(todo.groupName,
+                                style: TextStyle(
+                                  color: Colors.blueGrey[100],
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 14.5
+                                ),),
+                              )
+                         ] ),
                         ],
                       ),
                       trailing: Theme(
@@ -795,7 +807,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       assignedUserId: value['assignedUserId'],
                       createdAt: value['created_at'],
                       assignedMemberName: value['assignedMemberName'],
-                      groupId: value['groupId']
+                      groupId: value['groupId'],
+                      groupName: value['groupName']
                   );
                   temp.add(todo);
                 }
@@ -1230,6 +1243,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     selectedMemberId,
                                     textFieldController.text.trim(),
                                     selectedGroupId,
+                                    selectedGroupName
                                   );
                                 //  fetchTodos();
                                   Navigator.pop(context);
@@ -1550,6 +1564,7 @@ class Todo {
   final String createdAt;
   final String assignedMemberName;
   final String groupId;
+  final String groupName;
 
   Todo({
     required this.taskId,
@@ -1559,6 +1574,7 @@ class Todo {
     required this.createdAt,
     required this.assignedMemberName,
     required this.groupId,
+    required this.groupName,
   });
 }
 

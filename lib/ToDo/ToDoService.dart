@@ -15,7 +15,7 @@ class TodoService {
     return await usersRef.child('users/$username').once();
   }
 
-  Future<void> addTodo(String assignedUserId, String task, String groupId) async {
+  Future<void> addTodo(String assignedUserId, String task, String groupId, String groupName) async {
     try {
       DataSnapshot userSnapshot = await usersRef.child(assignedUserId).child('username').get();
       String assignedMemberName = userSnapshot.value.toString();
@@ -27,6 +27,7 @@ class TodoService {
         'completed': false,
         'created_at': DateFormat.MMMEd().format(DateTime.now()),
         'groupId': groupId,
+        'groupName': groupName,
       });
     } catch (error) {
       print('Error adding todo: $error');

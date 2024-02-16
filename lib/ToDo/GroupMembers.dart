@@ -90,22 +90,18 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
 
   Future<void> editName() async {
     if (editController.text.isNotEmpty) {
-      setState(() {
-        loading = true;
-      });
+    //  setState(() {
+    //    loading = true;
+    //  });
       try {
         DatabaseReference groupReference = groupsRef.child(widget.groupId);
-
-        setState(() {
-          groupName = editController.text;
-        });
 
         await groupReference.update({
           'groupName': editController.text,
         });
 
         setState(() {
-          loading = false;
+          groupName = editController.text;
         });
 
       } catch (error, stacktrace) {
@@ -165,11 +161,11 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                         color: Colors.white
                     ),)),
                     TextButton(onPressed: (){
-                      editName();
-                      setState(() {
-                        getGroupName();
-                        // group name with phone back button not updating in real time   widget.fetchGroupDetails;
-                      });
+                     if (editController.text.isNotEmpty) {
+                          editName();
+                     } else if (editController.text.isEmpty) {
+                       return;
+                     }
                       Navigator.pop(context);
                     }, child: Text('Done',
                       style: TextStyle(color: Colors.white),))
@@ -256,7 +252,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                             MaterialPageRoute(
                                 builder: (context) => HomeScreen()), (
                                 route) => false);
-                        widget.fetchtodos;
+                    //    widget.fetchtodos;
                       } else {
                         Navigator.pop(context);
                         showDialog(context: context, builder: (context){
@@ -372,13 +368,16 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                           removeMember(
                                               widget.groupId, memberId,
                                               currentUserId);
+                                          setState(() {
+                                            memberIds.removeAt(index);
+                                          });
+                                          Navigator.pop(context);
                                           ScaffoldMessenger.of(context).showSnackBar(
                                               SnackBar(content: Text('Member removed successfully'),
                                                 duration: Duration(
                                                     seconds: 2
                                                 ),)
                                           );
-                                          Navigator.pop(context);
                                         } else {
                                           Navigator.pop(context);
                                           showDialog(context: context, builder: (context){

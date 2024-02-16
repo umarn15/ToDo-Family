@@ -1083,6 +1083,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       Padding(
                         padding: EdgeInsets.fromLTRB(18, 26, 18, 18),
                         child: TextField(
+                          maxLength: 25000,
+                          maxLines: null,
                           cursorColor: Colors.white,
                           style: TextStyle(color: Colors.white),
                           controller: textFieldController,

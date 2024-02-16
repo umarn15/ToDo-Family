@@ -41,6 +41,8 @@ class _editTaskState extends State<editTask> {
             color: Colors.white
             ),
             controller: editController,
+            maxLength: 25000,
+            maxLines: null,
               decoration: InputDecoration(
                   border: InputBorder.none,
                   counterText: '',

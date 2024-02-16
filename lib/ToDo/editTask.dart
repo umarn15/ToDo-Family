@@ -1,17 +1,21 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:untitled/Auth/AuthService.dart';
 
 class editTask extends StatefulWidget {
   final String task;
   final String taskId;
-  const editTask({super.key, required this.task, required this.taskId});
+  final String groupId;
+  const editTask({super.key, required this.task, required this.taskId, required this.groupId,});
 
   @override
   State<editTask> createState() => _editTaskState();
 }
 
 class _editTaskState extends State<editTask> {
+  final AuthService _auth = AuthService();
   final DatabaseReference database = FirebaseDatabase.instance.ref('Todos');
+  final DatabaseReference groupsRef = FirebaseDatabase.instance.ref('groups');
   late TextEditingController editController;
 
   @override
@@ -64,13 +68,15 @@ class _editTaskState extends State<editTask> {
          Padding(
            padding:EdgeInsets.fromLTRB(330, 10, 20,0),
            child: ElevatedButton(
-               onPressed: (){
-                 if(editController.text.isNotEmpty){
+               onPressed: () async {
+                 if(await isAdmin(widget.groupId) && editController.text.isNotEmpty){
                    edittask();
+                   Navigator.pop(context);
                  } else if(editController.text.isEmpty){
                    return;
+                 } else {
+                   noEditTask();
                  }
-                 Navigator.pop(context);
                },
                child: Icon(Icons.done,
                    size: 28,
@@ -105,5 +111,45 @@ class _editTaskState extends State<editTask> {
         print('Error $error $stacktrace');
       }
     }
+  }
+
+  Future<bool> isAdmin(String groupid) async {
+    try {
+      String currentUserId = _auth.getCurrentUser().uid;
+      DatabaseReference groupRef = groupsRef.child(groupid);
+      DataSnapshot groupSnapshot = await groupRef.get();
+
+      Map<Object?, Object?> groupData = groupSnapshot.value as Map<Object?, Object?>;
+
+      if (groupData != null && groupData['admins'] != null) {
+        Map<Object?, Object?> adminsMap = groupData['admins'] as Map<Object?, Object?>;
+        return adminsMap[currentUserId] as bool? ?? false;
+      } else {
+        return false;
+      }
+    } catch (error) {
+      print('Error checking admin status: $error');
+      return false;
+    }
+  }
+
+  void noEditTask(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('You can\'t edit this task since you did not assign it, you can still tick the checkbox if its assigned to you',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+              color: Colors.white,
+              fontSize: 18
+          ),))
+        ],
+      );
+    });
   }
 }

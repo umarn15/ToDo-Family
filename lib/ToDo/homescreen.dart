@@ -675,14 +675,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         ); },
                     );
                   },
-                  onTap: () async {
-                   if(await isAdmin(todo.groupId)) {
+                  onTap: () {
                      Navigator.of(context).push(MaterialPageRoute(
                          builder: (context) =>
-                             editTask(task: todo.task, taskId: todo.taskId,)));
-                   } else{
-                     noEditTask();
-                   }
+                             editTask(task: todo.task, taskId: todo.taskId, groupId: todo.groupId,)));
                    },
                   child: Container(
                     padding: EdgeInsets.all(4),
@@ -694,7 +690,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       title: Wrap(
                         children: [
                           Text(
-                            todo.task,
+                           todo.task.length < 48? todo.task : '${todo.task.substring(0, 48)}...',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -1436,26 +1432,6 @@ class _HomeScreenState extends State<HomeScreen> {
       return AlertDialog(
         backgroundColor: Colors.blueGrey[800],
         content: Text('You can\'t assign a task since you are not a admin of this group',style: TextStyle(
-            color: Colors.white,
-            fontSize: 18
-        ),),
-        actions: [
-          TextButton(onPressed: (){
-            Navigator.pop(context);
-          }, child: Text('Ok',style: TextStyle(
-              color: Colors.white,
-              fontSize: 18
-          ),))
-        ],
-      );
-    });
-  }
-
-  void noEditTask(){
-    showDialog(context: context, builder: (context){
-      return AlertDialog(
-        backgroundColor: Colors.blueGrey[800],
-        content: Text('You can\'t edit this task since you did not assign it, you can still tick it if its assigned to you',style: TextStyle(
             color: Colors.white,
             fontSize: 18
         ),),

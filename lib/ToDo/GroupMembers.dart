@@ -11,7 +11,7 @@ class GroupMembersScreen extends StatefulWidget {
   final Future<void> Function() fetchtodos;
   final Future<void> Function() fetchGroupDetails;
 
-  GroupMembersScreen(this.groupId, this.fetchtodos, this.changeName, this.fetchGroupDetails);
+  GroupMembersScreen(this.groupId, this.fetchtodos, this.changeName, this.fetchGroupDetails,);
 
   @override
   State<GroupMembersScreen> createState() => _GroupMembersScreenState();
@@ -205,14 +205,12 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                             MaterialPageRoute(
                                 builder: (context) => HomeScreen()), (
                                 route) => false);
-                        widget.fetchtodos;
                       } else {
                         exitGroup(widget.groupId, memberId);
                         Navigator.pushAndRemoveUntil(context,
                             MaterialPageRoute(
                                 builder: (context) => HomeScreen()), (
                                 route) => false);
-                        widget.fetchtodos;
                       }  }, child: Text('Yes',
                       style: TextStyle(
                           color: Colors.grey[300],

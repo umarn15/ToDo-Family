@@ -41,7 +41,6 @@ class _editTaskState extends State<editTask> {
             padding: const EdgeInsets.all(18.0),
             child: TextField(
             cursorColor: Colors.white,
-            autofocus: true,
             style: TextStyle(
             color: Colors.white,
                 fontSize: 17

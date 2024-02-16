@@ -16,6 +16,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
+import 'package:untitled/ToDo/editTask.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key,});
@@ -674,6 +675,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ); },
                     );
                   },
+                  onTap: () async {
+                   if(await isAdmin(todo.groupId)) {
+                     Navigator.of(context).push(MaterialPageRoute(
+                         builder: (context) =>
+                             editTask(task: todo.task, taskId: todo.taskId,)));
+                   } else{
+                     noEditTask();
+                   }
+                   },
                   child: Container(
                     padding: EdgeInsets.all(4),
                     margin: EdgeInsets.all(8),
@@ -727,8 +737,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                               Padding(
-                                padding: EdgeInsets.only(top: 6, left: 28),
-                                child: Text(todo.groupName,
+                                padding: EdgeInsets.only(top: 8, left: 8),
+                                child: Text('Group:  ' + todo.groupName,
                                 style: TextStyle(
                                   color: Colors.blueGrey[100],
                                   fontWeight: FontWeight.bold,
@@ -1424,6 +1434,26 @@ class _HomeScreenState extends State<HomeScreen> {
       return AlertDialog(
         backgroundColor: Colors.blueGrey[800],
         content: Text('You can\'t assign a task since you are not a admin of this group',style: TextStyle(
+            color: Colors.white,
+            fontSize: 18
+        ),),
+        actions: [
+          TextButton(onPressed: (){
+            Navigator.pop(context);
+          }, child: Text('Ok',style: TextStyle(
+              color: Colors.white,
+              fontSize: 18
+          ),))
+        ],
+      );
+    });
+  }
+
+  void noEditTask(){
+    showDialog(context: context, builder: (context){
+      return AlertDialog(
+        backgroundColor: Colors.blueGrey[800],
+        content: Text('You can\'t edit this task since you did not assign it, you can still tick it if its assigned to you',style: TextStyle(
             color: Colors.white,
             fontSize: 18
         ),),

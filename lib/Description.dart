@@ -23,7 +23,7 @@ class HowToUse extends StatelessWidget {
                     'After creating a group, a random group code will be generated which you can access by navigating to Groups screen. '
                     'You can share that code to let other users join your group. '
                     'All the group members will be able to see tasks assigned to each user in the group. '
-                    'Only the group admin can delete tasks and only the assigned user can complete them. ',
+                    'Only the group admin can delete and edit tasks and only the assigned user can complete them. ',
                 style: TextStyle(
                   color: Colors.grey,
                   fontSize: 17

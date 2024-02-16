@@ -134,6 +134,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                   Padding(
                     padding: const EdgeInsets.all(6.0),
                     child: TextField(
+                      autofocus: true,
                       cursorColor: Colors.white,
                       style: TextStyle(
                           color: Colors.white

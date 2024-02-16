@@ -30,6 +30,7 @@ class _editTaskState extends State<editTask> {
     return Scaffold(
       backgroundColor: Colors.white10,
       appBar: AppBar(
+        elevation: 0.0,
         backgroundColor: Colors.blueGrey[900],
         title: Text('Edit task'),
       ),
@@ -42,7 +43,8 @@ class _editTaskState extends State<editTask> {
             cursorColor: Colors.white,
             autofocus: true,
             style: TextStyle(
-            color: Colors.white
+            color: Colors.white,
+                fontSize: 17
             ),
             controller: editController,
             maxLength: 25000,

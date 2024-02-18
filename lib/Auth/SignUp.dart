@@ -44,9 +44,7 @@ class _SignUpState extends State<SignUp> {
         key: keyPass,
         child: Scaffold(
           backgroundColor: Colors.white10,
-          body: loading ? Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          )) : SingleChildScrollView(
+          body: SingleChildScrollView(
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 166, horizontal: 0),
               child: Column(

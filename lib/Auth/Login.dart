@@ -42,9 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
         key: authKey,
         child: Scaffold(
           backgroundColor: Colors.white10,
-          body: loading ? Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          )) : SingleChildScrollView(
+          body: SingleChildScrollView(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

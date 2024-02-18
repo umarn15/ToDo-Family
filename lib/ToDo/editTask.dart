@@ -28,7 +28,7 @@ class _editTaskState extends State<editTask> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white10,
+      backgroundColor: Colors.black,
       appBar: AppBar(
         elevation: 0.0,
         backgroundColor: Colors.blueGrey[900],

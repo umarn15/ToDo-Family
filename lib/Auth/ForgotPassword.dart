@@ -32,12 +32,19 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18)
           ),
-          backgroundColor: Colors.blueGrey[700],
+          backgroundColor: Colors.blueGrey[800],
           content: Text('Link has been sent to your email',
             style: TextStyle(
                 color: Colors.white,
                 fontSize: 18
             ),),
+          actions: [
+            TextButton(onPressed: (){
+              Navigator.pop(context);
+            }, child: Text('Ok',style: TextStyle(
+                color: Colors.white
+            ),))
+          ],
         );
       });
     } on FirebaseAuthException catch(e){
@@ -50,12 +57,19 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18)
           ),
-          backgroundColor: Colors.blueGrey[700],
+          backgroundColor: Colors.blueGrey[800],
           content: Text(e.message.toString(),
             style: TextStyle(
                 color: Colors.white,
                 fontSize: 18
             ),),
+          actions: [
+            TextButton(onPressed: (){
+              Navigator.pop(context);
+            }, child: Text('Ok',style: TextStyle(
+              color: Colors.white
+            ),))
+          ],
         );
       });
     }
@@ -73,11 +87,7 @@ class _ForgotPasswordState extends State<ForgotPassword> {
           ),
           backgroundColor: Colors.blueGrey[900],
         ),
-        body: loading? Center(
-          child: CircularProgressIndicator(
-            color: Colors.white,
-          ),
-        ): SingleChildScrollView(
+        body: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.fromLTRB(14, 120, 12, 50),
             child: Column(

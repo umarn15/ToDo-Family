@@ -7,7 +7,7 @@ class HowToUse extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.black12,
+        backgroundColor: Colors.black,
         appBar: AppBar(
           backgroundColor: Colors.teal[800],
           title: Text('App description'),

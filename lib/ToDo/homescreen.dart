@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:page_transition/page_transition.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/Description.dart';
@@ -46,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
+  // bool initLoading = true;
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
@@ -69,6 +69,11 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchTodos();
     fetchUserName();
     getImages();
+    //   Future.delayed(Duration(milliseconds: 700),(){
+    //   if (!mounted) return;
+    //    setState(() {
+    //      initLoading = false;  });
+    //   });
   }
 
   @override
@@ -146,13 +151,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                                 borderRadius: BorderRadius.circular(
                                                     12),
                                                 borderSide: BorderSide(
-                                                    color: Colors.blueGrey)
+                                                    color: Colors.blueGrey.shade600)
                                             ),
                                             focusedBorder: OutlineInputBorder(
                                                 borderRadius: BorderRadius.circular(
                                                     12),
                                                 borderSide: BorderSide(
-                                                    color: Colors.blueGrey)
+                                                    color: Colors.blueGrey.shade600)
                                             ),),
                                         ),
                                         actions: [
@@ -505,7 +510,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 ListTile(
                   onTap: (){
-                    Navigator.push(context, PageTransition(type: PageTransitionType.fade, child: HowToUse()));
+                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
                   },
                   leading: Icon(Icons.question_mark,
                     color: Colors.white,
@@ -671,20 +676,21 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                   onTap: () {
-                    Navigator.push(context, PageTransition(type: PageTransitionType.fade,
-                        child: editTask(task: todo.task, taskId: todo.taskId, groupId: todo.groupId,)));
-                   },
+                    Navigator.of(context).push(MaterialPageRoute(
+                        builder: (context) =>
+                            editTask(task: todo.task, taskId: todo.taskId, groupId: todo.groupId,)));
+                  },
                   child: Container(
                     padding: EdgeInsets.all(4),
                     margin: EdgeInsets.all(6),
                     decoration: BoxDecoration(
                         color: Colors.blueGrey[700],
-                        borderRadius: BorderRadius.circular(10)),
+                        borderRadius: BorderRadius.circular(12)),
                     child: ListTile(
                       title: Wrap(
                         children: [
                           Text(
-                           todo.task.length < 48? todo.task : '${todo.task.substring(0, 48)}...',
+                            todo.task.length < 48? todo.task : '${todo.task.substring(0, 48)}...',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 19,
@@ -711,31 +717,31 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           Wrap(
-                            children : [
-                              Container(
-                              decoration: BoxDecoration(
-                                color: Colors.blueGrey[900],
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Text(
-                                  FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
-                                  todo.assignedMemberName,
-                                  style: TextStyle(color: Colors.white),
+                              children : [
+                                Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.blueGrey[900],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Text(
+                                      FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
+                                      todo.assignedMemberName,
+                                      style: TextStyle(color: Colors.white),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                              Padding(
-                                padding: EdgeInsets.only(top: 8, left: 8),
-                                child: Text('Group:  ' + todo.groupName,
-                                style: TextStyle(
-                                  color: Colors.blueGrey[100],
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5
-                                ),),
-                              )
-                         ] ),
+                                Padding(
+                                  padding: EdgeInsets.only(top: 8, left: 8),
+                                  child: Text('Group:  ' + todo.groupName,
+                                    style: TextStyle(
+                                        color: Colors.blueGrey[100],
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14.5
+                                    ),),
+                                )
+                              ] ),
                         ],
                       ),
                       trailing: Theme(
@@ -1071,7 +1077,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: EdgeInsets.fromLTRB(18, 26, 18, 12),
+                        padding: EdgeInsets.fromLTRB(18, 26, 18, 2),
                         child: TextField(
                           maxLength: 25000,
                           maxLines: null,
@@ -1242,12 +1248,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                 if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
                                     selected) {
                                   _todoService.addTodo(
-                                    selectedMemberId,
-                                    textFieldController.text.trim(),
-                                    selectedGroupId,
-                                    selectedGroupName
+                                      selectedMemberId,
+                                      textFieldController.text.trim(),
+                                      selectedGroupId,
+                                      selectedGroupName
                                   );
-                                //  fetchTodos();
+                                  //  fetchTodos();
                                   Navigator.pop(context);
                                   textFieldController.clear();
                                   selected = false;

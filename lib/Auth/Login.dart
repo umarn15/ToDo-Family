@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:page_transition/page_transition.dart';
 import 'package:untitled/Auth/ForgotPassword.dart';
 import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
@@ -31,6 +30,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    Future.delayed(Duration(milliseconds: 350), () {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+      });
+    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -42,7 +47,9 @@ class _LoginScreenState extends State<LoginScreen> {
         key: authKey,
         child: Scaffold(
           backgroundColor: Colors.white10,
-          body: SingleChildScrollView(
+          body: loading ? Center(child: CircularProgressIndicator(
+            color: Colors.white,
+          )) : SingleChildScrollView(
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -135,8 +142,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),),),
                     SizedBox(height: 6),
                     GestureDetector(onTap: () {
-                      Navigator.push(context, PageTransition(type: PageTransitionType.fade,
-                          child: ForgotPassword()));},
+                      Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                          ForgotPassword()));},
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(250, 4, 0, 0),
                           child: Text('Forgot Password?',
@@ -191,9 +198,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         GestureDetector(
                           onTap: () async {
-                        //   await signInWithGoogle();
-                        //   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
-                         //      HomeScreen()), (route) => false);
+                            //   await signInWithGoogle();
+                            //   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
+                            //      HomeScreen()), (route) => false);
                           },
                           child: Container(
                             height: 60,
@@ -212,7 +219,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         SizedBox(width: 48,),
                         GestureDetector(
                           onTap: (){
-                           },
+                          },
                           child: Container(
                             decoration: BoxDecoration(
                                 shape: BoxShape.circle,
@@ -238,8 +245,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontSize: 18)),
                         GestureDetector(
                           onTap: () {
-                            Navigator.push(context, PageTransition(type: PageTransitionType.fade,
-                                child: SignUp()));
+                            Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
+                                SignUp()));
                           },
                           child: Text(' Register',
                               style: TextStyle(fontWeight: FontWeight.bold,
@@ -258,10 +265,10 @@ class _LoginScreenState extends State<LoginScreen> {
       try {
         showDialog(
             barrierDismissible: false,
-           context: context, builder:(context){
-        return Center(child: CircularProgressIndicator(
-           color: Colors.white,
-         ));
+            context: context, builder:(context){
+          return Center(child: CircularProgressIndicator(
+            color: Colors.white,
+          ));
         });
         await FirebaseAuth.instance.signInWithEmailAndPassword(email: emailController.text,
             password: passwordController.text);
@@ -295,26 +302,26 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       });
       } } }
- // Future signInWithGoogle() async {
- //   final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
+// Future signInWithGoogle() async {
+//   final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
 
-  //  final GoogleSignInAuthentication gAuth = await gUser!.authentication;
-  //  final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
+//  final GoogleSignInAuthentication gAuth = await gUser!.authentication;
+//  final GoogleSignInAccount? googleUser = await GoogleSignIn().signIn();
 
-  //  final credential = GoogleAuthProvider.credential(
-   //   accessToken: gAuth.accessToken,
-   //   idToken: gAuth.idToken,
-   // );
-   // String googleUserId = googleUser!.id;
-   // String username = gUser.displayName!;
-  //  String? token = await FirebaseMessaging.instance.getToken();
-  //  print("FCM Token: $token");
+//  final credential = GoogleAuthProvider.credential(
+//   accessToken: gAuth.accessToken,
+//   idToken: gAuth.idToken,
+// );
+// String googleUserId = googleUser!.id;
+// String username = gUser.displayName!;
+//  String? token = await FirebaseMessaging.instance.getToken();
+//  print("FCM Token: $token");
 
-  //  await usersRef.child(googleUserId).set({
-   //   'username': username,
-   //   'token': token,
-  //  });
-   // userName = gUser.displayName!;
- //   return await FirebaseAuth.instance.signInWithCredential(credential);
-  //}
+//  await usersRef.child(googleUserId).set({
+//   'username': username,
+//   'token': token,
+//  });
+// userName = gUser.displayName!;
+//   return await FirebaseAuth.instance.signInWithCredential(credential);
+//}
 }

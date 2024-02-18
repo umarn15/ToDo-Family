@@ -1,7 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 
 class FirebaseService {
-  final DatabaseReference usersRef = FirebaseDatabase.instance.reference().child('users');
+  final DatabaseReference usersRef = FirebaseDatabase.instance.ref().child('users');
 
   Future<String?> getFCMTokenForUser(String userId) async {
     try {

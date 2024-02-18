@@ -16,11 +16,6 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.delayed(Duration(seconds: 1),(){
-      setState(() {
-        loading= false;
-      });
-    });
   }
 
   Future passwordReset () async {
@@ -118,7 +113,6 @@ class _ForgotPasswordState extends State<ForgotPassword> {
                           color: Colors.white
                       ),),
                     color: Colors.blueGrey[800])
-
               ],
             ),
           ),

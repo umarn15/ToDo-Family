@@ -2,6 +2,7 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:page_transition/page_transition.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/homescreen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -32,12 +33,6 @@ class _SignUpState extends State<SignUp> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.delayed(Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-      });
-    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -293,9 +288,8 @@ class _SignUpState extends State<SignUp> {
                               fontSize: 18)),
                       GestureDetector(
                         onTap: () {
-                          Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
-                              builder: (context) => LoginScreen()), (
-                              route) => false);
+                          Navigator.pushAndRemoveUntil(context, PageTransition(type: PageTransitionType.fade,
+                              child: LoginScreen()), (route) => false);
                         },
                         child: Text(' Log In',
                             style: TextStyle(

@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:page_transition/page_transition.dart';
 import 'package:untitled/Auth/ForgotPassword.dart';
 import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
@@ -30,12 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.delayed(Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-      });
-    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -142,8 +137,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),),),
                     SizedBox(height: 6),
                     GestureDetector(onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                          ForgotPassword()));},
+                      Navigator.push(context, PageTransition(type: PageTransitionType.fade,
+                          child: ForgotPassword()));},
                         child: Padding(
                           padding: EdgeInsets.fromLTRB(250, 4, 0, 0),
                           child: Text('Forgot Password?',
@@ -245,8 +240,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontSize: 18)),
                         GestureDetector(
                           onTap: () {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                                SignUp()));
+                            Navigator.push(context, PageTransition(type: PageTransitionType.fade,
+                                child: SignUp()));
                           },
                           child: Text(' Register',
                               style: TextStyle(fontWeight: FontWeight.bold,

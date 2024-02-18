@@ -34,8 +34,7 @@ class TodoService {
     }
   }
 
-  Future<void> updateTodo(
-   String userId, String todoId, bool completed,) async {
+  Future<void> updateTodo(String userId, String todoId, bool completed,) async {
     await _database.child('todos/$todoId').update({
       'completed': completed,
     });

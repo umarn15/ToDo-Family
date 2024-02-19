@@ -94,25 +94,13 @@ class _HomeScreenState extends State<HomeScreen> {
           backgroundColor: Colors.cyan[900],
           title: searchField == false? Text('To Do List') :
           TextField(
-            expands: true,
             autofocus: true,
             cursorColor: Colors.white,
             controller: _searchController,
             decoration: InputDecoration(
+              border: InputBorder.none,
               hintText: 'Search Tasks',
-              hintStyle: TextStyle(color: Colors.white),
-              enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                      18),
-                  borderSide: BorderSide(
-                      color: Colors.blueGrey.shade600)
-              ),
-              focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                      18),
-                  borderSide: BorderSide(
-                      color: Colors.blueGrey.shade600)
-              ),
+              hintStyle: TextStyle(color: Colors.grey[300]),
             ),
             style: TextStyle(color: Colors.white),
           ),
@@ -130,7 +118,7 @@ class _HomeScreenState extends State<HomeScreen> {
                  _searchController.clear();
                });
              }
-            }, icon: Icon(searchField == false? Icons.search : Icons.arrow_back_ios)),
+            }, icon: Icon(searchField == false? Icons.search : Icons.close)),
 
             // group list and members list screen
 

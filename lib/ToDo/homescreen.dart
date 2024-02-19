@@ -34,18 +34,20 @@ class _HomeScreenState extends State<HomeScreen> {
   final groupController = TextEditingController();
   final joinController = TextEditingController();
   final textFieldController = TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
+
   StreamSubscription<DatabaseEvent>? subscription;
   StreamSubscription<DatabaseEvent>? groupSubscription;
   StreamSubscription<DatabaseEvent>? todoSubscription;
 
   String token = generateToken();
+  String _searchQuery = '';
   List<String> GroupIds = [];
   String selectedMemberId = '';
   String selectedMemberName = '';
   String selectedGroupId = '';
   List<String> memberIds = [];
   bool loading = false;
-  // bool initLoading = true;
   String GroupId = '';
   Map<String, bool> isMemberVisible = {};
   Map<String, bool> isGroupVisibleMap = {};
@@ -57,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool firstTime = false;
   bool admin = false;
   bool noData = false;
+  bool searchField = false;
 
   final imagePicker= myImagePicker();
   File? pickedImage;
@@ -69,11 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
     fetchTodos();
     fetchUserName();
     getImages();
-    //   Future.delayed(Duration(milliseconds: 700),(){
-    //   if (!mounted) return;
-    //    setState(() {
-    //      initLoading = false;  });
-    //   });
+    _searchController.addListener(_onSearchChanged);
   }
 
   @override
@@ -81,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
     subscription!.cancel();
     groupSubscription!.cancel();
     todoSubscription!.cancel();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -92,14 +92,51 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.white10,
         appBar: AppBar(
           backgroundColor: Colors.cyan[900],
-          title: Text('To Do List'),
+          title: searchField == false? Text('To Do List') :
+          TextField(
+            expands: true,
+            autofocus: true,
+            cursorColor: Colors.white,
+            controller: _searchController,
+            decoration: InputDecoration(
+              hintText: 'Search Tasks',
+              hintStyle: TextStyle(color: Colors.white),
+              enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                      18),
+                  borderSide: BorderSide(
+                      color: Colors.blueGrey.shade600)
+              ),
+              focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(
+                      18),
+                  borderSide: BorderSide(
+                      color: Colors.blueGrey.shade600)
+              ),
+            ),
+            style: TextStyle(color: Colors.white),
+          ),
+
           actions: [
+
+            IconButton(onPressed: (){
+             if(searchField == false) {
+               setState(() {
+                searchField = true;
+              });
+             } else {
+               setState(() {
+                 searchField = false;
+                 _searchController.clear();
+               });
+             }
+            }, icon: Icon(searchField == false? Icons.search : Icons.arrow_back_ios)),
 
             // group list and members list screen
 
             IconButton(
               onPressed: () async {
-                await  _showGroupDialog();},
+                await  _showGroupDialog();  },
               icon: Icon(Icons.group),),
 
 
@@ -604,9 +641,9 @@ class _HomeScreenState extends State<HomeScreen> {
         ) : Padding(
           padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
           child: ListView.builder(
-            itemCount: _todos.length,
+            itemCount: _filterTodos().length,
             itemBuilder: (BuildContext context, int index) {
-              var todo = _todos[index];
+              var todo = _filterTodos()[index];
               String assignedmembername = todo.assignedMemberName;
               //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
               return Slidable(
@@ -941,6 +978,20 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (error) {
       print('Error checking user status: $error');
       return false;
+    }
+  }
+
+  void _onSearchChanged() {
+    setState(() {
+      _searchQuery = _searchController.text;
+    });
+  }
+
+  List<Todo> _filterTodos() {
+    if (_searchQuery.isEmpty) {
+      return _todos;
+    } else {
+      return _todos.where((todo) => todo.task.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
     }
   }
 

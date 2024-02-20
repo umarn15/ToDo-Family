@@ -18,7 +18,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home:AuthService().handleAuth(),
-      theme: ThemeData(textTheme: TextTheme(bodyMedium: GoogleFonts.inter())),
+      theme: ThemeData(textTheme: TextTheme(bodyMedium: GoogleFonts.inter()),
+     // scaffoldBackgroundColor: Colors.white10
+      ),
     );
   }
 }

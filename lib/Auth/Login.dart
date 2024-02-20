@@ -20,7 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   bool hidePass = true;
-  bool loading = true;
+  bool loading = false;
   String userName = '';
 
 
@@ -30,12 +30,6 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.delayed(Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-      });
-    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -46,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Form(
         key: authKey,
         child: Scaffold(
-          backgroundColor: Colors.white10,
+          backgroundColor: Colors.grey[900],
           body: loading ? Center(child: CircularProgressIndicator(
             color: Colors.white,
           )) : SingleChildScrollView(
@@ -262,27 +256,33 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future signIn() async {
-    if(authKey.currentState!.validate()){
+    if (authKey.currentState!.validate()) {
+      if (!mounted) return;
+      setState(() {
+        loading = true;
+      });
+
       try {
-        showDialog(
-            barrierDismissible: false,
-            context: context, builder:(context){
-          return Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          ));
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+          email: emailController.text,
+          password: passwordController.text,
+        );
+
+        if (!mounted) return;
+        setState(() {
+          loading = false;
         });
 
-        await Future.delayed(Duration(milliseconds: 50));
-
-        await FirebaseAuth.instance.signInWithEmailAndPassword(email: emailController.text,
-            password: passwordController.text);
-
-        Navigator.pop(context);
-
-        Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
-            HomeScreen()), (route) => false);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+              (route) => false,
+        );
       } on FirebaseAuthException catch(e) { print(e);
-      Navigator.pop(context);
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+      });
       //if(e.code == '	There is no existing user record corresponding to the provided identifier.'){
       showDialog(context: context, builder:(context){
         return AlertDialog(
@@ -305,7 +305,13 @@ class _LoginScreenState extends State<LoginScreen> {
           ],
         );
       });
-      } } }
+      } } else {
+      if (!mounted) return;
+       setState(() {
+       loading = false;
+    });
+    }
+  }
 // Future signInWithGoogle() async {
 //   final GoogleSignInAccount? gUser= await GoogleSignIn().signIn();
 

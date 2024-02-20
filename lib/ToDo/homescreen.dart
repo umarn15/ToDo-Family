@@ -707,7 +707,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   child: Container(
                     padding: EdgeInsets.all(4),
-                    margin: EdgeInsets.all(6),
+                    margin: EdgeInsets.all(5),
                     decoration: BoxDecoration(
                         color: Colors.blueGrey[700],
                         borderRadius: BorderRadius.circular(12)),

@@ -25,19 +25,13 @@ class _SignUpState extends State<SignUp> {
 
   bool hidePass = true;
   bool confirmPass = true;
-  bool loading = true;
+  bool loading = false;
   String userName = '';
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    Future.delayed(Duration(milliseconds: 350), () {
-      if (!mounted) return;
-      setState(() {
-        loading = false;
-      });
-    });
   }
 
   final auth = FirebaseAuth.instance;
@@ -48,7 +42,7 @@ class _SignUpState extends State<SignUp> {
       child: Form(
         key: keyPass,
         child: Scaffold(
-          backgroundColor: Colors.white10,
+          backgroundColor: Colors.grey[900],
           body: loading ? Center(child: CircularProgressIndicator(
             color: Colors.white,
           )) : SingleChildScrollView(
@@ -315,39 +309,42 @@ class _SignUpState extends State<SignUp> {
 
   Future signUp() async {
     if (keyPass.currentState!.validate()) {
+      if (!mounted) return;
+      setState(() {
+        loading = true;
+      });
+
       try {
-        showDialog(
-            barrierDismissible: false,
-            context: context, builder: (context) {
-          return Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          ));
-        });
-
-        await Future.delayed(Duration(milliseconds: 50));
-
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
-            email: newEmailController.text,
-            password: newPasswordController.text);
+          email: newEmailController.text,
+          password: newPasswordController.text,
+        );
 
-        String userId = auth.currentUser!.uid;
+        String userId = FirebaseAuth.instance.currentUser!.uid;
         String username = nameController.text;
         String? token = await FirebaseMessaging.instance.getToken();
         print("FCM Token: $token");
-
 
         await usersRef.child(userId).set({
           'username': username,
           'token': token,
         });
 
-        Navigator.pop(context);
+        if (!mounted) return;
+        setState(() {
+          loading = false;
+        });
 
         Navigator.pushAndRemoveUntil(
-            context, MaterialPageRoute(builder: (context) => HomeScreen()), (
-            route) => false);
+          context,
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+              (route) => false,
+        );
       } on FirebaseAuthException catch (error) {
-        Navigator.pop(context);
+        if (!mounted) return;
+        setState(() {
+          loading = false;
+        });
         showDialog(context: context, builder: (context) {
           return AlertDialog(
             shape: RoundedRectangleBorder(
@@ -370,6 +367,11 @@ class _SignUpState extends State<SignUp> {
           );
         });
       }
+    }  else {
+      if (!mounted) return;
+      setState(() {
+        loading = false;
+      });
     }
   }
 // Future signInWithGoogle() async {

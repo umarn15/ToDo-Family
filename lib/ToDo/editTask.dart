@@ -52,19 +52,6 @@ class _editTaskState extends State<editTask> {
                   border: InputBorder.none,
                   counterText: '',
               ),
-          //  decoration: InputDecoration(
-          //  enabledBorder: OutlineInputBorder(
-          //  borderRadius: BorderRadius.circular(
-         //   12),
-         //   borderSide: BorderSide(
-          //  color: Colors.blueGrey)
-         //   ),
-         //   focusedBorder: OutlineInputBorder(
-         //   borderRadius: BorderRadius.circular(
-         //   12),
-         //   borderSide: BorderSide(
-         //   color: Colors.blueGrey)
-          //  ),),
             ),),
          Padding(
            padding:EdgeInsets.fromLTRB(330, 10, 20,0),

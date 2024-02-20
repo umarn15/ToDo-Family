@@ -323,6 +323,9 @@ class _SignUpState extends State<SignUp> {
             color: Colors.white,
           ));
         });
+
+        await Future.delayed(Duration(milliseconds: 50));
+
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
             email: newEmailController.text,
             password: newPasswordController.text);
@@ -338,7 +341,7 @@ class _SignUpState extends State<SignUp> {
           'token': token,
         });
 
-        Navigator.of(context).pop();
+        Navigator.pop(context);
 
         Navigator.pushAndRemoveUntil(
             context, MaterialPageRoute(builder: (context) => HomeScreen()), (

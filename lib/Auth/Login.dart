@@ -260,6 +260,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
   }
+
   Future signIn() async {
     if(authKey.currentState!.validate()){
       try {
@@ -270,10 +271,13 @@ class _LoginScreenState extends State<LoginScreen> {
             color: Colors.white,
           ));
         });
+
+        await Future.delayed(Duration(milliseconds: 50));
+
         await FirebaseAuth.instance.signInWithEmailAndPassword(email: emailController.text,
             password: passwordController.text);
 
-        Navigator.of(context).pop();
+        Navigator.pop(context);
 
         Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
             HomeScreen()), (route) => false);

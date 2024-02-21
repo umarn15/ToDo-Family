@@ -101,7 +101,7 @@ class _editTaskState extends State<editTask> {
     }
   }
 
-  // function to check if current user is admin
+  // function to check if current user's admin
 
   Future<bool> isAdmin(String groupid) async {
     try {

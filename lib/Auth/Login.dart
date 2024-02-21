@@ -53,7 +53,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             height: 142)
                     ),
                     Padding(
-                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 28),
+                      padding: EdgeInsets.symmetric(horizontal: 28),
                       child: Text('Log in to your account',
                         style: TextStyle(
                           color: Colors.white,

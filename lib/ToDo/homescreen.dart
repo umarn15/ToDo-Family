@@ -616,7 +616,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'No',
                               style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: MediaQuery.of(context).size.height * 0.018,
+                                fontSize: MediaQuery.of(context).size.height * 0.020,
                               ),
                             ),
                           ),
@@ -633,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'Yes',
                               style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: MediaQuery.of(context).size.height * 0.018,
+                                fontSize: MediaQuery.of(context).size.height * 0.020,
                               ),
                             ),
                           ),
@@ -795,7 +795,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             todo.task.length < 48 ? todo.task : '${todo.task.substring(0, 48)}...',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: MediaQuery.of(context).size.width * 0.05,
+                              fontSize: MediaQuery.of(context).size.width * 0.046,
                               fontWeight: FontWeight.bold,
                               decoration: todo.completed ? TextDecoration.lineThrough : TextDecoration.none,
                             ),
@@ -1446,8 +1446,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Expanded(
             child: Container(
-              padding: EdgeInsets.only(left: MediaQuery.of(context).size.width * 0.04),
-              margin: EdgeInsets.all(3),
+              padding: EdgeInsets.only(left: MediaQuery.of(context).size.width * 0.046),
+              margin: EdgeInsets.all(2.5),
               decoration: BoxDecoration(
                 color: Colors.cyan[800],
                 borderRadius: BorderRadius.circular(10),

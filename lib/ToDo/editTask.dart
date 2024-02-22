@@ -37,7 +37,7 @@ class _editTaskState extends State<editTask> {
         title: Text('Edit task'),
         actions: [
           Padding(
-            padding:  EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.02),
+            padding:  EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.03),
             child: TextButton(onPressed: (){}, child: Text(widget.memberName,
             style: TextStyle(
               fontSize: MediaQuery.of(context).size.width * 0.04,
@@ -58,12 +58,15 @@ class _editTaskState extends State<editTask> {
               ),),
             ),
             Padding(
-              padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.05),
+              padding: EdgeInsets.fromLTRB(MediaQuery.of(context).size.width * 0.046,
+                  MediaQuery.of(context).size.width * 0.03,
+                  MediaQuery.of(context).size.width * 0.05,
+                  MediaQuery.of(context).size.width * 0.05),
               child: TextField(
                 cursorColor: Colors.white,
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: MediaQuery.of(context).size.width * 0.04,
+                  fontSize: MediaQuery.of(context).size.width * 0.042,
                 ),
                 controller: editController,
                 maxLength: 25000,

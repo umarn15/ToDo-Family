@@ -296,7 +296,7 @@ class _SignUpState extends State<SignUp> {
                     children: [
                       Text(
                         'Already have an account?',
-                        style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
+                        style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.042),
                       ),
                       GestureDetector(
                         onTap: () {
@@ -307,7 +307,7 @@ class _SignUpState extends State<SignUp> {
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
-                            fontSize: MediaQuery.of(context).size.width * 0.04,
+                            fontSize: MediaQuery.of(context).size.width * 0.042,
                           ),
                         ),
                       ),

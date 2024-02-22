@@ -350,7 +350,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                       joinGroup(groupId, memberId, joinController.text);
                                                       fetchGroupDetails();
-                                                      //     fetchTodos();
                                                       noData = false;
                                                       joinController.clear();
                                                     });
@@ -745,8 +744,8 @@ class _HomeScreenState extends State<HomeScreen> {
                               IconButton(
                                 onPressed: () async {
                                   String taskId = todo.taskId;
-                                  DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
-                                  String groupId = taskSnapshot.value.toString();
+                              //    DataSnapshot taskSnapshot = await _database.child('Todos/todos/$taskId/groupId').get();
+                             //     String groupId = taskSnapshot.value.toString();
                                   if(await isAdmin(todo.groupId))
                                   {
                                     _todoService.deleteTodo(
@@ -777,13 +776,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         task: todo.task,
                         taskId: todo.taskId,
                         groupId: todo.groupId, memberName: todo.assignedMemberName,
-                          assignedAt:  DateFormat('MMM d, HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
+                          assignedAt: DateFormat('MMM d, HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
                       ),
                     ));
                   },
                   child: Container(
                     padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.01),
-                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.007),
+                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.0074),
                     decoration: BoxDecoration(
                         color: Colors.blueGrey[700],
                         borderRadius: BorderRadius.circular(12)

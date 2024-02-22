@@ -187,7 +187,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.025),
+                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.025,
+                        vertical: MediaQuery.of(context).size.height * 0.006),
                         child: Text(
                           'OR',
                           style: TextStyle(color: Colors.white),
@@ -250,7 +251,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   children: [
                     Text(
                       'Don\'t have an account?',
-                      style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
+                      style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.042),
                     ),
                     GestureDetector(
                       onTap: () {
@@ -261,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
-                          fontSize: MediaQuery.of(context).size.width * 0.04,
+                          fontSize: MediaQuery.of(context).size.width * 0.042,
                         ),
                       ),
                     ),

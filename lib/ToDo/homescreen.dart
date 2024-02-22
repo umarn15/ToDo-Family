@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:untitled/Auth/AuthService.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/Description.dart';
@@ -507,8 +508,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             children: [
                               Container(
                                 clipBehavior: Clip.antiAliasWithSaveLayer,
-                                height: MediaQuery.of(context).size.height * 0.1,
-                                width: MediaQuery.of(context).size.height * 0.1,
+                                height: MediaQuery.of(context).size.height * 0.11,
+                                width: MediaQuery.of(context).size.height * 0.11,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: Colors.blueGrey,
@@ -534,15 +535,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                   }
                                 },
                                 child: Container(
-                                  height: MediaQuery.of(context).size.height * 0.025,
-                                  width: MediaQuery.of(context).size.height * 0.025,
+                                  height: MediaQuery.of(context).size.height * 0.028,
+                                  width: MediaQuery.of(context).size.height * 0.028,
                                   decoration: BoxDecoration(
                                     color: Colors.blueGrey[100],
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
                                     Icons.edit,
-                                    size: MediaQuery.of(context).size.height * 0.015,
+                                    size: MediaQuery.of(context).size.height * 0.017,
                                   ),
                                 ),
                               ),
@@ -557,7 +558,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 MemberName != null ? MemberName : 'ToDo Family',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: MediaQuery.of(context).size.height * 0.022,
+                                  fontSize: MediaQuery.of(context).size.height * 0.024,
                                 ),
                               ),
                             ],
@@ -575,13 +576,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: Icon(
                     Icons.question_mark,
                     color: Colors.white,
-                    size: MediaQuery.of(context).size.height * 0.025,
+                    size: MediaQuery.of(context).size.height * 0.027,
                   ),
                   title: Text(
                     'How to Use',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: MediaQuery.of(context).size.height * 0.018,
+                      fontSize: MediaQuery.of(context).size.height * 0.020,
                     ),
                   ),
                 ),
@@ -602,7 +603,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         content: Text(
                           'Are you sure you want to log out?',
                           style: TextStyle(
-                            fontSize: MediaQuery.of(context).size.height * 0.02,
+                            fontSize: MediaQuery.of(context).size.height * 0.022,
                             color: Colors.white,
                           ),
                         ),
@@ -615,7 +616,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'No',
                               style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: MediaQuery.of(context).size.height * 0.016,
+                                fontSize: MediaQuery.of(context).size.height * 0.018,
                               ),
                             ),
                           ),
@@ -632,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               'Yes',
                               style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: MediaQuery.of(context).size.height * 0.016,
+                                fontSize: MediaQuery.of(context).size.height * 0.018,
                               ),
                             ),
                           ),
@@ -643,13 +644,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: Icon(
                     Icons.logout,
                     color: Colors.white,
-                    size: MediaQuery.of(context).size.height * 0.025,
+                    size: MediaQuery.of(context).size.height * 0.027,
                   ),
                   title: Text(
                     'Log Out',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: MediaQuery.of(context).size.height * 0.018,
+                      fontSize: MediaQuery.of(context).size.height * 0.020,
                     ),
                   ),
                 ),
@@ -660,13 +661,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: Icon(
                     Icons.exit_to_app_rounded,
                     color: Colors.white,
-                    size: MediaQuery.of(context).size.height * 0.025,
+                    size: MediaQuery.of(context).size.height * 0.027,
                   ),
                   title: Text(
                     'Exit App',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: MediaQuery.of(context).size.height * 0.018, ),
+                      fontSize: MediaQuery.of(context).size.height * 0.020, ),
                   ),
                 )
               ],
@@ -775,7 +776,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       builder: (context) => editTask(
                         task: todo.task,
                         taskId: todo.taskId,
-                        groupId: todo.groupId,
+                        groupId: todo.groupId, memberName: todo.assignedMemberName,
+                          assignedAt:  DateFormat('MMM, d HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
                       ),
                     ));
                   },
@@ -808,7 +810,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: Padding(
                               padding: EdgeInsets.only(left: 4.0),
                               child: Text(
-                                todo.createdAt,
+                                DateFormat.MMMEd().format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
                                 style: TextStyle(color: Colors.white),
                               ),
                             ),
@@ -1247,7 +1249,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: MediaQuery.of(context).size.width * 0.04,
+                                        fontSize: MediaQuery.of(context).size.width * 0.044,
                                       ),
                                     ),
                                   ),
@@ -1701,7 +1703,7 @@ class Todo {
   final String task;
   final String assignedUserId;
   bool completed;
-  final String createdAt;
+  final int createdAt;
   final String assignedMemberName;
   final String groupId;
   final String groupName;

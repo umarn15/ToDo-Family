@@ -49,7 +49,7 @@ class _SignUpState extends State<SignUp> {
             ),
           ) : SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.14),
+              padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

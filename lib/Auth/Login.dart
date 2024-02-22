@@ -245,7 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ],
                 ),
-                SizedBox(height: MediaQuery.of(context).size.height * 0.032),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.036),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

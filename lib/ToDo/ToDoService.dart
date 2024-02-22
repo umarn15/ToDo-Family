@@ -25,7 +25,7 @@ class TodoService {
         'assignedUserId': assignedUserId,
         'assignedMemberName': assignedMemberName,
         'completed': false,
-        'created_at': DateFormat.MMMEd().format(DateTime.now()),
+        'created_at': DateTime.now().millisecondsSinceEpoch,
         'groupId': groupId,
         'groupName': groupName,
       });

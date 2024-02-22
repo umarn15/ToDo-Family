@@ -6,7 +6,10 @@ class editTask extends StatefulWidget {
   final String task;
   final String taskId;
   final String groupId;
-  const editTask({Key? key, required this.task, required this.taskId, required this.groupId}) : super(key: key);
+  final String memberName;
+  final String assignedAt;
+  const editTask({Key? key, required this.task, required this.taskId, required this.groupId,
+  required this.memberName, required this.assignedAt}) : super(key: key);
 
   @override
   State<editTask> createState() => _editTaskState();
@@ -32,10 +35,28 @@ class _editTaskState extends State<editTask> {
         elevation: 0.0,
         backgroundColor: Colors.blueGrey[900],
         title: Text('Edit task'),
+        actions: [
+          Padding(
+            padding:  EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.02),
+            child: TextButton(onPressed: (){}, child: Text(widget.memberName,
+            style: TextStyle(
+              fontSize: MediaQuery.of(context).size.width * 0.04,
+              color: Colors.white
+            ),)),
+          )
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
+            Padding(
+              padding: EdgeInsets.only(left: MediaQuery.of(context).size.width * 0.4, top: MediaQuery.of(context).size.width * 0.04),
+              child: Text('assigned at: ' + widget.assignedAt,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: MediaQuery.of(context).size.width * 0.035
+              ),),
+            ),
             Padding(
               padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.05),
               child: TextField(

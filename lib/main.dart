@@ -1,3 +1,5 @@
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:untitled/Auth/AuthService.dart';
@@ -20,7 +22,7 @@ class MyApp extends StatelessWidget {
       home:AuthService().handleAuth(),
       theme: ThemeData(textTheme: TextTheme(bodyMedium: GoogleFonts.inter()),
      // scaffoldBackgroundColor: Colors.white10
-      ),
+     ),
     );
   }
 }

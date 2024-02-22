@@ -6,7 +6,7 @@ class editTask extends StatefulWidget {
   final String task;
   final String taskId;
   final String groupId;
-  const editTask({super.key, required this.task, required this.taskId, required this.groupId,});
+  const editTask({Key? key, required this.task, required this.taskId, required this.groupId}) : super(key: key);
 
   @override
   State<editTask> createState() => _editTaskState();
@@ -20,7 +20,6 @@ class _editTaskState extends State<editTask> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     editController = TextEditingController(text: widget.task);
   }
@@ -34,74 +33,73 @@ class _editTaskState extends State<editTask> {
         backgroundColor: Colors.blueGrey[900],
         title: Text('Edit task'),
       ),
-   body: SingleChildScrollView(
-     child: Column(
-       children: [
-         Padding(
-            padding: const EdgeInsets.all(18.0),
-            child: TextField(
-            cursorColor: Colors.white,
-            style: TextStyle(
-            color: Colors.white,
-                fontSize: 17
-            ),
-            controller: editController,
-            maxLength: 25000,
-            maxLines: null,
-              decoration: InputDecoration(
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.05),
+              child: TextField(
+                cursorColor: Colors.white,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: MediaQuery.of(context).size.width * 0.04,
+                ),
+                controller: editController,
+                maxLength: 25000,
+                maxLines: null,
+                decoration: InputDecoration(
                   border: InputBorder.none,
                   counterText: '',
+                ),
               ),
-            ),),
-         Padding(
-           padding:EdgeInsets.fromLTRB(330, 10, 20,0),
-           child: ElevatedButton(
-               onPressed: () async {
-                 if(await isAdmin(widget.groupId) && editController.text.isNotEmpty){
-                   edittask();
-                   Navigator.pop(context);
-                 } else if(editController.text.isEmpty){
-                   return;
-                 } else {
-                   noEditTask();
-                 }
-               },
-               child: Icon(Icons.done,
-                   size: 28,
-                   color: Colors.blueGrey.shade800),
-               style: ElevatedButton.styleFrom(
-                   shape: CircleBorder(),
-                   fixedSize: Size(52, 52),
-                   backgroundColor: Colors.white )),
-         ),
-       ],
-     ),
-   ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                MediaQuery.of(context).size.width * 0.74,
+                MediaQuery.of(context).size.width * 0.04,
+                MediaQuery.of(context).size.width * 0.04,
+                0,
+              ),
+              child: ElevatedButton(
+                onPressed: () async {
+                  if (await isAdmin(widget.groupId) && editController.text.isNotEmpty) {
+                    edittask();
+                    Navigator.pop(context);
+                  } else if (editController.text.isEmpty) {
+                    return;
+                  } else {
+                    noEditTask();
+                  }
+                },
+                child: Icon(
+                  Icons.done,
+                  size: MediaQuery.of(context).size.width * 0.08,
+                  color: Colors.blueGrey.shade800,
+                ),
+                style: ElevatedButton.styleFrom(
+                  shape: CircleBorder(),
+                  fixedSize: Size(MediaQuery.of(context).size.width * 0.14, MediaQuery.of(context).size.width * 0.14),
+                  backgroundColor: Colors.white,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
   Future<void> edittask() async {
     if (editController.text.isNotEmpty) {
-      //  setState(() {
-      //    loading = true;
-      //  });
       try {
-
         await database.child('todos').child(widget.taskId).update({
           'task': editController.text,
         });
-
-       // setState(() {
-       //   widget.task = editController.text;
-     //   });
-
       } catch (error, stacktrace) {
         print('Error $error $stacktrace');
       }
     }
   }
-
-  // function to check if current user's admin
 
   Future<bool> isAdmin(String groupid) async {
     try {
@@ -123,23 +121,36 @@ class _editTaskState extends State<editTask> {
     }
   }
 
-  void noEditTask(){
-    showDialog(context: context, builder: (context){
-      return AlertDialog(
-        backgroundColor: Colors.blueGrey[800],
-        content: Text('You can\'t edit this task since you did not assign it, you can still tick the checkbox if its assigned to you',style: TextStyle(
-            color: Colors.white,
-            fontSize: 18
-        ),),
-        actions: [
-          TextButton(onPressed: (){
-            Navigator.pop(context);
-          }, child: Text('Ok',style: TextStyle(
+  void noEditTask() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: Colors.blueGrey[800],
+          content: Text(
+            'You can\'t edit this task since you did not assign it, you can still tick the checkbox if its assigned to you',
+            style: TextStyle(
               color: Colors.white,
-              fontSize: 18
-          ),))
-        ],
-      );
-    });
+              fontSize: MediaQuery.of(context).size.width * 0.045,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text(
+                'Ok',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: MediaQuery.of(context).size.width * 0.045,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
   }
 }
+

@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.white10,
+        backgroundColor: Colors.grey[900],
         appBar: AppBar(
           backgroundColor: Colors.cyan[900],
           title: searchField == false? Text('To Do List') :
@@ -405,207 +405,269 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DrawerHeader(child: Center(child: Column(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        userData!.imageLink != null? showDialog(context: context, builder: (context){
-                          return SafeArea(
-                            child: Material(
-                              child: Container(
-                                  decoration: BoxDecoration(
-                                      color: Colors.black87
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(vertical: 10),
-                                    child: SingleChildScrollView(
-                                      physics: NeverScrollableScrollPhysics(),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
+                DrawerHeader(
+                  child: Center(
+                    child: Column(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            userData!.imageLink != null ? showDialog(
+                              context: context,
+                              builder: (context) {
+                                return SafeArea(
+                                  child: Material(
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.black87,
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: MediaQuery.of(context).size.height * 0.02,
+                                        ),
+                                        child: SingleChildScrollView(
+                                          physics: NeverScrollableScrollPhysics(),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              IconButton(onPressed: (){
-                                                setState(() {
-                                                  Navigator.pop(context);
-                                                });
-                                              }, icon:Icon(Icons.arrow_back_ios_new,
-                                                color: Colors.grey[200],)),
-                                              SizedBox(width: 12),
-                                              Text('Profile photo',
-                                                style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 20
-                                                ),),
-                                              SizedBox(width: 172),
-                                              GestureDetector(
-                                                onTap:() async {
-                                                  final file = await imagePicker.pickNewImage();
-                                                  if (file!= null){
-                                                    setState(() {
-                                                      pickedImage = file;
-                                                      uploadImage(pickedImage);
-                                                    });
-                                                    Navigator.pop(context);
-                                                  }
-                                                },
-                                                child: Icon(Icons.edit,
-                                                  size: 25,
-                                                  color: Colors.white,),
-                                              )
+                                              Row(
+                                                children: [
+                                                  IconButton(
+                                                    onPressed: () {
+                                                      setState(() {
+                                                        Navigator.pop(context);
+                                                      });
+                                                    },
+                                                    icon: Icon(
+                                                      Icons.arrow_back_ios_new,
+                                                      color: Colors.grey[200],
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: MediaQuery.of(context).size.width * 0.04),
+                                                  Text(
+                                                    'Profile photo',
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontSize: MediaQuery.of(context).size.height * 0.025,
+                                                    ),
+                                                  ),
+                                                  SizedBox(width: MediaQuery.of(context).size.width * 0.4),
+                                                  GestureDetector(
+                                                    onTap: () async {
+                                                      final file = await imagePicker.pickNewImage();
+                                                      if (file != null) {
+                                                        setState(() {
+                                                          pickedImage = file;
+                                                          uploadImage(pickedImage);
+                                                        });
+                                                        Navigator.pop(context);
+                                                      }
+                                                    },
+                                                    child: Icon(
+                                                      Icons.edit,
+                                                      size: MediaQuery.of(context).size.height * 0.03,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  vertical: MediaQuery.of(context).size.height * 0.15,
+                                                  horizontal: MediaQuery.of(context).size.width * 0.02,
+                                                ),
+                                                child: userData!.imageLink != null
+                                                    ? ClipRRect(
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  child: CachedNetworkImage(
+                                                    imageUrl: userData!.imageLink,
+                                                    placeholder: (context, url) =>
+                                                        CircularProgressIndicator(
+                                                          color: Colors.white,
+                                                        ),
+                                                  ),
+                                                )
+                                                    : Icon(
+                                                  Icons.person,
+                                                  size: MediaQuery.of(context).size.height * 0.12,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
                                             ],
                                           ),
-                                          Padding(
-                                            padding: EdgeInsets.symmetric(vertical: 154, horizontal: 12),
-                                            child: userData!.imageLink != null?
-                                            ClipRRect(
-                                              borderRadius: BorderRadius.circular(6),
-                                              child: CachedNetworkImage(imageUrl: userData!.imageLink,
-                                                placeholder: (context, url) => CircularProgressIndicator(
-                                                  color: Colors.white,
-                                                ),),
-                                            ) :  Icon(Icons.person,
-                                              size: 120,
-                                              color: Colors.white,),
-                                          ),
-                                        ],
+                                        ),
                                       ),
                                     ),
-                                  )
+                                  ),
+                                );
+                              },
+                            ) : null;
+                          },
+                          child: Stack(
+                            alignment: AlignmentDirectional.bottomEnd,
+                            children: [
+                              Container(
+                                clipBehavior: Clip.antiAliasWithSaveLayer,
+                                height: MediaQuery.of(context).size.height * 0.1,
+                                width: MediaQuery.of(context).size.height * 0.1,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.blueGrey,
+                                ),
+                                child: userData != null ? CachedNetworkImage(
+                                  imageUrl: userData!.imageLink,
+                                  placeholder: (context, url) => CircularProgressIndicator(
+                                    color: Colors.blueGrey[900],
+                                  ),
+                                ) : Icon(
+                                  Icons.person,
+                                  size: MediaQuery.of(context).size.height * 0.09,
+                                ),
                               ),
-                            ),
-                          );
-                        }) :  null;
-                      },
-                      child: Stack(
-                        alignment: AlignmentDirectional.bottomEnd,
-                        children: [
-                          Container(
-                            clipBehavior: Clip.antiAliasWithSaveLayer,
-                            height: 90,
-                            width: 90,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.blueGrey
-                            ),
-                            child: userData != null? CachedNetworkImage(imageUrl: userData!.imageLink,
-                              placeholder: (context, url) => CircularProgressIndicator(
-                                color: Colors.blueGrey[900],
-                              ),) : Icon(Icons.person,
-                              size: 80,),
-                          ),
-                          GestureDetector(
-                            onTap:() async {
-                              final file = await imagePicker.pickNewImage();
-                              if (file!= null){
-                                setState(() {
-                                  pickedImage = file;
-                                  uploadImage(pickedImage);
-                                });
-                              }
-                            },
-                            child: Container(
-                              height: 28,
-                              width: 28,
-                              decoration:   BoxDecoration(
-                                  color: Colors.blueGrey[100],
-                                  shape: BoxShape.circle
+                              GestureDetector(
+                                onTap: () async {
+                                  final file = await imagePicker.pickNewImage();
+                                  if (file != null) {
+                                    setState(() {
+                                      pickedImage = file;
+                                      uploadImage(pickedImage);
+                                    });
+                                  }
+                                },
+                                child: Container(
+                                  height: MediaQuery.of(context).size.height * 0.025,
+                                  width: MediaQuery.of(context).size.height * 0.025,
+                                  decoration: BoxDecoration(
+                                    color: Colors.blueGrey[100],
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.edit,
+                                    size: MediaQuery.of(context).size.height * 0.015,
+                                  ),
+                                ),
                               ),
-                              child: Icon(Icons.edit,
-                                size: 16,),),
+                            ],
                           ),
-                        ], ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.only(top: MediaQuery.of(context).size.height * 0.008),
+                          child: Wrap(
+                            children: [
+                              Text(
+                                MemberName != null ? MemberName : 'ToDo Family',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: MediaQuery.of(context).size.height * 0.022,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                      ],
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(top: 7),
-                      child: Wrap(
-                        children: [
-                          Text( MemberName != null? MemberName : 'ToDo Family',
-                            style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 22
-                            ),)
-                        ],
-                      ),
-                    )
-                  ],
-                ),),),
-
+                  ),
+                ),
                 // log out function
-
                 ListTile(
-                  onTap: (){
-                    Navigator.of(context).push(MaterialPageRoute(builder: (context)=> HowToUse()));
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (context) => HowToUse()));
                   },
-                  leading: Icon(Icons.question_mark,
+                  leading: Icon(
+                    Icons.question_mark,
                     color: Colors.white,
-                    size: 25,),
-                  title: Text('How to Use',
+                    size: MediaQuery.of(context).size.height * 0.025,
+                  ),
+                  title: Text(
+                    'How to Use',
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18
-                    ),),
+                      color: Colors.white,
+                      fontSize: MediaQuery.of(context).size.height * 0.018,
+                    ),
+                  ),
                 ),
                 ListTile(
                   onTap: () {
                     showDialog(context: context, builder: (context) {
                       return AlertDialog(
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18)
+                          borderRadius: BorderRadius.circular(18),
                         ),
                         backgroundColor: Colors.blueGrey[900],
-                        title: Text('Log Out',
+                        title: Text(
+                          'Log Out',
                           style: TextStyle(
                             color: Colors.white,
                           ),
                         ),
-                        content: Text('Are you sure you want to log out?',
+                        content: Text(
+                          'Are you sure you want to log out?',
                           style: TextStyle(
-                              fontSize: 20,
-                              color: Colors.white
-                          ),),
+                            fontSize: MediaQuery.of(context).size.height * 0.02,
+                            color: Colors.white,
+                          ),
+                        ),
                         actions: [
-                          TextButton(onPressed: () {
-                            Navigator.pop(context);
-                          }, child: Text('No',
-                            style: TextStyle(
+                          TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text(
+                              'No',
+                              style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: 16
-                            ),)),
-                          TextButton(onPressed: () {
-                            _auth.signOut();
-                            Navigator.pushAndRemoveUntil(context,
-                                MaterialPageRoute(
-                                    builder: (context) => LoginScreen()), (
-                                    route) => false);
-                          }, child: Text('Yes',
-                            style: TextStyle(
+                                fontSize: MediaQuery.of(context).size.height * 0.016,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              _auth.signOut();
+                              Navigator.pushAndRemoveUntil(
+                                context,
+                                MaterialPageRoute(builder: (context) => LoginScreen()),
+                                    (route) => false,
+                              );
+                            },
+                            child: Text(
+                              'Yes',
+                              style: TextStyle(
                                 color: Colors.grey[300],
-                                fontSize: 16
-                            ),))
+                                fontSize: MediaQuery.of(context).size.height * 0.016,
+                              ),
+                            ),
+                          ),
                         ],
                       );
                     });
                   },
-                  leading: Icon(Icons.logout,
+                  leading: Icon(
+                    Icons.logout,
                     color: Colors.white,
-                    size: 25,),
-                  title: Text('Log Out',
+                    size: MediaQuery.of(context).size.height * 0.025,
+                  ),
+                  title: Text(
+                    'Log Out',
                     style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18
-                    ),),
+                      color: Colors.white,
+                      fontSize: MediaQuery.of(context).size.height * 0.018,
+                    ),
+                  ),
                 ),
                 ListTile(
-                  onTap: (){
+                  onTap: () {
                     SystemNavigator.pop();
                   },
-                  leading: Icon(Icons.exit_to_app_rounded,color: Colors.white,
-                    size: 25,),
-                  title: Text('Exit App',style: TextStyle(
+                  leading: Icon(
+                    Icons.exit_to_app_rounded,
+                    color: Colors.white,
+                    size: MediaQuery.of(context).size.height * 0.025,
+                  ),
+                  title: Text(
+                    'Exit App',
+                    style: TextStyle(
                       color: Colors.white,
-                      fontSize: 18
-                  )),
+                      fontSize: MediaQuery.of(context).size.height * 0.018, ),
+                  ),
                 )
               ],
             ),
@@ -616,24 +678,33 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset('lib/Assets/idea.png',
-                height: 100,
-                width: 100,),
-              SizedBox(height: 12),
-              Text('No Tasks',
+              Image.asset(
+                'lib/Assets/idea.png',
+                height: MediaQuery.of(context).size.width * 0.2,
+                width: MediaQuery.of(context).size.width * 0.2,
+              ),
+              SizedBox(height: MediaQuery.of(context).size.height * 0.02),
+              Text(
+                'No Tasks',
                 style: TextStyle(
-                    color: Colors.white
-                ),),
+                  color: Colors.white,
+                  fontSize: MediaQuery.of(context).size.width * 0.04,
+                ),
+              ),
             ],
           ),
         ) : Padding(
-          padding: EdgeInsets.fromLTRB(8, 12, 8, 8),
+          padding: EdgeInsets.fromLTRB(
+            MediaQuery.of(context).size.width * 0.01,
+            MediaQuery.of(context).size.height * 0.02,
+            MediaQuery.of(context).size.width * 0.01,
+            MediaQuery.of(context).size.height * 0.01,
+          ),
           child: ListView.builder(
             itemCount: _filterTodos().length,
             itemBuilder: (BuildContext context, int index) {
               var todo = _filterTodos()[index];
               String assignedmembername = todo.assignedMemberName;
-              //  Future<bool> isAssignedUser = _isAssignedUser(todo.assignedUserId) as Future<bool>;
               return Slidable(
                 endActionPane: ActionPane(
                   motion: StretchMotion(),
@@ -648,7 +719,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             _auth.getCurrentUser().uid,
                             todo.taskId,
                           );
-                          //   fetchTodos();
                         } else {
                           print(taskId);
                           print(groupId);
@@ -682,7 +752,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                       _auth.getCurrentUser().uid,
                                       todo.taskId,
                                     );
-                                    // fetchTodos();
                                     Navigator.pop(context);
                                   }
                                   else {
@@ -692,38 +761,41 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icon(
                                   Icons.delete,
                                   color: Colors.white,
-                                  size: 34,
+                                  size: MediaQuery.of(context).size.width * 0.08,
                                 ),
                               ),
                             ],
                           ),
-                        ); },
+                        );
+                      },
                     );
                   },
                   onTap: () {
                     Navigator.of(context).push(MaterialPageRoute(
-                        builder: (context) =>
-                            editTask(task: todo.task, taskId: todo.taskId, groupId: todo.groupId,)));
+                      builder: (context) => editTask(
+                        task: todo.task,
+                        taskId: todo.taskId,
+                        groupId: todo.groupId,
+                      ),
+                    ));
                   },
                   child: Container(
-                    padding: EdgeInsets.all(4),
-                    margin: EdgeInsets.all(5),
+                    padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.01),
+                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.007),
                     decoration: BoxDecoration(
                         color: Colors.blueGrey[700],
-                        borderRadius: BorderRadius.circular(12)),
+                        borderRadius: BorderRadius.circular(12)
+                    ),
                     child: ListTile(
                       title: Wrap(
                         children: [
                           Text(
-                            todo.task.length < 48? todo.task : '${todo.task.substring(0, 48)}...',
+                            todo.task.length < 48 ? todo.task : '${todo.task.substring(0, 48)}...',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: MediaQuery.of(context).size.width * 0.05,
                               fontWeight: FontWeight.bold,
-                              decoration:
-                              todo.completed
-                                  ? TextDecoration.lineThrough
-                                  : TextDecoration.none,
+                              decoration: todo.completed ? TextDecoration.lineThrough : TextDecoration.none,
                             ),
                           ),
                         ],
@@ -742,37 +814,41 @@ class _HomeScreenState extends State<HomeScreen> {
                             ),
                           ),
                           Wrap(
-                              children : [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.blueGrey[900],
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Text(
-                                      FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId? '$assignedmembername (You)' :
-                                      todo.assignedMemberName,
-                                      style: TextStyle(color: Colors.white),
-                                    ),
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.blueGrey[900],
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Padding(
+                                  padding: EdgeInsets.all(8.0),
+                                  child: Text(
+                                    FirebaseAuth.instance.currentUser!.uid == todo.assignedUserId
+                                        ? '$assignedmembername (You)'
+                                        : todo.assignedMemberName,
+                                    style: TextStyle(color: Colors.white),
                                   ),
                                 ),
-                                Padding(
-                                  padding: EdgeInsets.only(top: 8, left: 8),
-                                  child: Text('Group:  ' + todo.groupName,
-                                    style: TextStyle(
-                                        color: Colors.blueGrey[100],
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14.5
-                                    ),),
-                                )
-                              ] ),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.only(top: 8, left: 8),
+                                child: Text(
+                                  'Group:  ' + todo.groupName,
+                                  style: TextStyle(
+                                    color: Colors.blueGrey[100],
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: MediaQuery.of(context).size.width * 0.035,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
                         ],
                       ),
                       trailing: Theme(
-                        data: this.mounted? Theme.of(context).copyWith(
+                        data: this.mounted ? Theme.of(context).copyWith(
                           unselectedWidgetColor: Colors.grey[300],
-                        ): null!,
+                        ) : null!,
                         child: Checkbox(
                           value: todo.completed,
                           onChanged: (bool? value) {
@@ -800,7 +876,8 @@ class _HomeScreenState extends State<HomeScreen> {
         floatingActionButton: FloatingActionButton(
           backgroundColor: Colors.cyan[800],
           onPressed: () async {
-            _addTodoDialog(context);},
+            _addTodoDialog(context);
+          },
           child: Icon(Icons.add),
         ),
       ),
@@ -1138,14 +1215,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: noData? 136 : 56),
+                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * (noData ? 0.33 : 0.14)),
                         child: Text(
-                          noData? 'Select member:' : !noData? 'Create a group to select member.' :
-                          '',
-                          style: TextStyle(color: Colors.white, fontSize: 17),
+                          noData
+                              ? 'Select member:'
+                              : !noData
+                              ? 'Create a group to select member.'
+                              : '',
+                          style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
                         ),
                       ),
-                      SizedBox(height: 8),
+                      SizedBox(height: MediaQuery.of(context).size.width * 0.02),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: userGroupData.entries.map((entry) {
@@ -1157,13 +1237,17 @@ class _HomeScreenState extends State<HomeScreen> {
                               Wrap(
                                 children: [
                                   Padding(
-                                    padding: EdgeInsets.fromLTRB(26, 12, 54, 12),
+                                    padding: EdgeInsets.fromLTRB(
+                                        MediaQuery.of(context).size.width * 0.05,
+                                        MediaQuery.of(context).size.width * 0.03,
+                                        MediaQuery.of(context).size.width * 0.17,
+                                        MediaQuery.of(context).size.width * 0.03),
                                     child: Text(
-                                      groupName ,
+                                      groupName,
                                       style: TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 18,
+                                        fontSize: MediaQuery.of(context).size.width * 0.04,
                                       ),
                                     ),
                                   ),
@@ -1177,15 +1261,15 @@ class _HomeScreenState extends State<HomeScreen> {
                                         selected = false;
                                       });
                                       bool ISAdminUser = await isAdmin(GroupId);
-                                      if(ISAdminUser) setState(() {
-                                        admin = true;
-                                      });
+                                      if (ISAdminUser) setState(() => admin = true);
                                       print(selectedGroupId);
                                     },
                                     icon: Icon(
-                                      isGroupVisible && selectedGroupName == groupName ? Icons.arrow_drop_up
+                                      isGroupVisible && selectedGroupName == groupName
+                                          ? Icons.arrow_drop_up
                                           : Icons.arrow_drop_down,
                                       color: Colors.white,
+                                      size: MediaQuery.of(context).size.width * 0.06,
                                     ),
                                   ),
                                 ],
@@ -1194,7 +1278,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 FutureBuilder<List<String>>(
                                   future: _fetchMembersForGroup(selectedGroupName),
                                   builder: (context, snapshot) {
-                                    if (snapshot.connectionState == ConnectionState.waiting && !firstTime) {
+                                    if (snapshot.connectionState == ConnectionState.waiting &&
+                                        !firstTime) {
                                       return Center(
                                         child: CircularProgressIndicator(
                                           color: Colors.white,
@@ -1209,39 +1294,43 @@ class _HomeScreenState extends State<HomeScreen> {
                                         physics: NeverScrollableScrollPhysics(),
                                         itemCount: memberNames.length,
                                         itemBuilder: (BuildContext context, index) {
-                                          bool isCurrentUser = FirebaseAuth.instance.currentUser!.uid == memberIds[index];
+                                          bool isCurrentUser =
+                                              FirebaseAuth.instance.currentUser!.uid ==
+                                                  memberIds[index];
                                           String MemberName = memberNames[index];
                                           return buildMemberTile(
-                                              selectedMemberName == memberNames[index] && selected,
-                                              isCurrentUser && admin?  '$MemberName (You) (Admin)' : isCurrentUser?
-                                              '$MemberName (You)' // : admin? '$MemberName (Admin)'
-                                                  : MemberName,
-                                              memberIds[index],
-                                                  () async {
-                                                bool isAdminUser = await isAdmin(GroupId);
-                                                if(isAdminUser) {
-                                                  setState(() {
-                                                    selectedMemberId = memberIds[index];
-                                                    selectedMemberName = memberNames[index];
-                                                    selected = true;
-                                                    firstTime = true;
-                                                    NotAdmin = false;
-                                                  });
-                                                } else {
-                                                  notAdmin();
-                                                }
-                                              },
-                                                  () {
+                                            selectedMemberName == memberNames[index] && selected,
+                                            isCurrentUser && admin
+                                                ? '$MemberName (You) (Admin)'
+                                                : isCurrentUser
+                                                ? '$MemberName (You)'
+                                                : MemberName,
+                                            memberIds[index],
+                                                () async {
+                                              bool isAdminUser = await isAdmin(GroupId);
+                                              if (isAdminUser) {
                                                 setState(() {
-                                                  selectedMemberId = '';
-                                                  selectedMemberName = '';
-                                                  selected = false;
+                                                  selectedMemberId = memberIds[index];
+                                                  selectedMemberName = memberNames[index];
+                                                  selected = true;
+                                                  firstTime = true;
+                                                  NotAdmin = false;
                                                 });
+                                              } else {
+                                                notAdmin();
                                               }
+                                            },
+                                                () {
+                                              setState(() {
+                                                selectedMemberId = '';
+                                                selectedMemberName = '';
+                                                selected = false;
+                                              });
+                                            },
                                           );
                                         },
                                       );
-                                    } else if(firstTime){
+                                    } else if (firstTime) {
                                       return Center(
                                         child: CircularProgressIndicator(
                                           color: Colors.white,
@@ -1249,7 +1338,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           strokeWidth: 3,
                                         ),
                                       );
-                                    }  else if(!firstTime){
+                                    } else if (!firstTime) {
                                       return Padding(
                                         padding: EdgeInsets.all(18.0),
                                         child: Text(
@@ -1268,7 +1357,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         }).toList(),
                       ),
                       Padding(
-                        padding: EdgeInsets.only(top: 18.0),
+                        padding: EdgeInsets.only(top: MediaQuery.of(context).size.width * 0.03),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -1279,37 +1368,39 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Navigator.pop(context);
                               },
                             ),
-                            SizedBox(width: 36),
+                            SizedBox(width: MediaQuery.of(context).size.width * 0.07),
                             MaterialButton(
                               color: Colors.blueGrey[900],
                               child: Text('ADD', style: TextStyle(color: Colors.white)),
                               onPressed: () {
-                                if (textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty && !NotAdmin &&
+                                if (textFieldController.text.isNotEmpty &&
+                                    selectedMemberId.isNotEmpty &&
+                                    !NotAdmin &&
                                     selected) {
                                   _todoService.addTodo(
                                       selectedMemberId,
                                       textFieldController.text.trim(),
                                       selectedGroupId,
-                                      selectedGroupName
-                                  );
-                                  //  fetchTodos();
+                                      selectedGroupName);
                                   Navigator.pop(context);
                                   textFieldController.clear();
                                   selected = false;
-                                } else if(NotAdmin && textFieldController.text.isNotEmpty && selectedMemberId.isNotEmpty ){
+                                } else if (NotAdmin &&
+                                    textFieldController.text.isNotEmpty &&
+                                    selectedMemberId.isNotEmpty) {
                                   notAdmin();
-                                }
-                                else if(textFieldController.text.isEmpty){
+                                } else if (textFieldController.text.isEmpty) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text('Task can\'t be empty'),
                                       duration: Duration(seconds: 2),
                                     ),
                                   );
-                                } else if(selectedMemberId.isEmpty || !selected){
+                                } else if (selectedMemberId.isEmpty || !selected) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('a member must be selected before adding task'),
+                                      content: Text(
+                                          'a member must be selected before adding task'),
                                       duration: Duration(seconds: 2),
                                     ),
                                   );
@@ -1333,38 +1424,39 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget buildMemberTile(bool isChecked, String memberName, String memberId, VoidCallback tapped,
       VoidCallback notTapped) {
     return Padding(
-      padding: EdgeInsets.only(left: 18.0, right: 8),
+      padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.05),
       child: Row(
         children: [
           Theme(
-            data: this.mounted? Theme.of(context).copyWith(
+            data: this.mounted ? Theme.of(context).copyWith(
               unselectedWidgetColor: Colors.grey[300],
-            ): null!,
+            ) : null!,
             child: Checkbox(
               value: isChecked,
               onChanged: (bool? value) {
-                //   setState(() {
                 if (!isChecked) {
-                  tapped(); }
-                else{ notTapped(); }
-                //  });
+                  tapped();
+                } else {
+                  notTapped();
+                }
               },
             ),
           ),
-          Container(
-            padding: EdgeInsets.only(left: 12),
-            margin: EdgeInsets.all(3),
-            width: 320,
-            decoration: BoxDecoration(
-              color: Colors.cyan[800],
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 18),
-              child: Text(
-                memberName,
-                style: TextStyle(
-                  color: Colors.white,
+          Expanded(
+            child: Container(
+              padding: EdgeInsets.only(left: MediaQuery.of(context).size.width * 0.04),
+              margin: EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: Colors.cyan[800],
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.width * 0.03),
+                child: Text(
+                  memberName,
+                  style: TextStyle(
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ),
@@ -1373,6 +1465,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
 
 
   Future<void> fetchUserName() async {

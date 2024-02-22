@@ -46,7 +46,7 @@ dependencies:
   provider: ^6.1.1
   webview_flutter: ^3.0.4
   url_launcher: ^6.2.1
-  intl: ^0.19.0
+  intl: ^0.18.1
   firebase_core: ^2.24.2
   firebase_database: ^10.3.8
   firebase_auth: ^4.15.3
@@ -61,6 +61,7 @@ dependencies:
   image_cropper: ^5.0.1
   image_picker: ^1.0.7
   smooth_highlight: ^0.1.1
+  device_preview: ^1.1.0
 
 dev_dependencies:
   flutter_test:

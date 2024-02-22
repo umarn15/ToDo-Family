@@ -9,7 +9,9 @@ void main () async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
 
-  runApp(MyApp());
+  runApp(DevicePreview(
+    enabled: !kReleaseMode,
+    builder: (context) => MyApp(),));
 }
 
 class MyApp extends StatelessWidget {

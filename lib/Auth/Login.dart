@@ -41,215 +41,236 @@ class _LoginScreenState extends State<LoginScreen> {
         key: authKey,
         child: Scaffold(
           backgroundColor: Colors.grey[900],
-          body: loading ? Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          )) : SingleChildScrollView(
-              child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                        padding: EdgeInsets.fromLTRB(134, 118, 86, 40),
-                        child: Image.asset('lib/Assets/user.png',
-                            height: 142)
+          body: loading ? Center(
+            child: CircularProgressIndicator(
+              color: Colors.white,
+            ),
+          ) : SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    MediaQuery.of(context).size.width * 0.15,
+                    MediaQuery.of(context).size.height * 0.1,
+                    MediaQuery.of(context).size.width * 0.1,
+                    MediaQuery.of(context).size.height * 0.04,
+                  ),
+                  child: Image.asset(
+                    'lib/Assets/user.png',
+                    height: MediaQuery.of(context).size.height * 0.18,
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.06),
+                  child: Text(
+                    'Log in to your account',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: MediaQuery.of(context).size.width * 0.06,
+                      fontWeight: FontWeight.bold,
                     ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 28),
-                      child: Text('Log in to your account',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 25,
-                          fontWeight: FontWeight.bold,
-                        ),),
-                    ),
-                    SizedBox(height: 35),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                      child: TextFormField(
-                        style: TextStyle(
-                            color: Colors.white
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'email is required';
-                          } else if (!value.toString().contains('@')) {
-                            return 'enter a valid email';
-                          } else if (!value.toString().contains('.com')) {
-                            return 'enter a valid email';
-                          }
-                          return null;
-                        },
-                        keyboardType: TextInputType.emailAddress,
-                        controller: emailController,
-                        decoration: InputDecoration(hintText: 'Email',
-                          hintStyle: TextStyle(
-                              color: Colors.white60
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey)
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey)
-                          ),
-                        ),),
-                    ),
-                    SizedBox(height: 15,),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                      child:
-                      TextFormField(
-                        style: TextStyle(
-                            color: Colors.white
-                        ),
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'password is required';
-                          } else if (value.length < 6) {
-                            return 'password should be atleast 6 characters';
-                          }
-                          return null;
-                        },
-                        controller: passwordController,
-                        obscureText: hidePass,
-                        decoration: InputDecoration(
-                          suffixIcon: IconButton(onPressed: () {
-                            setState(() {
-                              hidePass = !hidePass;
-                            });
-                          },
-                              icon: Icon(hidePass ? Icons.visibility : Icons
-                                  .visibility_off,
-                                color: Colors.grey[200],)),
-                          hintText: 'Password',
-                          hintStyle: TextStyle(
-                              color: Colors.white60
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey)
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blueGrey)
-                          ),
-                        ),),),
-                    SizedBox(height: 6),
-                    GestureDetector(onTap: () {
-                      Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                          ForgotPassword()));},
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(250, 4, 0, 0),
-                          child: Text('Forgot Password?',
-                            style: TextStyle(
-                                color: Colors.white
-                            ),),
-                        )),
-                    SizedBox(height: 24,),
-                    GestureDetector(onTap: () {
-                      signIn();
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.05),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                  child: TextFormField(
+                    style: TextStyle(color: Colors.white),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'email is required';
+                      } else if (!value.toString().contains('@')) {
+                        return 'enter a valid email';
+                      } else if (!value.toString().contains('.com')) {
+                        return 'enter a valid email';
+                      }
+                      return null;
                     },
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 0, horizontal: 24),
-                        child: Container(
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: Colors.indigo,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(child: Text('Log in',
-                            style: TextStyle(color: Colors.white,
-                                fontSize: 20),),),
+                    keyboardType: TextInputType.emailAddress,
+                    controller: emailController,
+                    decoration: InputDecoration(
+                      hintText: 'Email',
+                      hintStyle: TextStyle(color: Colors.white60),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.blueGrey),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.blueGrey),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.015),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                  child: TextFormField(
+                    style: TextStyle(color: Colors.white),
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'password is required';
+                      } else if (value.length < 6) {
+                        return 'password should be at least 6 characters';
+                      }
+                      return null;
+                    },
+                    controller: passwordController,
+                    obscureText: hidePass,
+                    decoration: InputDecoration(
+                      suffixIcon: IconButton(
+                        onPressed: () {
+                          setState(() {
+                            hidePass = !hidePass;
+                          });
+                        },
+                        icon: Icon(
+                          hidePass ? Icons.visibility : Icons.visibility_off,
+                          color: Colors.grey[200],
+                        ),
+                      ),
+                      hintText: 'Password',
+                      hintStyle: TextStyle(color: Colors.white60),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.blueGrey),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide(color: Colors.blueGrey),
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.003),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute(builder: (context) => ForgotPassword()));
+                  },
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(MediaQuery.of(context).size.width * 0.6,
+                        MediaQuery.of(context).size.height * 0.006, 0, 0),
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.02),
+                GestureDetector(
+                  onTap: signIn,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.06,
+                      decoration: BoxDecoration(
+                        color: Colors.indigo,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Log in',
+                          style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.05),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-                      child: Row(
-                          children: [
-                            Expanded(
-                                child: Divider(
-                                  color: Colors.white,
-                                )
-                            ),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 8.0),
-                              child: Text("OR", style: TextStyle(
-                                  color: Colors.white
-                              ),),
-                            ),
-                            Expanded(
-                                child: Divider(
-                                  color: Colors.white,
-                                )
-                            ),
-                          ]
+                  ),
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.01),
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.007, horizontal: MediaQuery.of(context).size.width * 0.04),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: Colors.white,
+                        ),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.025),
+                        child: Text(
+                          'OR',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      Expanded(
+                        child: Divider(
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    GestureDetector(
+                      onTap: () async {
+                        //   await signInWithGoogle();
+                        //   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
+                        //      HomeScreen()), (route) => false);
+                      },
+                      child: Container(
+                        height: 60,
+                        width: 60,
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white
+                        ),
+                        child: Center(
+                          child: Image.asset(
+                            'lib/Assets/google.png',
+                            height: 34,),
+                        ),
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        GestureDetector(
-                          onTap: () async {
-                            //   await signInWithGoogle();
-                            //   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
-                            //      HomeScreen()), (route) => false);
-                          },
-                          child: Container(
-                            height: 60,
-                            width: 60,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white
-                            ),
-                            child: Center(
-                              child: Image.asset(
-                                'lib/Assets/google.png',
-                                height: 34,),
-                            ),
-                          ),
+                    SizedBox(width: 48,),
+                    GestureDetector(
+                      onTap: (){
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white
                         ),
-                        SizedBox(width: 48,),
-                        GestureDetector(
-                          onTap: (){
-                          },
-                          child: Container(
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white
-                            ),
-                            height: 60,
-                            width: 60,
-                            child: Center(
-                              child: Image.asset(
-                                'lib/Assets/facebook.png',
-                                height: 32,),
-                            ),
-                          ),
+                        height: 60,
+                        width: 60,
+                        child: Center(
+                          child: Image.asset(
+                            'lib/Assets/facebook.png',
+                            height: 32,),
                         ),
-                      ],
+                      ),
                     ),
-                    SizedBox(height: 30,),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text('Don\'t have an account?',
-                            style: TextStyle(color: Colors.white,
-                                fontSize: 18)),
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(MaterialPageRoute(builder: (context)=>
-                                SignUp()));
-                          },
-                          child: Text(' Register',
-                              style: TextStyle(fontWeight: FontWeight.bold,
-                                  color: Colors.white,
-                                  fontSize: 18)),
-                        ),
-                      ],
+                  ],
+                ),
+                SizedBox(height: MediaQuery.of(context).size.height * 0.032),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Don\'t have an account?',
+                      style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
                     ),
-                  ])),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(MaterialPageRoute(builder: (context) => SignUp()));
+                      },
+                      child: Text(
+                        ' Register',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          fontSize: MediaQuery.of(context).size.width * 0.04,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

@@ -43,30 +43,32 @@ class _SignUpState extends State<SignUp> {
         key: keyPass,
         child: Scaffold(
           backgroundColor: Colors.grey[900],
-          body: loading ? Center(child: CircularProgressIndicator(
-            color: Colors.white,
-          )) : SingleChildScrollView(
+          body: loading ? Center(
+            child: CircularProgressIndicator(
+              color: Colors.white,
+            ),
+          ) : SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 166),
+              padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 28),
-                    child: Text('Create an account',
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.07),
+                    child: Text(
+                      'Create an account',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 26,
+                        fontSize: MediaQuery.of(context).size.width * 0.06,
                         fontWeight: FontWeight.bold,
-                      ),),
-                  ),
-                  SizedBox(height: 35,),
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                    child: TextFormField(
-                      style: TextStyle(
-                          color: Colors.white
                       ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.035),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                    child: TextFormField(
+                      style: TextStyle(color: Colors.white),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'provide a name';
@@ -75,27 +77,26 @@ class _SignUpState extends State<SignUp> {
                       },
                       controller: nameController,
                       maxLength: 20,
-                      decoration: InputDecoration(hintText: 'Name',
+                      decoration: InputDecoration(
+                        hintText: 'Name',
                         counterText: '',
-                        hintStyle: TextStyle(
-                            color: Colors.white60
-                        ),
+                        hintStyle: TextStyle(color: Colors.white60),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
                         ),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
-                        ),),
-                    ),),
-                  SizedBox(height: 15,),
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                    child: TextFormField(
-                      style: TextStyle(
-                          color: Colors.white
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
+                        ),
                       ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.015),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                    child: TextFormField(
+                      style: TextStyle(color: Colors.white),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'provide an email';
@@ -104,64 +105,65 @@ class _SignUpState extends State<SignUp> {
                       },
                       keyboardType: TextInputType.emailAddress,
                       controller: newEmailController,
-                      decoration: InputDecoration(hintText: 'Email',
-                        hintStyle: TextStyle(
-                            color: Colors.white60
-                        ),
+                      decoration: InputDecoration(
+                        hintText: 'Email',
+                        hintStyle: TextStyle(color: Colors.white60),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
                         ),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
-                        ),),
-                    ),),
-                  SizedBox(height: 15,),
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                    child: TextFormField(
-                      style: TextStyle(
-                          color: Colors.white
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
+                        ),
                       ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.015),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                    child: TextFormField(
+                      style: TextStyle(color: Colors.white),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'provide a password';
                         } else if (value.length < 6) {
-                          return 'password should be atleast 6 characters';
+                          return 'password should be at least 6 characters';
                         }
                         return null;
                       },
                       controller: newPasswordController,
                       obscureText: hidePass,
                       decoration: InputDecoration(
-                        suffixIcon: IconButton(onPressed: () {
-                          setState(() {
-                            hidePass = !hidePass;
-                          });
-                        }, icon: Icon(hidePass ? Icons.visibility : Icons
-                            .visibility_off,
-                          color: Colors.grey[200],)),
-                        hintText: 'Password',
-                        hintStyle: TextStyle(
-                            color: Colors.white60
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              hidePass = !hidePass;
+                            });
+                          },
+                          icon: Icon(
+                            hidePass ? Icons.visibility : Icons.visibility_off,
+                            color: Colors.grey[200],
+                          ),
                         ),
+                        hintText: 'Password',
+                        hintStyle: TextStyle(color: Colors.white60),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
                         ),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
-                        ),),
-                    ),),
-                  SizedBox(height: 15),
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
-                    child: TextFormField(
-                      style: TextStyle(
-                          color: Colors.white
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
+                        ),
                       ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.015),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
+                    child: TextFormField(
+                      style: TextStyle(color: Colors.white),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'confirm password';
@@ -173,66 +175,76 @@ class _SignUpState extends State<SignUp> {
                       controller: confirmPassController,
                       obscureText: confirmPass,
                       decoration: InputDecoration(
-                        suffixIcon: IconButton(onPressed: () {
-                          setState(() {
-                            confirmPass = !confirmPass;
-                          });
-                        }, icon: Icon(hidePass ? Icons.visibility : Icons
-                            .visibility_off,
-                          color: Colors.grey[200],)),
-                        hintText: 'Confirm password',
-                        hintStyle: TextStyle(
-                            color: Colors.white60
+                        suffixIcon: IconButton(
+                          onPressed: () {
+                            setState(() {
+                              confirmPass = !confirmPass;
+                            });
+                          },
+                          icon: Icon(
+                            hidePass ? Icons.visibility : Icons.visibility_off,
+                            color: Colors.grey[200],
+                          ),
                         ),
+                        hintText: 'Confirm password',
+                        hintStyle: TextStyle(color: Colors.white60),
                         enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
                         ),
                         focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.blueGrey)
-                        ),),
-                    ),),
-                  SizedBox(height: 24,),
-                  GestureDetector(onTap: () {
-                    setState(() {
-                      signUp();
-                    });
-                  },
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.blueGrey),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.03),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        signUp();
+                      });
+                    },
                     child: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: 24),
+                      padding: EdgeInsets.symmetric(vertical: 0, horizontal: MediaQuery.of(context).size.width * 0.06),
                       child: Container(
-                        height: 50,
+                        height: MediaQuery.of(context).size.height * 0.06,
                         decoration: BoxDecoration(
                           color: Colors.deepPurple[800],
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Center(child: Text('Create account',
-                          style: TextStyle(color: Colors.white, fontSize: 20),),),
+                        child: Center(
+                          child: Text(
+                            'Create account',
+                            style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.05),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+                    padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height * 0.02, horizontal: MediaQuery.of(context).size.width * 0.04),
                     child: Row(
-                        children: [
-                          Expanded(
-                              child: Divider(
-                                color: Colors.white,
-                              )
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white,
                           ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 8.0),
-                            child: Text("OR", style: TextStyle(
-                                color: Colors.white
-                            ),),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.02),
+                          child: Text(
+                            "OR",
+                            style: TextStyle(color: Colors.white),
                           ),
-                          Expanded(
-                              child: Divider(
-                                color: Colors.white,
-                              )
+                        ),
+                        Expanded(
+                          child: Divider(
+                            color: Colors.white,
                           ),
-                        ]
+                        ),
+                      ],
                     ),
                   ),
                   Row(
@@ -278,23 +290,26 @@ class _SignUpState extends State<SignUp> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 32,),
+                  SizedBox(height: MediaQuery.of(context).size.height * 0.04),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('Already have an account?',
-                          style: TextStyle(color: Colors.white,
-                              fontSize: 18)),
+                      Text(
+                        'Already have an account?',
+                        style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
+                      ),
                       GestureDetector(
                         onTap: () {
-                          Navigator.pushAndRemoveUntil(context, MaterialPageRoute(
-                              builder: (context) => LoginScreen()), (
-                              route) => false);
+                          Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context) => LoginScreen()), (route) => false);
                         },
-                        child: Text(' Log In',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, color: Colors.white,
-                                fontSize: 18)),
+                        child: Text(
+                          ' Log In',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontSize: MediaQuery.of(context).size.width * 0.04,
+                          ),
+                        ),
                       ),
                     ],
                   ),

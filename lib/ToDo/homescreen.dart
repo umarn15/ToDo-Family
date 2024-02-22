@@ -777,7 +777,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         task: todo.task,
                         taskId: todo.taskId,
                         groupId: todo.groupId, memberName: todo.assignedMemberName,
-                          assignedAt:  DateFormat('MMM, d HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
+                          assignedAt:  DateFormat('MMM d, HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
                       ),
                     ));
                   },

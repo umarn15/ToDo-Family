@@ -8,8 +8,9 @@ class editTask extends StatefulWidget {
   final String groupId;
   final String memberName;
   final String assignedAt;
+  final bool taskCompleted;
   const editTask({Key? key, required this.task, required this.taskId, required this.groupId,
-  required this.memberName, required this.assignedAt}) : super(key: key);
+  required this.memberName, required this.assignedAt, required this.taskCompleted}) : super(key: key);
 
   @override
   State<editTask> createState() => _editTaskState();
@@ -67,6 +68,7 @@ class _editTaskState extends State<editTask> {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: MediaQuery.of(context).size.width * 0.042,
+                  decoration: widget.taskCompleted? TextDecoration.lineThrough : TextDecoration.none,
                 ),
                 controller: editController,
                 maxLength: 25000,

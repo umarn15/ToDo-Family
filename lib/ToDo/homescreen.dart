@@ -41,6 +41,9 @@ class _HomeScreenState extends State<HomeScreen> {
   StreamSubscription<DatabaseEvent>? groupSubscription;
   StreamSubscription<DatabaseEvent>? todoSubscription;
 
+  // MediaQuery width : 411
+  // MediaQuery height : 843
+
   String token = generateToken();
   String _searchQuery = '';
   List<String> GroupIds = [];
@@ -59,7 +62,6 @@ class _HomeScreenState extends State<HomeScreen> {
   bool NotAdmin = true;
   bool firstTime = false;
   bool admin = false;
-  bool noData = false;
   bool searchField = false;
 
   final imagePicker= myImagePicker();
@@ -239,7 +241,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                     createGroup(groupController.text,
                                                         FirebaseAuth.instance.currentUser!.uid);
                                                     fetchGroupDetails();
-                                                    noData = false;
                                                     groupController.clear();
                                                   });
                                                   Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (context)=>
@@ -350,7 +351,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       String memberId = FirebaseAuth.instance.currentUser!.uid;
                                                       joinGroup(groupId, memberId, joinController.text);
                                                       fetchGroupDetails();
-                                                      noData = false;
                                                       joinController.clear();
                                                     });
                                                     Navigator.pop(context);
@@ -761,7 +761,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: Icon(
                                   Icons.delete,
                                   color: Colors.white,
-                                  size: MediaQuery.of(context).size.width * 0.08,
+                                  size: MediaQuery.of(context).size.width * 0.09,
                                 ),
                               ),
                             ],
@@ -777,6 +777,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         taskId: todo.taskId,
                         groupId: todo.groupId, memberName: todo.assignedMemberName,
                           assignedAt: DateFormat('MMM d, HH:mm').format(DateTime.fromMillisecondsSinceEpoch(todo.createdAt)),
+                        taskCompleted: todo.completed,
                       ),
                     ));
                   },
@@ -1166,9 +1167,8 @@ class _HomeScreenState extends State<HomeScreen> {
           bool isMember = await isUsermember(groupId);
           if (isMember) {
             userGroupData[groupId] = groupName;
-            noData = true;
           } else {
-            noData = false;
+
           }
         });
       }
@@ -1194,7 +1194,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding: EdgeInsets.fromLTRB(18, 26, 18, 2),
+                        padding: EdgeInsets.fromLTRB(
+                          MediaQuery.of(context).size.width * 0.042, // 18/411 = 0.043
+                          MediaQuery.of(context).size.width * 0.063, // 26/411 = 0.063
+                          MediaQuery.of(context).size.width * 0.042, // 18/411 = 0.043
+                          MediaQuery.of(context).size.height * 0.004, // 2/411 = 0.004
+                        ),
                         child: TextField(
                           maxLength: 25000,
                           maxLines: null,
@@ -1216,17 +1221,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * (noData ? 0.33 : 0.14)),
-                        child: Text(
-                          noData
-                              ? 'Select member:'
-                              : !noData
-                              ? 'Create a group to select member.'
-                              : '',
-                          style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
+                        padding: EdgeInsets.symmetric(horizontal: MediaQuery.of(context).size.width * 0.14),
+                        child: Text( 'Create a group to select member.',
+                            style: TextStyle(color: Colors.white, fontSize: MediaQuery.of(context).size.width * 0.04),
                         ),
                       ),
-                      SizedBox(height: MediaQuery.of(context).size.width * 0.02),
+                      SizedBox(height: MediaQuery.of(context).size.height * 0.02),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: userGroupData.entries.map((entry) {

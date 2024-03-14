@@ -1,5 +1,6 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:untitled/Auth/AuthService.dart';
 
 class editTask extends StatefulWidget {
@@ -36,6 +37,10 @@ class _editTaskState extends State<editTask> {
         elevation: 0.0,
         backgroundColor: Colors.blueGrey[900],
         title: Text('Edit task'),
+        systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.blueGrey[900],
+            systemNavigationBarColor: Colors.black
+        ),
         actions: [
           Padding(
             padding:  EdgeInsets.only(right: MediaQuery.of(context).size.width * 0.03),

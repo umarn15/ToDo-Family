@@ -1,6 +1,7 @@
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/services.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:untitled/Auth/Login.dart';
 import 'package:untitled/ToDo/homescreen.dart';
@@ -42,6 +43,12 @@ class _SignUpState extends State<SignUp> {
       child: Form(
         key: keyPass,
         child: Scaffold(
+          appBar: PreferredSize(preferredSize: Size.fromHeight(0), child: AppBar(
+            systemOverlayStyle: SystemUiOverlayStyle(
+                statusBarColor: Colors.grey[900],
+                systemNavigationBarColor: Colors.grey[900]
+            ),
+          )),
           backgroundColor: Colors.grey[900],
           body: loading ? Center(
             child: CircularProgressIndicator(

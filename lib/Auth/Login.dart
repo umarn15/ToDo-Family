@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:untitled/Auth/ForgotPassword.dart';
 import 'package:untitled/Auth/SignUp.dart';
 import 'package:untitled/ToDo/homescreen.dart';
@@ -39,6 +40,12 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Form(
         key: authKey,
         child: Scaffold(
+          appBar: PreferredSize(preferredSize: Size.fromHeight(0), child: AppBar(
+            systemOverlayStyle: SystemUiOverlayStyle(
+                statusBarColor: Colors.grey[900],
+                systemNavigationBarColor: Colors.grey[900]
+            ),
+          )),
           backgroundColor: Colors.grey[900],
           body: loading ? Center(
             child: CircularProgressIndicator(

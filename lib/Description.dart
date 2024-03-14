@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class HowToUse extends StatelessWidget {
   const HowToUse({super.key});
@@ -9,6 +10,10 @@ class HowToUse extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
+          systemOverlayStyle: SystemUiOverlayStyle(
+            statusBarColor: Colors.teal[800],
+            systemNavigationBarColor: Colors.black
+          ),
           backgroundColor: Colors.teal[800],
           title: Text('App description'),
         ),

@@ -107,9 +107,11 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             style: TextStyle(color: Colors.white),
           ),
-
+          systemOverlayStyle: SystemUiOverlayStyle(
+              statusBarColor: Colors.cyan[900],
+              systemNavigationBarColor: Colors.grey[900]
+          ),
           actions: [
-
             IconButton(onPressed: (){
              if(searchField == false) {
                setState(() {
@@ -783,16 +785,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                   child: Container(
                     padding: EdgeInsets.all(MediaQuery.of(context).size.width * 0.01),
-                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.0074),
+                    margin: EdgeInsets.all(MediaQuery.of(context).size.width * 0.0080),
                     decoration: BoxDecoration(
                         color: Colors.blueGrey[700],
-                        borderRadius: BorderRadius.circular(12)
+                        borderRadius: BorderRadius.circular(8)
                     ),
                     child: ListTile(
                       title: Wrap(
                         children: [
                           Text(
-                            todo.task.length < 48 ? todo.task : '${todo.task.substring(0, 48)}...',
+                            todo.task.length < 48 ? todo.task : '${todo.task.substring(0, 44)}...',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: MediaQuery.of(context).size.width * 0.046,
@@ -1151,7 +1153,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
 
   Future<void> _addTodoDialog(BuildContext context) async {
-    // bool isAdminUser = await isAdmin(GroupId);
     Map<String, String> groupData = {};
     Map<String, String> userGroupData = {};
 
@@ -1196,9 +1197,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           MediaQuery.of(context).size.width * 0.042, // 18/411 = 0.043
-                          MediaQuery.of(context).size.width * 0.063, // 26/411 = 0.063
-                          MediaQuery.of(context).size.width * 0.042, // 18/411 = 0.043
-                          MediaQuery.of(context).size.height * 0.004, // 2/411 = 0.004
+                          MediaQuery.of(context).size.width * 0.063,
+                          MediaQuery.of(context).size.width * 0.042,
+                          MediaQuery.of(context).size.height * 0.004,
                         ),
                         child: TextField(
                           maxLength: 25000,
@@ -1241,7 +1242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     padding: EdgeInsets.fromLTRB(
                                         MediaQuery.of(context).size.width * 0.05,
                                         MediaQuery.of(context).size.width * 0.03,
-                                        MediaQuery.of(context).size.width * 0.17,
+                                        MediaQuery.of(context).size.width * 0.06,
                                         MediaQuery.of(context).size.width * 0.03),
                                     child: Text(
                                       groupName,
@@ -1739,13 +1740,12 @@ class myImagePicker{
     double y= 1,
     ImageSource imageSource= ImageSource.gallery,
   }) async {
-    XFile? file= await ImagePicker().pickImage(source: imageSource);
-    if(file== null) return null;
+    XFile? file = await ImagePicker().pickImage(source: imageSource);
+    if (file == null) return null;
 
-    final CroppedFile? croppedFile = await ImageCropper().cropImage(sourcePath: file.path,
+    final CroppedFile? croppedFile = await ImageCropper().cropImage(
+        sourcePath: file.path,
         aspectRatio: CropAspectRatio(ratioX: x, ratioY: y));
-
-    return croppedFile != null ? File(croppedFile.path) : null;
   }
 }
 

@@ -117,6 +117,10 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
       child: Scaffold(
         backgroundColor: Colors.black,
         appBar: AppBar(
+          systemOverlayStyle: SystemUiOverlayStyle(
+              statusBarColor: Colors.blueGrey[900],
+              systemNavigationBarColor: Colors.black
+          ),
           backgroundColor: Colors.blueGrey[900],
           title: Text(groupName),
           actions: [
@@ -407,7 +411,7 @@ class _GroupMembersScreenState extends State<GroupMembersScreen> {
                                 });
                               },
                               child: Container(
-                                margin: EdgeInsets.all(4),
+                                margin: EdgeInsets.all(3.4),
                                 decoration: BoxDecoration(
                                   color: isAdmin? Colors.blueGrey[800] : Colors.blueGrey[700],
                                   borderRadius: BorderRadius.circular(8),

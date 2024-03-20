@@ -189,7 +189,7 @@ class _SignUpState extends State<SignUp> {
                             });
                           },
                           icon: Icon(
-                            hidePass ? Icons.visibility : Icons.visibility_off,
+                          confirmPass? Icons.visibility : Icons.visibility_off,
                             color: Colors.grey[200],
                           ),
                         ),

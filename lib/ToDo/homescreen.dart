@@ -900,9 +900,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      DatabaseReference reference = _database.child('todos');
-
-      todoSubscription = reference.onValue.listen((event) async {
+      todoSubscription = _database.onValue.listen((event) async {
         if (event.snapshot.value != null) {
           Map<dynamic, dynamic> todosMap = event.snapshot.value as LinkedHashMap;
           List<Todo> temp = [];

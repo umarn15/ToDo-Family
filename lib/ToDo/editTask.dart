@@ -123,7 +123,7 @@ class _editTaskState extends State<editTask> {
   Future<void> edittask() async {
     if (editController.text.isNotEmpty) {
       try {
-        await database.child('todos').child(widget.taskId).update({
+        await database.child(widget.taskId).update({
           'task': editController.text,
         });
       } catch (error, stacktrace) {

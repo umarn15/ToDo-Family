@@ -8,7 +8,7 @@ class TodoService {
   final DatabaseReference database = FirebaseDatabase.instance.ref();
 
   Future<DatabaseEvent> getTodosSnapshot() async {
-    return await _database.child('todos').once();
+    return await _database.once();
   }
 
   Future<DatabaseEvent> getUserSnapshot(String username) async {
@@ -20,7 +20,7 @@ class TodoService {
       DataSnapshot userSnapshot = await usersRef.child(assignedUserId).child('username').get();
       String assignedMemberName = userSnapshot.value.toString();
 
-      await _database.child('todos').push().set({
+      await _database.push().set({
         'task': task,
         'assignedUserId': assignedUserId,
         'assignedMemberName': assignedMemberName,
@@ -35,13 +35,13 @@ class TodoService {
   }
 
   Future<void> updateTodo(String userId, String todoId, bool completed,) async {
-    await _database.child('todos/$todoId').update({
+    await _database.child(todoId).update({
       'completed': completed,
     });
   }
 
   Future<void> deleteTodo(String userId, String todoId) async {
-    await _database.child('todos/$todoId').remove();
+    await _database.child(todoId).remove();
   }
 }
 
